@@ -1,121 +1,103 @@
-# Central de Tarefas IA (Nico Task)
+# Nico Task
 
-Gestão das demandas que o CEO passa para os gestores das lojas: quem tem o quê, para quando, se foi feito e, nas tarefas de contato, **se conseguiu falar ou não** — com histórico de cada tentativa. Funciona no painel (computador e celular) e pelo **WhatsApp**, com um agente de IA no n8n.
+Central de tarefas do CEO para os gestores das lojas, com cobrança pelo WhatsApp.
 
-## O que tem
+O CEO passa a tarefa, o gestor recebe o aviso no WhatsApp e responde por lá ou pelo painel. Nas tarefas de contato fica registrado se ele **conseguiu falar ou não**, com o histórico de cada tentativa.
 
-- **Papéis**: o **CEO** vê tudo, cria e passa tarefas para qualquer gestor e acompanha cada um. O **gestor** vê só as tarefas dele (as que recebeu ou criou), atualiza o status e registra o andamento.
-- **Telas**: Hoje · Caixa de entrada · Próximos 7 dias · Todas · Kanban · Calendário · Matriz de Eisenhower (Produtividade) · Tríade do Tempo · Dashboard · Equipe · Ajustes · Meu perfil.
-- **Tarefa**: título, detalhes, responsável, prazo e início, prioridade, importante/urgente, foco de hoje, esfera da Tríade, etiquetas, checklist e **andamento** (comentários e tentativas "Conseguiu falar" / "Não conseguiu", com contagem).
-- **Código curto** em toda tarefa (`#12`), para falar dela pelo WhatsApp.
-- **Avisos no WhatsApp** (Evolution Go, UAZAPI ou Evolution API, conectados em **Ajustes**), mandados pelo próprio servidor: tarefa nova para o gestor, conclusão para o CEO, resumo da manhã de cada gestor e resumo do fim do dia para o CEO. Liga e desliga em **Ajustes**.
-- **API v1 com token** para o n8n (`docs/api-n8n.md`) e o fluxo pronto em `n8n/` (veja `n8n/LEIA-ME.md`).
-- Atalhos: **N** nova tarefa · **/** buscar · **Esc** fecha.
-- Tema claro e escuro, menu em gaveta no celular.
+## Como funciona
 
-## Rodar no computador
+| Quem | O que faz |
+|---|---|
+| **CEO** | Cria tarefas para qualquer gestor, vê tudo e recebe o resumo do fim do dia. |
+| **Gestor** | Vê só as tarefas dele, atualiza o status e registra cada tentativa de contato. |
+| **WhatsApp** | Avisa quando chega tarefa nova, quando uma é concluída, e manda o resumo da manhã. |
+| **Agente de IA** (opcional) | Pelo n8n, cria e atualiza tarefas por mensagem de texto ou áudio. |
 
-Precisa do **Node.js 22.13 ou mais novo** (o banco usa o SQLite que já vem no Node).
+Telas: Hoje, Caixa de entrada, Próximos 7 dias, Kanban, Calendário, Matriz de Eisenhower, Tríade do Tempo, Dashboard e Equipe. Tema claro e escuro, funciona no celular.
 
-```powershell
+## Começar
+
+Precisa do [Node.js](https://nodejs.org) 22.13 ou mais novo.
+
+```bash
 npm install
-```
-
-```powershell
 npm run dev
 ```
 
-Abra http://localhost:5176. Na primeira vez ele pede para **criar a conta do CEO**. Depois, em **Equipe**, cadastre os gestores (e-mail, senha provisória e o WhatsApp de cada um).
+Abra http://localhost:5176, crie a conta do CEO e cadastre os gestores em **Equipe**.
 
-Na primeira conta entram 3 tarefas de exemplo; pode apagar.
+## Colocar no ar
 
-## Rodar em produção (VPS)
-
-```powershell
-npm ci
-```
-
-```powershell
-npm run build
-```
-
-```powershell
-npm start
-```
-
-O painel e a API ficam em `http://127.0.0.1:4190`. Coloque atrás de um proxy com HTTPS (Nginx, Caddy, Traefik) e configure o `.env`:
+Copie `.env.example` para `.env`. Cada variável está explicada no próprio arquivo; as principais:
 
 | Variável | Para quê |
 |---|---|
-| `PORT` / `HOST` | Porta e endereço (padrão `4190` / `127.0.0.1`). Em Docker ou atrás de proxy em outra máquina: `HOST=0.0.0.0`. |
-| `APP_URL` | Endereço público do painel, ex.: `https://tarefas.suaempresa.com.br`. |
-| `TRUST_PROXY` | `1` quando estiver atrás de proxy. |
-| `TZ_OPERACAO` | Fuso que define "hoje" e a hora dos resumos (padrão `America/Fortaleza`). |
-| `EVOLUTION_GO_URL` / `EVOLUTION_GO_TOKEN` | Opcional. Instância da Evolution Go que manda os avisos. Só vale se nada estiver conectado em Ajustes. |
-| `UAZAPI_URL` / `UAZAPI_TOKEN` | Opcional. O mesmo, pela UAZAPI (usada se a Evolution Go do .env estiver vazia). |
-| `NICO_DATA_DIR` | Pasta do banco (padrão `./data`). |
+| `APP_URL` | Endereço público do painel, ex.: `https://tarefas.suaempresa.com.br` |
+| `TRUST_PROXY` | `1` quando estiver atrás de Nginx, Caddy, Traefik ou Cloudflare |
+| `TZ_OPERACAO` | Fuso que define o "hoje" e a hora dos resumos (padrão `America/Fortaleza`) |
 
-Copie `.env.example` para `.env` e preencha. As chaves ficam só no servidor.
+**Com Docker:**
 
-### Docker
-
-```powershell
+```bash
 docker build -t nico-task .
-```
-
-```powershell
 docker run -d --name nico-task -p 4190:4190 -v nico-task-dados:/app/data --env-file .env nico-task
 ```
 
-### Backup
+**Sem Docker:**
 
-Tudo está em `data/nico-task.sqlite` (mais os arquivos `-wal`/`-shm` enquanto roda). Copie a pasta `data` com o servidor parado, ou use `sqlite3 data/nico-task.sqlite ".backup backup.sqlite"`. Guarde também `data/.secret.key`: sem ela o token do WhatsApp salvo em Ajustes não abre e precisa ser digitado de novo.
-
-## Esqueci a senha
-
-- **Gestor**: o CEO redefine em **Equipe → Senha**.
-- **CEO**: no servidor, rode o comando abaixo. Ele gera uma senha provisória e mostra uma vez.
-
-```powershell
-npm run redefinir-senha -- ceo@suaempresa.com.br
+```bash
+npm ci
+npm run build
+npm start
 ```
+
+O painel abre na porta `4190`. Coloque um proxy com HTTPS na frente.
 
 ## Conectar o WhatsApp
 
-Como CEO, abra **Ajustes → WhatsApp**, escolha o provedor e preencha:
+Funciona com **Evolution Go**, **UAZAPI** ou **Evolution API v2**.
 
-- **Evolution Go**: endereço do servidor (o mesmo do Manager, sem `/manager`) e o **token da instância**. Não use a `GLOBAL_API_KEY`: ela é de administração.
-- **UAZAPI**: endereço do servidor e token da instância.
-- **Evolution API (v2)**: endereço, API key e nome da instância.
+1. Como CEO, abra **Ajustes → WhatsApp** e escolha o provedor.
+2. Preencha o endereço do servidor e o **token da instância**.
+   Na Evolution Go, use o token da instância, não a `GLOBAL_API_KEY`.
+3. Clique em **Salvar e verificar** e depois em **Enviar teste para o meu WhatsApp**.
 
-Ao salvar, o Nico Task confere se a instância está conectada e mostra o número. Depois use **Enviar teste para o meu WhatsApp** (precisa do seu telefone em Meu perfil). O token fica cifrado no banco (chave em `data/.secret.key`, que entra no backup junto com o banco) e nunca volta para o navegador.
+O token fica cifrado no banco e nunca volta para o navegador.
 
-## WhatsApp com IA (n8n)
+## Agente de IA no WhatsApp (n8n)
 
-1. Como CEO, em **Ajustes → Integração n8n**, gere um token (aparece uma vez só).
-2. Importe `n8n/nico-task-whatsapp.json` no n8n e siga o `n8n/LEIA-ME.md` (credenciais, webhook da instância — Evolution Go, UAZAPI ou Evolution API —, checklist de teste).
-3. Cadastre o WhatsApp de cada pessoa em **Equipe**: é pelo número que o agente sabe quem está falando. Número fora da equipe não recebe resposta.
+1. Em **Ajustes → Integração com o n8n**, clique em **Criar token para o n8n**.
+2. Importe `n8n/nico-task-whatsapp.json` no seu n8n e siga o [passo a passo](n8n/LEIA-ME.md).
+3. Cadastre o WhatsApp de cada pessoa em **Equipe**. É pelo número que o agente sabe quem está falando; número fora da equipe não recebe resposta.
 
-Exemplos do que dá para mandar: "cria tarefa pra Ana ligar pro fornecedor amanhã", "minhas tarefas de hoje", "#12 não consegui falar, ligo de tarde", "#12 feito".
+Exemplos do que dá para mandar:
 
-## Testes
+- _cria tarefa pra Ana ligar pro fornecedor amanhã_
+- _minhas tarefas de hoje_
+- _#12 não consegui falar, ligo de tarde_
+- _#12 feito_
 
-```powershell
-npm test
-```
+A API usada pelo agente está documentada em [docs/api-n8n.md](docs/api-n8n.md).
 
-```powershell
-npm run typecheck
-```
+## Manutenção
 
-## Créditos
+- **Backup:** copie a pasta `data/` com o servidor parado. Ela guarda o banco e a `.secret.key`, que abre o token do WhatsApp salvo.
+- **Gestor esqueceu a senha:** o CEO redefine em **Equipe → Senha**.
+- **CEO esqueceu a senha:** no servidor, rode `npm run redefinir-senha -- email-do-ceo`.
+- **Testes:** `npm test` e `npm run typecheck`.
 
-Arquitetura e sistema visual baseados no **ZapFlow OS** (licença MIT, © 2026 Matheus Mongarde). O texto da licença está em `docs/LICENCA-ZAPFLOW.txt`.
+> A pasta `data/` e o arquivo `.env` guardam dados reais. Eles ficam fora do git pelo `.gitignore`; nunca os envie para o repositório.
+
+## Estrutura
+
+| Pasta | O que tem |
+|---|---|
+| `src/` | Painel (React) |
+| `server/` | API e avisos (Express + SQLite) |
+| `n8n/` | Fluxo do agente de IA e o passo a passo |
+| `docs/` | API para o n8n |
+| `testes/` | Testes automáticos |
 
 ## Licença
 
-MIT — veja `LICENSE`. Use, copie e adapte à vontade; mantenha os avisos de licença (deste projeto e do ZapFlow OS).
-
-## Segurança
-
-Nada de dado real vai para o repositório: `data/` (banco e `data/.secret.key`) e `.env` ficam fora pelo `.gitignore`. O fluxo do n8n não traz chave nenhuma — as credenciais são criadas no seu n8n. Achou uma falha? Abra uma issue sem detalhes sensíveis e peça um contato privado.
+[MIT](LICENSE). O visual é baseado no [ZapFlow OS](docs/LICENCA-ZAPFLOW.txt) (MIT, © 2026 Matheus Mongarde).
