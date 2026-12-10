@@ -108,15 +108,6 @@ npm test
 npm run typecheck
 ```
 
-## Diferenças em relação ao prompt original
-
-O prompt pedia TanStack Start + Supabase + Tailwind/shadcn. Por decisão, o projeto usa a base do **ZapFlow OS** (Vite + React + Express + SQLite, login próprio, mesmo visual), que roda em qualquer PC, VPS ou Docker sem serviço externo. Por isso:
-
-- Login por e-mail e senha, sem Google. Senha com no mínimo 8 caracteres, letra e número.
-- Sem "esqueci a senha" por e-mail: o CEO redefine (veja acima).
-- Anexos ficaram para uma próxima versão.
-- Entrou o que o prompt não tinha: papéis CEO/gestor, responsável por tarefa, registro de tentativas de contato e integração com WhatsApp.
-
 ## Créditos
 
 Arquitetura e sistema visual baseados no **ZapFlow OS** (licença MIT, © 2026 Matheus Mongarde). O texto da licença está em `docs/LICENCA-ZAPFLOW.txt`.
