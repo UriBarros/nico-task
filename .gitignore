@@ -1,0 +1,28 @@
+# dependências e build
+node_modules/
+dist/
+coverage/
+
+# dados reais: banco, chave que cifra os tokens, backups
+data/
+*.sqlite
+*.sqlite-*
+*.db
+*.key
+*.pem
+backup*/
+
+# variáveis de ambiente (só o exemplo vai pro repo)
+.env
+.env.*
+!.env.example
+
+# ferramentas locais
+.claude/
+.vscode/
+.idea/
+
+# lixo do sistema
+*.log
+.DS_Store
+Thumbs.db

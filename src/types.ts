@@ -1,0 +1,117 @@
+export type Status = 'inbox' | 'todo' | 'in_progress' | 'done';
+export type Prioridade = 'none' | 'low' | 'medium' | 'high' | 'urgent';
+export type Esfera = 'importante' | 'urgente' | 'circunstancial';
+export type Papel = 'ceo' | 'gestor';
+
+export interface Etiqueta {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface Tarefa {
+  id: string;
+  seq: number;
+  title: string;
+  notes: string | null;
+  status: Status;
+  priority: Prioridade;
+  start_date: string | null;
+  due_date: string | null;
+  completed_at: string | null;
+  is_important: boolean;
+  is_urgent: boolean;
+  time_sphere: Esfera | null;
+  parent_task_id: string | null;
+  position: number;
+  is_focus_today: boolean;
+  assignee_id: string;
+  created_by: string;
+  source: 'painel' | 'whatsapp';
+  created_at: string;
+  updated_at: string;
+  checklist_total: number;
+  checklist_done: number;
+  attempts: number;
+  last_attempt: 'ok' | 'fail' | null;
+  last_event_at: string | null;
+  tags: Etiqueta[];
+}
+
+/** Campos que o painel pode mandar ao criar ou editar. */
+export type TarefaEditavel = Partial<
+  Pick<
+    Tarefa,
+    | 'title'
+    | 'notes'
+    | 'status'
+    | 'priority'
+    | 'start_date'
+    | 'due_date'
+    | 'is_important'
+    | 'is_urgent'
+    | 'time_sphere'
+    | 'position'
+    | 'is_focus_today'
+    | 'assignee_id'
+  >
+>;
+
+export interface Pessoa {
+  id: string;
+  name: string;
+  role: Papel;
+  active: boolean;
+  email?: string;
+  phone?: string | null;
+  created_at?: string;
+}
+
+export interface Eu {
+  id: string;
+  name: string;
+  email: string;
+  role: Papel;
+  phone: string | null;
+}
+
+export interface ItemChecklist {
+  id: string;
+  task_id: string;
+  title: string;
+  is_done: boolean;
+  position: number;
+  created_at: string;
+}
+
+export interface Andamento {
+  id: string;
+  kind: 'created' | 'comment' | 'attempt' | 'status' | 'assigned' | 'due_changed';
+  outcome: 'ok' | 'fail' | null;
+  body: string | null;
+  meta: Record<string, string | null> | null;
+  source: 'painel' | 'whatsapp';
+  created_at: string;
+  author_id: string | null;
+  author_name: string | null;
+}
+
+export interface Lembretes {
+  avisar_nova_tarefa: boolean;
+  avisar_ceo_conclusao: boolean;
+  avisar_ceo_tentativa_falha: boolean;
+  manha_ativo: boolean;
+  manha_hora: string;
+  fim_dia_ativo: boolean;
+  fim_dia_hora: string;
+  dias: number[];
+}
+
+export interface TokenApi {
+  id: string;
+  name: string;
+  prefix: string;
+  created_at: string;
+  last_used_at: string | null;
+  created_by_name: string | null;
+}

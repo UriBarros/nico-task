@@ -1,0 +1,465 @@
+import { useState, type FormEvent } from 'react';
+import { Bot, Copy, Eye, EyeOff, KeyRound, MessageCircle, Pencil, RefreshCw, Send, Trash2, Unplug } from 'lucide-react';
+import type { Lembretes, TokenApi } from '../types';
+import { api, mensagemDeErro } from '../lib/api';
+import { useCarregar } from '../lib/useCarregar';
+import { toast } from '../lib/toast';
+import { quandoFoi } from '../lib/datas';
+import { Carregando, Interruptor, Modal } from '../components/Kit';
+
+type IdProvedor = 'evolution_go' | 'uazapi' | 'evolution';
+
+interface Provedor {
+  id: IdProvedor;
+  nome: string;
+  precisaInstancia: boolean;
+  rotuloToken: string;
+  exemploUrl: string;
+  ondePegar: string;
+}
+
+interface ConexaoWhatsApp {
+  configurado: boolean;
+  provedor: IdProvedor | null;
+  provedorNome: string | null;
+  url: string;
+  instancia: string;
+  tokenMascarado: string;
+  origem: 'painel' | 'env' | null;
+  tokenIlegivel: boolean;
+  verificacao: { ok: boolean; conectado: boolean; numero?: string | null; nome?: string | null; mensagem: string; em: string } | null;
+  provedores: Provedor[];
+  modoTeste: boolean;
+}
+
+interface DadosAjustes {
+  whatsapp: ConexaoWhatsApp;
+  lembretes: Lembretes;
+  tokens: TokenApi[];
+  fuso: string;
+}
+
+const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+async function copiar(texto: string) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    toast.ok('Copiado');
+  } catch {
+    toast.info('Selecione e copie manualmente (o navegador bloqueou a cópia).');
+  }
+}
+
+export function AjustesView() {
+  const { dados, erro, recarregar, setDados } = useCarregar(() => api.get<DadosAjustes>('/api/ajustes'));
+  if (erro) return <p className="erro-form">{erro}</p>;
+  if (!dados) return <Carregando />;
+
+  const mudarLembretes = async (patch: Partial<Lembretes>) => {
+    const antes = dados.lembretes;
+    setDados({ ...dados, lembretes: { ...antes, ...patch } });
+    try {
+      const r = await api.patch<{ lembretes: Lembretes }>('/api/ajustes/lembretes', patch);
+      setDados((d) => (d ? { ...d, lembretes: r.lembretes } : d));
+    } catch (e) {
+      setDados((d) => (d ? { ...d, lembretes: antes } : d));
+      toast.erro(mensagemDeErro(e));
+    }
+  };
+
+  return (
+    <div className="ajustes">
+      <WhatsApp wa={dados.whatsapp} aoMudar={(whatsapp) => setDados((d) => (d ? { ...d, whatsapp } : d))} />
+      <Avisos l={dados.lembretes} aoMudar={mudarLembretes} fuso={dados.fuso} />
+      <Integracao tokens={dados.tokens} aoMudar={recarregar} />
+    </div>
+  );
+}
+
+const telefoneBonito = (n: string) => {
+  const d = n.replace(/\D/g, '');
+  if (d.length === 13 && d.startsWith('55')) return `+55 (${d.slice(2, 4)}) ${d.slice(4, 9)}-${d.slice(9)}`;
+  if (d.length === 12 && d.startsWith('55')) return `+55 (${d.slice(2, 4)}) ${d.slice(4, 8)}-${d.slice(8)}`;
+  return `+${d}`;
+};
+
+function SeloConexao({ wa }: { wa: ConexaoWhatsApp }) {
+  if (!wa.configurado) return <span className="selo selo-alerta">Não conectado</span>;
+  const v = wa.verificacao;
+  if (!v) return <span className="selo">{wa.provedorNome} · não verificado</span>;
+  if (v.conectado) return <span className="selo selo-ok">Conectado · {wa.provedorNome}</span>;
+  return <span className="selo selo-alerta">{v.ok ? 'WhatsApp desconectado' : 'Com problema'} · {wa.provedorNome}</span>;
+}
+
+function WhatsApp({ wa, aoMudar }: { wa: ConexaoWhatsApp; aoMudar: (wa: ConexaoWhatsApp) => void }) {
+  const [editando, setEditando] = useState(false);
+  const [ocupado, setOcupado] = useState<null | 'verificar' | 'teste' | 'remover'>(null);
+  const mostrarForm = editando || !wa.configurado || wa.tokenIlegivel;
+
+  const acao = async (tipo: 'verificar' | 'teste' | 'remover') => {
+    setOcupado(tipo);
+    try {
+      if (tipo === 'teste') {
+        await api.post('/api/ajustes/whatsapp/teste');
+        toast.ok('Mensagem de teste enviada para o seu WhatsApp');
+      } else if (tipo === 'verificar') {
+        const r = await api.post<{ whatsapp: ConexaoWhatsApp }>('/api/ajustes/whatsapp/verificar');
+        aoMudar(r.whatsapp);
+        if (r.whatsapp.verificacao?.conectado) toast.ok('WhatsApp conectado');
+        else toast.erro(r.whatsapp.verificacao?.mensagem || 'Não consegui confirmar a conexão.');
+      } else {
+        const r = await api.delete<{ whatsapp: ConexaoWhatsApp }>('/api/ajustes/whatsapp');
+        aoMudar(r.whatsapp);
+        toast.ok(r.whatsapp.configurado ? 'Conexão do painel removida: voltou a valer a do .env' : 'WhatsApp desconectado do Nico Task');
+      }
+    } catch (e) {
+      toast.erro(mensagemDeErro(e));
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const v = wa.verificacao;
+  return (
+    <section className="painel">
+      <header className="painel-cabeca">
+        <h2>
+          <MessageCircle size={18} /> WhatsApp
+        </h2>
+        <SeloConexao wa={wa} />
+      </header>
+      <p className="texto-suave">
+        É o número que manda os avisos de tarefa e os resumos do dia. Conecte pela Evolution Go, UAZAPI ou Evolution API. O token fica
+        guardado cifrado no servidor e nunca volta para o navegador.
+      </p>
+
+      {mostrarForm ? (
+        <FormConexao wa={wa} aoSalvar={(n) => { aoMudar(n); setEditando(false); }} aoCancelar={wa.configurado && !wa.tokenIlegivel ? () => setEditando(false) : undefined} />
+      ) : (
+        <>
+          <dl className="conexao-dados">
+            <div>
+              <dt>Provedor</dt>
+              <dd>{wa.provedorNome}</dd>
+            </div>
+            <div>
+              <dt>Endereço</dt>
+              <dd><code>{wa.url}</code></dd>
+            </div>
+            {wa.instancia && (
+              <div>
+                <dt>Instância</dt>
+                <dd>{wa.instancia}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Token</dt>
+              <dd><code>{wa.tokenMascarado}</code></dd>
+            </div>
+            <div>
+              <dt>Número</dt>
+              <dd>{v?.numero ? telefoneBonito(v.numero) : <span className="texto-suave">—</span>}</dd>
+            </div>
+          </dl>
+          {v && (
+            <p className={`conexao-status ${v.conectado ? 'ok' : 'alerta'}`} role="status">
+              {v.conectado ? `WhatsApp conectado${v.nome ? ` (${v.nome})` : ''}.` : v.mensagem} <small>Verificado {quandoFoi(v.em)}.</small>
+            </p>
+          )}
+          {wa.origem === 'env' && (
+            <p className="campo-ajuda">Esta conexão vem do arquivo .env do servidor. Se salvar outra aqui, a daqui passa a valer.</p>
+          )}
+          <div className="form-acoes form-acoes-esq">
+            <button type="button" className="btn" disabled={ocupado !== null} onClick={() => void acao('verificar')}>
+              <RefreshCw size={16} /> {ocupado === 'verificar' ? 'Verificando…' : 'Verificar conexão'}
+            </button>
+            <button type="button" className="btn" disabled={ocupado !== null} onClick={() => void acao('teste')}>
+              <Send size={16} /> {ocupado === 'teste' ? 'Enviando…' : 'Enviar teste para o meu WhatsApp'}
+            </button>
+            <button type="button" className="btn btn-quieto" disabled={ocupado !== null} onClick={() => setEditando(true)}>
+              <Pencil size={16} /> Alterar
+            </button>
+            {wa.origem === 'painel' && (
+              <button type="button" className="btn btn-quieto texto-perigo" disabled={ocupado !== null} onClick={() => void acao('remover')}>
+                <Unplug size={16} /> Desconectar
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function FormConexao({ wa, aoSalvar, aoCancelar }: { wa: ConexaoWhatsApp; aoSalvar: (wa: ConexaoWhatsApp) => void; aoCancelar?: () => void }) {
+  const [provedor, setProvedor] = useState<IdProvedor>(wa.provedor ?? 'evolution_go');
+  const [url, setUrl] = useState(wa.url);
+  const [instancia, setInstancia] = useState(wa.instancia);
+  const [token, setToken] = useState('');
+  const [verToken, setVerToken] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const p = wa.provedores.find((x) => x.id === provedor) ?? wa.provedores[0];
+  // Token em branco mantém o salvo, mas só se for do mesmo provedor e ainda legível
+  const podeManterToken = wa.origem === 'painel' && wa.provedor === provedor && !wa.tokenIlegivel && Boolean(wa.tokenMascarado);
+
+  const salvar = async (e: FormEvent) => {
+    e.preventDefault();
+    setErro(null);
+    setSalvando(true);
+    try {
+      const r = await api.put<{ whatsapp: ConexaoWhatsApp }>('/api/ajustes/whatsapp', { provedor, url, instancia, token });
+      setToken('');
+      aoSalvar(r.whatsapp);
+      const v = r.whatsapp.verificacao;
+      if (v?.conectado) toast.ok(`${r.whatsapp.provedorNome} conectada`);
+      else toast.info(`Salvo. ${v?.mensagem ?? 'Não deu para confirmar a conexão agora.'}`);
+    } catch (e2) {
+      setErro(mensagemDeErro(e2));
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  return (
+    <form className="form conexao-form" onSubmit={(e) => void salvar(e)}>
+      {wa.tokenIlegivel && (
+        <p className="erro-form">O token salvo não pode mais ser lido (a chave do servidor mudou). Digite o token de novo.</p>
+      )}
+      <div className="campo">
+        <span className="rotulo">Provedor</span>
+        <div className="segmentado" role="radiogroup" aria-label="Provedor do WhatsApp">
+          {wa.provedores.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              role="radio"
+              aria-checked={provedor === x.id}
+              className={`segmento ${provedor === x.id ? 'on' : ''}`}
+              onClick={() => setProvedor(x.id)}
+            >
+              {x.nome}
+            </button>
+          ))}
+        </div>
+        <p className="campo-ajuda">{p.ondePegar}</p>
+      </div>
+      <div className={p.precisaInstancia ? 'grade-2' : undefined}>
+        <label className="campo">
+          <span className="rotulo">Endereço do servidor</span>
+          <input
+            className="input"
+            type="text"
+            inputMode="url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder={p.exemploUrl}
+            autoComplete="off"
+            spellCheck={false}
+            required
+          />
+        </label>
+        {p.precisaInstancia && (
+          <label className="campo">
+            <span className="rotulo">Nome da instância</span>
+            <input className="input" value={instancia} onChange={(e) => setInstancia(e.target.value)} autoComplete="off" spellCheck={false} maxLength={120} required />
+          </label>
+        )}
+      </div>
+      <label className="campo">
+        <span className="rotulo">{p.rotuloToken}</span>
+        <div className="senha-wrap">
+          <input
+            className="input"
+            type={verToken ? 'text' : 'password'}
+            value={token}
+            onChange={(e) => setToken(e.target.value)}
+            placeholder={podeManterToken ? `Em branco mantém o atual (${wa.tokenMascarado})` : 'Cole o token aqui'}
+            autoComplete="new-password"
+            spellCheck={false}
+            maxLength={512}
+            required={!podeManterToken}
+          />
+          <button type="button" className="senha-olho" onClick={() => setVerToken((x) => !x)} aria-label={verToken ? 'Esconder token' : 'Mostrar token'}>
+            {verToken ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </div>
+      </label>
+      {erro && <p className="erro-form" role="alert">{erro}</p>}
+      <div className="form-acoes form-acoes-esq">
+        <button type="submit" className="btn btn-acao" disabled={salvando}>
+          {salvando ? 'Conectando…' : 'Salvar e verificar'}
+        </button>
+        {aoCancelar && (
+          <button type="button" className="btn btn-quieto" onClick={aoCancelar} disabled={salvando}>
+            Cancelar
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function Avisos({ l, aoMudar, fuso }: { l: Lembretes; aoMudar: (p: Partial<Lembretes>) => void; fuso: string }) {
+  const [previa, setPrevia] = useState<{ manha: { nome: string; temTelefone: boolean; texto: string | null }[]; fimDia: string | null } | null>(null);
+  const verPrevia = async () => {
+    try {
+      setPrevia(await api.get('/api/ajustes/lembretes/previa'));
+    } catch (e) {
+      toast.erro(mensagemDeErro(e));
+    }
+  };
+  return (
+    <section className="painel">
+      <header className="painel-cabeca">
+        <h2>Avisos e cobranças</h2>
+        <span>fuso {fuso}</span>
+      </header>
+      <div className="ajustes-grade">
+        <div className="pilha">
+          <Interruptor ligado={l.avisar_nova_tarefa} aoMudar={(v) => aoMudar({ avisar_nova_tarefa: v })} rotulo="Avisar o gestor quando receber tarefa" dica="Mensagem com título, prazo e código (#12)." />
+          <Interruptor ligado={l.avisar_ceo_conclusao} aoMudar={(v) => aoMudar({ avisar_ceo_conclusao: v })} rotulo="Avisar o CEO quando um gestor concluir" />
+          <Interruptor ligado={l.avisar_ceo_tentativa_falha} aoMudar={(v) => aoMudar({ avisar_ceo_tentativa_falha: v })} rotulo="Avisar o CEO quando o gestor não conseguir falar" dica="Pode gerar muitas mensagens." />
+        </div>
+        <div className="pilha">
+          <div className="linha-horario">
+            <Interruptor ligado={l.manha_ativo} aoMudar={(v) => aoMudar({ manha_ativo: v })} rotulo="Resumo da manhã" dica="Cada pessoa recebe as atrasadas e as de hoje." />
+            <input type="time" className="input input-hora" value={l.manha_hora} onChange={(e) => e.target.value && aoMudar({ manha_hora: e.target.value })} aria-label="Horário do resumo da manhã" />
+          </div>
+          <div className="linha-horario">
+            <Interruptor ligado={l.fim_dia_ativo} aoMudar={(v) => aoMudar({ fim_dia_ativo: v })} rotulo="Resumo do fim do dia (CEO)" dica="Placar por gestor e o que ficou atrasado." />
+            <input type="time" className="input input-hora" value={l.fim_dia_hora} onChange={(e) => e.target.value && aoMudar({ fim_dia_hora: e.target.value })} aria-label="Horário do resumo do fim do dia" />
+          </div>
+          <div className="dias-semana" role="group" aria-label="Dias dos resumos">
+            {DIAS.map((d, i) => {
+              const on = l.dias.includes(i);
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  className={`alternador ${on ? 'on' : ''}`}
+                  aria-pressed={on}
+                  onClick={() => aoMudar({ dias: on ? l.dias.filter((x) => x !== i) : [...l.dias, i].sort() })}
+                >
+                  {d}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <div className="form-acoes form-acoes-esq">
+        <button type="button" className="btn btn-quieto" onClick={() => void verPrevia()}>
+          <Eye size={16} /> Ver prévia das mensagens de hoje
+        </button>
+      </div>
+      {previa && (
+        <Modal titulo="Prévia dos resumos de hoje" aoFechar={() => setPrevia(null)} largura={640}>
+          <div className="previas">
+            {previa.manha.map((m) => (
+              <div key={m.nome} className="previa">
+                <h4>
+                  Manhã · {m.nome} {!m.temTelefone && <span className="selo selo-alerta">sem WhatsApp</span>}
+                </h4>
+                <pre>{m.texto ?? 'Nada para hoje: não recebe mensagem.'}</pre>
+              </div>
+            ))}
+            <div className="previa">
+              <h4>Fim do dia · CEO</h4>
+              <pre>{previa.fimDia ?? 'Sem gestores cadastrados.'}</pre>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </section>
+  );
+}
+
+function Integracao({ tokens, aoMudar }: { tokens: TokenApi[]; aoMudar: () => void }) {
+  const [novo, setNovo] = useState<string | null>(null);
+  const base = `${location.origin}/api/v1`;
+  const criar = async () => {
+    try {
+      const r = await api.post<{ token: string }>('/api/tokens', { name: 'n8n' });
+      setNovo(r.token);
+      aoMudar();
+    } catch (e) {
+      toast.erro(mensagemDeErro(e));
+    }
+  };
+  const revogar = async (id: string) => {
+    try {
+      await api.delete(`/api/tokens/${id}`);
+      toast.ok('Token revogado. O n8n com esse token para de funcionar.');
+      aoMudar();
+    } catch (e) {
+      toast.erro(mensagemDeErro(e));
+    }
+  };
+  return (
+    <section className="painel">
+      <header className="painel-cabeca">
+        <h2>
+          <Bot size={18} /> Integração com o n8n (IA no WhatsApp)
+        </h2>
+      </header>
+      <p className="texto-suave">
+        O fluxo do n8n atende quem manda mensagem para o número do WhatsApp: o CEO cria e cobra tarefas, o gestor responde “feito” ou
+        “não consegui falar”. O n8n só age em nome de quem está cadastrado aqui em Equipe (pelo número do WhatsApp).
+      </p>
+      <div className="campo-copiar">
+        <span className="rotulo">Endereço da API</span>
+        <code>{base}</code>
+        <button type="button" className="icone-btn" onClick={() => void copiar(base)} aria-label="Copiar endereço">
+          <Copy size={16} />
+        </button>
+      </div>
+
+      <ul className="tokens">
+        {tokens.map((t) => (
+          <li key={t.id}>
+            <KeyRound size={16} />
+            <span>
+              <strong>{t.name}</strong> <code>{t.prefix}…</code>
+              <small>
+                criado {quandoFoi(t.created_at)}
+                {t.created_by_name ? ` por ${t.created_by_name}` : ''} · {t.last_used_at ? `usado ${quandoFoi(t.last_used_at)}` : 'nunca usado'}
+              </small>
+            </span>
+            <button type="button" className="btn btn-p btn-quieto texto-perigo" onClick={() => void revogar(t.id)}>
+              <Trash2 size={14} /> Revogar
+            </button>
+          </li>
+        ))}
+        {!tokens.length && <li className="texto-suave">Nenhum token criado.</li>}
+      </ul>
+      <div className="form-acoes form-acoes-esq">
+        <button type="button" className="btn btn-acao" onClick={() => void criar()}>
+          <KeyRound size={16} /> Criar token para o n8n
+        </button>
+      </div>
+
+      {novo && (
+        <Modal titulo="Token criado" aoFechar={() => setNovo(null)} largura={560}>
+          <div className="form">
+            <p>
+              Copie agora: <strong>ele não aparece de novo</strong>. No n8n, crie uma credencial <em>Header Auth</em> com nome{' '}
+              <code>Authorization</code> e valor <code>Bearer</code> + espaço + o token.
+            </p>
+            <div className="campo-copiar">
+              <code className="token-cheio">{novo}</code>
+              <button type="button" className="icone-btn" onClick={() => void copiar(`Bearer ${novo}`)} aria-label="Copiar valor do cabeçalho">
+                <Copy size={16} />
+              </button>
+            </div>
+            <div className="form-acoes">
+              <button type="button" className="btn btn-acao" onClick={() => setNovo(null)}>
+                Já copiei
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </section>
+  );
+}

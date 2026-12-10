@@ -1,0 +1,196 @@
+import { DatabaseSync } from 'node:sqlite';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+export const RAIZ = path.resolve(__dirname, '..');
+export const DATA_DIR = process.env.NICO_DATA_DIR ? path.resolve(process.env.NICO_DATA_DIR) : path.join(RAIZ, 'data');
+
+// NICO_DB=:memory: é usado pelos testes: cada processo de teste tem o próprio banco vazio.
+export const EM_MEMORIA = process.env.NICO_DB === ':memory:';
+if (!EM_MEMORIA) fs.mkdirSync(DATA_DIR, { recursive: true });
+
+export const DB_PATH = EM_MEMORIA ? ':memory:' : path.join(DATA_DIR, 'nico-task.sqlite');
+export const db = new DatabaseSync(DB_PATH);
+
+db.exec(`
+  PRAGMA journal_mode = WAL;
+  PRAGMA foreign_keys = ON;
+  PRAGMA busy_timeout = 5000;
+`);
+
+// ─── Esquema ────────────────────────────────────────────────────────────────
+// Versão guardada em PRAGMA user_version. Mudança futura de esquema = novo bloco
+// em MIGRACOES, nunca editar um bloco que já rodou em produção.
+const MIGRACOES = [
+  // v1: pessoas, sessões, tarefas, checklist, etiquetas, andamento, tokens da API, ajustes
+  `
+  CREATE TABLE users (
+    id            TEXT PRIMARY KEY,
+    name          TEXT NOT NULL,
+    email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT NOT NULL,
+    role          TEXT NOT NULL CHECK (role IN ('ceo', 'gestor')),
+    phone         TEXT,
+    active        INTEGER NOT NULL DEFAULT 1,
+    created_at    TEXT NOT NULL,
+    updated_at    TEXT NOT NULL
+  );
+  CREATE UNIQUE INDEX idx_users_phone ON users(phone) WHERE phone IS NOT NULL;
+
+  CREATE TABLE sessions (
+    id           TEXT PRIMARY KEY,
+    user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash   TEXT NOT NULL UNIQUE,
+    ip           TEXT,
+    user_agent   TEXT,
+    created_at   TEXT NOT NULL,
+    expires_at   TEXT NOT NULL,
+    last_seen_at TEXT NOT NULL
+  );
+  CREATE INDEX idx_sessions_user ON sessions(user_id);
+
+  CREATE TABLE tasks (
+    id             TEXT PRIMARY KEY,
+    seq            INTEGER NOT NULL UNIQUE,
+    title          TEXT NOT NULL,
+    notes          TEXT,
+    status         TEXT NOT NULL DEFAULT 'inbox' CHECK (status IN ('inbox', 'todo', 'in_progress', 'done')),
+    priority       TEXT NOT NULL DEFAULT 'none' CHECK (priority IN ('none', 'low', 'medium', 'high', 'urgent')),
+    start_date     TEXT,
+    due_date       TEXT,
+    completed_at   TEXT,
+    is_important   INTEGER NOT NULL DEFAULT 0,
+    is_urgent      INTEGER NOT NULL DEFAULT 0,
+    time_sphere    TEXT CHECK (time_sphere IN ('importante', 'urgente', 'circunstancial')),
+    parent_task_id TEXT REFERENCES tasks(id) ON DELETE CASCADE,
+    position       REAL NOT NULL DEFAULT 0,
+    is_focus_today INTEGER NOT NULL DEFAULT 0,
+    assignee_id    TEXT NOT NULL REFERENCES users(id),
+    created_by     TEXT NOT NULL REFERENCES users(id),
+    source         TEXT NOT NULL DEFAULT 'painel' CHECK (source IN ('painel', 'whatsapp')),
+    created_at     TEXT NOT NULL,
+    updated_at     TEXT NOT NULL
+  );
+  CREATE INDEX idx_tasks_assignee ON tasks(assignee_id);
+  CREATE INDEX idx_tasks_created_by ON tasks(created_by);
+  CREATE INDEX idx_tasks_parent ON tasks(parent_task_id);
+  CREATE INDEX idx_tasks_due ON tasks(due_date);
+
+  CREATE TABLE checklist_items (
+    id         TEXT PRIMARY KEY,
+    task_id    TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    title      TEXT NOT NULL,
+    is_done    INTEGER NOT NULL DEFAULT 0,
+    position   REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX idx_checklist_task ON checklist_items(task_id);
+
+  CREATE TABLE tags (
+    id         TEXT PRIMARY KEY,
+    name       TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    color      TEXT NOT NULL DEFAULT 'slate',
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE task_tags (
+    task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    tag_id  TEXT NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+    PRIMARY KEY (task_id, tag_id)
+  );
+
+  -- Andamento: tudo o que aconteceu com a tarefa (criação, tentativas de contato,
+  -- comentários, mudança de status, de prazo e de responsável). É a resposta para
+  -- "foi feito? conseguiu falar?".
+  CREATE TABLE task_events (
+    id         TEXT PRIMARY KEY,
+    task_id    TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    author_id  TEXT REFERENCES users(id),
+    kind       TEXT NOT NULL CHECK (kind IN ('created', 'comment', 'attempt', 'status', 'assigned', 'due_changed')),
+    outcome    TEXT CHECK (outcome IN ('ok', 'fail')),
+    body       TEXT,
+    meta       TEXT,
+    source     TEXT NOT NULL DEFAULT 'painel' CHECK (source IN ('painel', 'whatsapp')),
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX idx_events_task ON task_events(task_id, created_at);
+
+  CREATE TABLE api_tokens (
+    id           TEXT PRIMARY KEY,
+    name         TEXT NOT NULL,
+    prefix       TEXT NOT NULL,
+    token_hash   TEXT NOT NULL UNIQUE,
+    created_by   TEXT NOT NULL REFERENCES users(id),
+    created_at   TEXT NOT NULL,
+    last_used_at TEXT,
+    revoked_at   TEXT
+  );
+
+  CREATE TABLE settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
+
+  -- Lembretes diários já enviados (um por tipo e dia), para não mandar duas vezes.
+  CREATE TABLE sent_reminders (
+    kind TEXT NOT NULL,
+    day  TEXT NOT NULL,
+    sent_at TEXT NOT NULL,
+    PRIMARY KEY (kind, day)
+  );
+  `,
+];
+
+function migrar() {
+  const atual = Number(db.prepare('PRAGMA user_version').get().user_version) || 0;
+  for (let v = atual; v < MIGRACOES.length; v++) {
+    emTransacao(() => {
+      db.exec(MIGRACOES[v]);
+      db.exec(`PRAGMA user_version = ${v + 1}`);
+    });
+  }
+}
+
+// ─── Utilidades ─────────────────────────────────────────────────────────────
+export const agoraIso = () => new Date().toISOString();
+export const novoId = () => crypto.randomUUID();
+
+let profundidade = 0;
+/** Roda fn numa transação (aninhamento vira parte da transação de fora). */
+export function emTransacao(fn) {
+  if (profundidade > 0) return fn();
+  profundidade++;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const r = fn();
+    db.exec('COMMIT');
+    return r;
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  } finally {
+    profundidade--;
+  }
+}
+
+export function lerAjuste(chave, padrao) {
+  const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(chave);
+  if (!row) return padrao;
+  try {
+    return JSON.parse(row.value);
+  } catch {
+    return padrao;
+  }
+}
+
+export function gravarAjuste(chave, valor) {
+  db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(
+    chave,
+    JSON.stringify(valor),
+  );
+}
+
+migrar();

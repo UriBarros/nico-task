@@ -1,0 +1,34 @@
+{
+  "name": "nico-task",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Nico Task — Central de Tarefas IA: demandas do CEO para os gestores, com cobrança pelo WhatsApp.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "start": "node server/index.mjs",
+    "test": "node --test --test-concurrency=1 \"testes/*.test.mjs\"",
+    "redefinir-senha": "node scripts/redefinir-senha.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "express": "^5.1.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
