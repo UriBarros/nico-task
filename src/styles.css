@@ -4495,3 +4495,195 @@ a.sb-eu.ativo {
   left: 16px;
   top: 16px;
 }
+
+/* ─── Nico (chat com a IA) ─────────────────────────────────────────────────── */
+/* A tela do Nico ocupa a altura da janela: a conversa rola e o campo fica sempre embaixo */
+.main-area:has(.nico) {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.miolo:has(> .nico) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.nico {
+  max-width: 860px;
+  width: 100%;
+  margin-inline: auto;
+  flex: 1 1 auto;
+  min-height: 360px;
+}
+
+.nico-conversa {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 2px;
+}
+
+.nico-boas-vindas {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+
+.nico-boas-vindas p {
+  max-width: 460px;
+}
+
+.nico-sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nico-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 78%;
+}
+
+.nico-msg.minha {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.nico-msg.dele {
+  align-self: flex-start;
+}
+
+.nico-msg.pendente {
+  opacity: 0.7;
+}
+
+.nico-msg small {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--tinta-3);
+  padding-inline: 4px;
+}
+
+.nico-balao {
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--rebaixo);
+  color: var(--tinta-1);
+}
+
+.nico-msg.minha .nico-balao {
+  background: var(--acao);
+  color: var(--acao-texto);
+  border-bottom-right-radius: 5px;
+}
+
+.nico-msg.dele .nico-balao {
+  border-bottom-left-radius: 5px;
+}
+
+.nico-codigo {
+  font: inherit;
+  font-weight: 700;
+  color: var(--azul-eletrico);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.nico-codigo:hover {
+  text-decoration: underline;
+}
+
+.nico-msg.minha .nico-codigo {
+  color: inherit;
+}
+
+.nico-pensando {
+  display: inline-flex;
+  gap: 4px;
+  padding: 13px 15px;
+}
+
+.nico-pensando span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tinta-3);
+  animation: nico-pulso 1.1s infinite ease-in-out;
+}
+
+.nico-pensando span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.nico-pensando span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes nico-pulso {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nico-pensando span {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+.nico-envio {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.nico-envio .textarea {
+  min-height: 46px;
+  max-height: 180px;
+  resize: none;
+}
+
+.nico-envio .btn {
+  height: 46px;
+  width: 46px;
+  padding: 0;
+  justify-content: center;
+}
+
+@media (max-width: 760px) {
+  .nico {
+    padding: 12px;
+  }
+
+  .nico-msg {
+    max-width: 90%;
+  }
+}

@@ -1,6 +1,6 @@
 // Avisos e cobranças pelo WhatsApp (Evolution Go, UAZAPI ou Evolution API). O número que
-// manda os avisos é o mesmo que o fluxo do n8n atende: quando o gestor responde o aviso, a IA
-// do n8n registra o andamento pela API v1. A conexão é feita em Ajustes (ou pelo .env).
+// manda os avisos é o mesmo que o Nico atende: quando o gestor responde o aviso, o Nico
+// (server/nico-whatsapp.mjs) registra o andamento. A conexão é feita em Ajustes (ou pelo .env).
 // Sem conexão, nada é enviado.
 import { db, lerAjuste, gravarAjuste, agoraIso } from './db.mjs';
 import { conexaoAtual, enviarPelaConexao } from './conexao-whatsapp.mjs';
@@ -97,13 +97,16 @@ export async function enviarTexto(numero, texto, opcoes = {}) {
 
 // Fila: um envio por vez, com um respiro entre eles (evita rajada no número).
 let fila = Promise.resolve();
-function enfileirar(numero, texto) {
+function enfileirar(numero, texto, opcoes = {}) {
   if (!numero || !whatsappConfigurado()) return;
   fila = fila
-    .then(() => enviarTexto(numero, texto))
+    .then(() => enviarTexto(numero, texto, opcoes))
     .then(() => (process.env.NICO_WHATSAPP_FALSO === '1' ? null : new Promise((r) => setTimeout(r, 1200))))
     .catch(() => {});
 }
+
+/** Resposta do Nico: entra na mesma fila dos avisos (atrasoMs = "digitando..." no provedor). */
+export const enfileirarResposta = (numero, texto, opcoes) => enfileirar(numero, texto, opcoes);
 
 /** Espera a fila esvaziar (usado nos testes). */
 export const filaVazia = () => fila;

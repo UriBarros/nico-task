@@ -32,8 +32,18 @@ interface ConexaoWhatsApp {
   modoTeste: boolean;
 }
 
+interface ConfigNico {
+  configurado: boolean;
+  origem: 'painel' | 'env' | null;
+  chaveMascarada: string;
+  chaveIlegivel: boolean;
+  modelo: string;
+  webhook: string;
+}
+
 interface DadosAjustes {
   whatsapp: ConexaoWhatsApp;
+  nico: ConfigNico;
   lembretes: Lembretes;
   tokens: TokenApi[];
   fuso: string;
@@ -70,6 +80,7 @@ export function AjustesView() {
   return (
     <div className="ajustes">
       <WhatsApp wa={dados.whatsapp} aoMudar={(whatsapp) => setDados((d) => (d ? { ...d, whatsapp } : d))} />
+      <Nico nico={dados.nico} aoMudar={(nico) => setDados((d) => (d ? { ...d, nico } : d))} />
       <Avisos l={dados.lembretes} aoMudar={mudarLembretes} fuso={dados.fuso} />
       <CobrancaGrupo l={dados.lembretes} aoMudar={mudarLembretes} />
       <Integracao tokens={dados.tokens} aoMudar={recarregar} />
@@ -301,6 +312,163 @@ function FormConexao({ wa, aoSalvar, aoCancelar }: { wa: ConexaoWhatsApp; aoSalv
   );
 }
 
+function Nico({ nico, aoMudar }: { nico: ConfigNico; aoMudar: (n: ConfigNico) => void }) {
+  const [editando, setEditando] = useState(false);
+  const [chave, setChave] = useState('');
+  const [ver, setVer] = useState(false);
+  const [ocupado, setOcupado] = useState<null | 'salvar' | 'remover' | 'endereco'>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [confirmarEndereco, setConfirmarEndereco] = useState(false);
+  const mostrarForm = editando || !nico.configurado || nico.chaveIlegivel;
+  const endereco = `${location.origin}${nico.webhook}`;
+
+  const salvar = async (e: FormEvent) => {
+    e.preventDefault();
+    setErro(null);
+    setOcupado('salvar');
+    try {
+      const r = await api.put<{ nico: ConfigNico }>('/api/ajustes/nico', { chave });
+      setChave('');
+      setEditando(false);
+      aoMudar(r.nico);
+      toast.ok('Nico ligado');
+    } catch (e2) {
+      setErro(mensagemDeErro(e2));
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const acao = async (tipo: 'remover' | 'endereco') => {
+    setOcupado(tipo);
+    try {
+      const r =
+        tipo === 'remover'
+          ? await api.delete<{ nico: ConfigNico }>('/api/ajustes/nico')
+          : await api.post<{ nico: ConfigNico }>('/api/ajustes/nico/novo-endereco');
+      aoMudar(r.nico);
+      if (tipo === 'endereco') toast.ok('Endereço novo criado. Atualize o webhook no provedor do WhatsApp.');
+      else toast.ok(r.nico.configurado ? 'Chave do painel removida: voltou a valer a do .env' : 'Nico desligado');
+    } catch (e) {
+      toast.erro(mensagemDeErro(e));
+    } finally {
+      setOcupado(null);
+      setConfirmarEndereco(false);
+    }
+  };
+
+  return (
+    <section className="painel">
+      <header className="painel-cabeca">
+        <h2>
+          <Bot size={18} /> Nico (assistente com IA)
+        </h2>
+        {nico.configurado ? <span className="selo selo-ok">Ligado · Claude</span> : <span className="selo selo-alerta">Desligado</span>}
+      </header>
+      <p className="texto-suave">
+        O Nico responde na tela “Nico” do site e no WhatsApp: vê, cria e atualiza tarefas em nome de quem está falando, com as mesmas
+        regras do painel. Ele usa o Claude, da Anthropic: crie uma chave em console.anthropic.com → API Keys. A chave fica cifrada no
+        servidor e nunca volta para o navegador.
+      </p>
+
+      {mostrarForm ? (
+        <form className="form conexao-form" onSubmit={(e) => void salvar(e)}>
+          {nico.chaveIlegivel && <p className="erro-form">A chave salva não pode mais ser lida (a chave do servidor mudou). Cole a chave de novo.</p>}
+          <label className="campo">
+            <span className="rotulo">Chave da API da Anthropic</span>
+            <div className="senha-wrap">
+              <input
+                className="input"
+                type={ver ? 'text' : 'password'}
+                value={chave}
+                onChange={(e) => setChave(e.target.value)}
+                placeholder="sk-ant-…"
+                autoComplete="new-password"
+                spellCheck={false}
+                maxLength={400}
+                required
+              />
+              <button type="button" className="senha-olho" onClick={() => setVer((x) => !x)} aria-label={ver ? 'Esconder chave' : 'Mostrar chave'}>
+                {ver ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </label>
+          {erro && <p className="erro-form" role="alert">{erro}</p>}
+          <div className="form-acoes form-acoes-esq">
+            <button type="submit" className="btn btn-acao" disabled={ocupado !== null}>
+              {ocupado === 'salvar' ? 'Salvando…' : 'Salvar chave'}
+            </button>
+            {nico.configurado && !nico.chaveIlegivel && (
+              <button type="button" className="btn btn-quieto" onClick={() => setEditando(false)} disabled={ocupado !== null}>
+                Cancelar
+              </button>
+            )}
+          </div>
+        </form>
+      ) : (
+        <>
+          <dl className="conexao-dados">
+            <div>
+              <dt>Chave</dt>
+              <dd><code>{nico.chaveMascarada}</code></dd>
+            </div>
+            <div>
+              <dt>Modelo</dt>
+              <dd>{nico.modelo}</dd>
+            </div>
+          </dl>
+          {nico.origem === 'env' && <p className="campo-ajuda">Esta chave vem do arquivo .env do servidor. Se salvar outra aqui, a daqui passa a valer.</p>}
+          <div className="form-acoes form-acoes-esq">
+            <button type="button" className="btn btn-quieto" disabled={ocupado !== null} onClick={() => setEditando(true)}>
+              <Pencil size={16} /> Trocar chave
+            </button>
+            {nico.origem === 'painel' && (
+              <button type="button" className="btn btn-quieto texto-perigo" disabled={ocupado !== null} onClick={() => void acao('remover')}>
+                <Unplug size={16} /> Desligar
+              </button>
+            )}
+          </div>
+        </>
+      )}
+
+      <div className="campo">
+        <span className="rotulo">Endereço para receber o WhatsApp (webhook)</span>
+        <div className="campo-copiar">
+          <code>{endereco}</code>
+          <button type="button" className="icone-btn" onClick={() => void copiar(endereco)} aria-label="Copiar endereço do webhook">
+            <Copy size={16} />
+          </button>
+        </div>
+        <p className="campo-ajuda">
+          Cole este endereço no webhook da instância (Evolution Go, UAZAPI ou Evolution API), com o evento de mensagens ligado. Trate como
+          senha: quem tiver o endereço consegue mandar mensagens para o Nico. Só números cadastrados em Equipe recebem resposta.
+        </p>
+        <div className="form-acoes form-acoes-esq">
+          <button type="button" className="btn btn-p btn-quieto" disabled={ocupado !== null} onClick={() => setConfirmarEndereco(true)}>
+            <RefreshCw size={14} /> Gerar endereço novo
+          </button>
+        </div>
+      </div>
+
+      {confirmarEndereco && (
+        <Modal titulo="Gerar endereço novo?" aoFechar={() => setConfirmarEndereco(false)} largura={480}>
+          <div className="form">
+            <p>O endereço atual para de funcionar na hora. Depois, cole o novo no webhook do provedor do WhatsApp.</p>
+            <div className="form-acoes">
+              <button type="button" className="btn btn-quieto" onClick={() => setConfirmarEndereco(false)}>
+                Cancelar
+              </button>
+              <button type="button" className="btn btn-acao" disabled={ocupado !== null} onClick={() => void acao('endereco')}>
+                Gerar novo
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </section>
+  );
+}
+
 function Avisos({ l, aoMudar, fuso }: { l: Lembretes; aoMudar: (p: Partial<Lembretes>) => void; fuso: string }) {
   const [previa, setPrevia] = useState<{
     manha: { nome: string; temTelefone: boolean; texto: string | null }[];
@@ -512,12 +680,12 @@ function Integracao({ tokens, aoMudar }: { tokens: TokenApi[]; aoMudar: () => vo
     <section className="painel">
       <header className="painel-cabeca">
         <h2>
-          <Bot size={18} /> Integração com o n8n (IA no WhatsApp)
+          <KeyRound size={18} /> Integração externa (API)
         </h2>
       </header>
       <p className="texto-suave">
-        O fluxo do n8n atende quem manda mensagem para o número do WhatsApp: o Diretor cria e cobra tarefas, o gestor responde “feito” ou
-        “não consegui falar”. O n8n só age em nome de quem está cadastrado aqui em Equipe (pelo número do WhatsApp).
+        Opcional: o Nico já atende o WhatsApp sozinho. Use um token só se outro sistema (como um fluxo do n8n) precisar ler ou mudar
+        tarefas. Ele só age em nome de quem está cadastrado em Equipe (pelo número do WhatsApp).
       </p>
       <div className="campo-copiar">
         <span className="rotulo">Endereço da API</span>
@@ -547,7 +715,7 @@ function Integracao({ tokens, aoMudar }: { tokens: TokenApi[]; aoMudar: () => vo
       </ul>
       <div className="form-acoes form-acoes-esq">
         <button type="button" className="btn btn-acao" onClick={() => void criar()}>
-          <KeyRound size={16} /> Criar token para o n8n
+          <KeyRound size={16} /> Criar token
         </button>
       </div>
 

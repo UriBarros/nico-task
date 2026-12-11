@@ -8,6 +8,7 @@ import { cabecalhosDeSeguranca, travaDeOrigem, limitador } from './auth.mjs';
 import { ErroHttp } from './comum.mjs';
 import { rotasDoPainel } from './rotas.mjs';
 import { rotasApiV1 } from './api-v1.mjs';
+import { rotaWebhookWhatsapp } from './nico-whatsapp.mjs';
 import { ligarAvisos, iniciarAgendador } from './whatsapp.mjs';
 import { conexaoPublica } from './conexao-whatsapp.mjs';
 import { ligarGoogle, googleConfigurado } from './google.mjs';
@@ -22,6 +23,19 @@ export function criarApp() {
   if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
 
   app.use(cabecalhosDeSeguranca);
+
+  // WhatsApp -> Nico: endereço secreto, sem cookie. Antes do leitor de JSON geral porque o
+  // provedor pode mandar a mídia junto (corpo grande).
+  app.use(
+    '/api/webhook/whatsapp',
+    limitador({ janelaMs: 60 * 1000, maximo: 600, chave: (req) => `webhook:${req.ip}` }),
+    (req, res, next) => {
+      res.setHeader('Cache-Control', 'no-store');
+      next();
+    },
+    rotaWebhookWhatsapp(),
+  );
+
   app.use(express.json({ limit: '200kb' }));
 
   // Sem cache nas respostas da API (dados de sessão)

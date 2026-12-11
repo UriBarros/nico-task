@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Bot,
   Calendar,
   CalendarDays,
   ClipboardCheck,
@@ -33,6 +34,7 @@ export const ROTAS: Rota[] = [
   { caminho: '/produtividade', titulo: 'Matriz de Eisenhower', descricao: 'Importante × urgente: o que fazer, agendar, delegar ou largar.', icone: Sparkles },
   { caminho: '/triade', titulo: 'Tríade do Tempo', descricao: 'Importante, urgente e circunstancial.', icone: Target },
   { caminho: '/dashboard', titulo: 'Dashboard', descricao: 'Placar da equipe e da semana.', icone: BarChart3 },
+  { caminho: '/nico', titulo: 'Nico', descricao: 'Seu assistente: pergunte, crie e atualize tarefas conversando.', icone: Bot },
   { caminho: '/reuniao', titulo: 'Reunião', descricao: 'Pauta por gestor: atrasadas, entregas e combinados.', icone: ClipboardCheck, soCeo: true },
   { caminho: '/equipe', titulo: 'Equipe', descricao: 'Gestores, telefones e acessos.', icone: Users, soCeo: true },
   { caminho: '/ajustes', titulo: 'Ajustes', descricao: 'WhatsApp, lembretes e integrações.', icone: Settings, soCeo: true },
@@ -63,6 +65,7 @@ export const MENU: ItemMenu[] = [
   { id: 'dashboard', titulo: 'Dashboard', icone: BarChart3, destino: '/dashboard', caminhos: ['/dashboard'] },
   { id: 'tarefas', titulo: 'Tarefas', icone: ListChecks, destino: '/hoje', caminhos: ['/hoje', '/inbox', '/proximos', '/todas'] },
   { id: 'prioridades', titulo: 'Prioridades', icone: Target, destino: '/produtividade', caminhos: ['/produtividade', '/triade'] },
+  { id: 'nico', titulo: 'Nico', icone: Bot, destino: '/nico', caminhos: ['/nico'] },
   { id: 'reuniao', titulo: 'Reunião', icone: ClipboardCheck, destino: '/reuniao', caminhos: ['/reuniao'], soCeo: true },
   { id: 'equipe', titulo: 'Equipe', icone: Users, destino: '/equipe', caminhos: ['/equipe'], soCeo: true },
   { id: 'ajustes', titulo: 'Ajustes', icone: Settings, destino: '/ajustes', caminhos: ['/ajustes'], soCeo: true },

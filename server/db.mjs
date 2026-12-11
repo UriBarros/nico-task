@@ -198,6 +198,18 @@ const MIGRACOES = [
   ALTER TABLE tasks ADD COLUMN client_id TEXT REFERENCES clients(id) ON DELETE SET NULL;
   CREATE INDEX idx_tasks_client ON tasks(client_id);
   `,
+  // v8: conversa de cada pessoa com o Nico (site e WhatsApp). Só o texto: sem mídia guardada.
+  `
+  CREATE TABLE nico_mensagens (
+    id         TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    papel      TEXT NOT NULL CHECK (papel IN ('pessoa', 'nico')),
+    canal      TEXT NOT NULL CHECK (canal IN ('painel', 'whatsapp')),
+    texto      TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX idx_nico_mensagens_user ON nico_mensagens(user_id, created_at);
+  `,
 ];
 
 /** Recria a tabela tasks com o mesmo esquema, só acrescentando 'waiting' na lista de status. */

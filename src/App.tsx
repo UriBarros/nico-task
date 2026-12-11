@@ -20,6 +20,7 @@ import { DashboardView } from './views/DashboardView';
 import { EquipeView } from './views/EquipeView';
 import { AjustesView } from './views/AjustesView';
 import { PerfilView } from './views/PerfilView';
+import { NicoView } from './views/NicoView';
 import { ReuniaoView } from './views/ReuniaoView';
 
 // Título da aba do navegador: fixo, não muda com a tela aberta
@@ -290,6 +291,8 @@ function Tela({ caminho }: { caminho: string }) {
       return <PaginaPrioridades />;
     case '/dashboard':
       return <DashboardView />;
+    case '/nico':
+      return <NicoView />;
     case '/reuniao':
       return <ReuniaoView />;
     case '/equipe':

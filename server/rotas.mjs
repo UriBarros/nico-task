@@ -41,6 +41,8 @@ import {
   textoCobrancaSemanal,
 } from './whatsapp.mjs';
 import { salvarFoto, apagarFoto, fotoDe } from './fotos.mjs';
+import { conversar, mensagensDe, apagarConversa, nicoPublico, salvarChaveDoNico, removerChaveDoNico } from './nico.mjs';
+import { segredoDoWebhook, novoSegredoDoWebhook } from './nico-whatsapp.mjs';
 import { listarClientes, clientePorNome, atualizarCliente } from './clientes.mjs';
 import { conexaoAtual, conexaoPublica, salvarConexao, removerConexao, verificarConexao } from './conexao-whatsapp.mjs';
 import {
@@ -129,6 +131,24 @@ export function rotasDoPainel() {
   r.delete('/google', async (req, res) => {
     await desconectar(req.pessoa.id);
     res.json({ google: estadoGoogle(req.pessoa.id) });
+  });
+
+  // ─── Nico (assistente com IA) ─────────────────────────────────────────────────
+  const limiteNico = limitador({ janelaMs: 60 * 1000, maximo: 20, chave: (req) => `nico:${req.pessoa.id}` });
+
+  r.get('/nico', (req, res) => res.json({ nico: { configurado: nicoPublico().configurado }, mensagens: mensagensDe(req.pessoa.id) }));
+
+  r.post('/nico', limiteNico, async (req, res) => {
+    const texto = String(req.body?.mensagem ?? '').trim();
+    if (!texto) throw new ErroHttp(400, 'Escreva uma mensagem.');
+    if (texto.length > 4000) throw new ErroHttp(400, 'Mensagem grande demais (máximo 4000 caracteres).');
+    const r2 = await conversar(req.pessoa, { conteudo: [{ type: 'text', text: texto }], textoGuardado: texto, canal: 'painel' });
+    res.json({ mensagens: r2.mensagens, mudou: r2.mudou });
+  });
+
+  r.delete('/nico', (req, res) => {
+    apagarConversa(req.pessoa.id);
+    res.json({ ok: true });
   });
 
   // ─── Eu ───────────────────────────────────────────────────────────────────
@@ -227,7 +247,25 @@ export function rotasDoPainel() {
          WHERE t.revoked_at IS NULL ORDER BY t.created_at DESC`,
       )
       .all();
-    res.json({ whatsapp: whatsappDaTela(), lembretes: lerLembretes(), tokens, fuso: FUSO });
+    res.json({ whatsapp: whatsappDaTela(), nico: nicoDaTela(), lembretes: lerLembretes(), tokens, fuso: FUSO });
+  });
+
+  // Nico: chave da Anthropic (entra e nunca mais sai) e o endereço que recebe o WhatsApp
+  const nicoDaTela = () => ({ ...nicoPublico(), webhook: `/api/webhook/whatsapp/${segredoDoWebhook()}` });
+
+  r.put('/ajustes/nico', exigirCeo, (req, res) => {
+    salvarChaveDoNico(req.body?.chave);
+    res.json({ nico: nicoDaTela() });
+  });
+
+  r.delete('/ajustes/nico', exigirCeo, (req, res) => {
+    removerChaveDoNico();
+    res.json({ nico: nicoDaTela() });
+  });
+
+  r.post('/ajustes/nico/novo-endereco', exigirCeo, (req, res) => {
+    novoSegredoDoWebhook();
+    res.json({ nico: nicoDaTela() });
   });
 
   r.patch('/ajustes/lembretes', exigirCeo, (req, res) => res.json({ lembretes: gravarLembretes(req.body || {}) }));
