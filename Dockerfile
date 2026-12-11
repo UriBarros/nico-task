@@ -28,6 +28,7 @@ RUN mkdir -p /app/data && chown node:node /app/data
 VOLUME ["/app/data"]
 EXPOSE 4190
 USER node
+# http.get e não fetch: o fetch do Node recusa a porta 4190 ("bad port", lista de portas bloqueadas do WHATWG)
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:4190/api/saude').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "require('http').get('http://127.0.0.1:4190/api/saude',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
 CMD ["node", "server/index.mjs"]
