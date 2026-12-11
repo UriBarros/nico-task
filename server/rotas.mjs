@@ -13,7 +13,7 @@ import {
   limitador,
 } from './auth.mjs';
 import { ErroHttp, textoLimpo } from './comum.mjs';
-import { FUSO, hoje } from './datas.mjs';
+import { FUSO, hoje, dataValida } from './datas.mjs';
 import { existeAlguem, criarPrimeiraConta, criarPessoa, atualizarPessoa, listarPessoas, buscarPessoa } from './pessoas.mjs';
 import {
   listarTarefas,
@@ -38,8 +38,17 @@ import {
   gravarLembretes,
   textoResumoManha,
   textoResumoFimDia,
+  textoCobrancaSemanal,
 } from './whatsapp.mjs';
 import { conexaoAtual, conexaoPublica, salvarConexao, removerConexao, verificarConexao } from './conexao-whatsapp.mjs';
+import {
+  googleConfigurado,
+  estadoGoogle,
+  urlDeAutorizacao,
+  concluirConexao,
+  sincronizarTudo,
+  desconectar,
+} from './google.mjs';
 
 const semSessao = ({ sessionId, ...resto }) => resto; // eslint-disable-line no-unused-vars
 const HASH_FALSO = hashSenha('senha-que-nao-existe-1');
@@ -73,7 +82,7 @@ export function rotasDoPainel() {
     // Confere contra um hash falso quando o e-mail não existe: o tempo de resposta não entrega quem tem conta.
     const ok = conferirSenha(senha, row?.password_hash || HASH_FALSO) && Boolean(row);
     if (!ok) throw new ErroHttp(401, 'E-mail ou senha incorretos.');
-    if (!row.active) throw new ErroHttp(403, 'Seu acesso foi desativado. Fale com o CEO.');
+    if (!row.active) throw new ErroHttp(403, 'Seu acesso foi desativado. Fale com o Diretor.');
     abrirSessao(req, res, row.id);
     res.json({ pessoa: semSessao(pessoaDaSessaoPorId(row.id)) });
   });
@@ -83,7 +92,38 @@ export function rotasDoPainel() {
     res.json({ ok: true });
   });
 
+  // Volta do Google (navegação do navegador, não fetch): quem pediu vem do state, não do cookie.
+  r.get('/google/callback', async (req, res) => {
+    if (req.query.error) return res.redirect('/perfil?google=cancelado');
+    try {
+      await concluirConexao({ code: req.query.code, state: req.query.state });
+      res.redirect('/perfil?google=ok');
+    } catch (e) {
+      console.warn('[google] conexão falhou:', e?.message || e);
+      res.redirect('/perfil?google=erro');
+    }
+  });
+
   r.use(exigirLogin);
+
+  // ─── Google Agenda (cada pessoa conecta a sua) ──────────────────────────────
+  r.get('/google', (req, res) => res.json({ google: estadoGoogle(req.pessoa.id) }));
+
+  r.get('/google/conectar', (req, res) => {
+    if (!googleConfigurado()) return res.redirect('/perfil?google=nao_configurado');
+    res.redirect(urlDeAutorizacao(req.pessoa.id));
+  });
+
+  r.post('/google/sincronizar', async (req, res) => {
+    if (!estadoGoogle(req.pessoa.id).conectado) throw new ErroHttp(400, 'Conecte sua agenda antes de sincronizar.');
+    const r2 = await sincronizarTudo(req.pessoa.id);
+    res.json({ ...r2, google: estadoGoogle(req.pessoa.id) });
+  });
+
+  r.delete('/google', async (req, res) => {
+    await desconectar(req.pessoa.id);
+    res.json({ google: estadoGoogle(req.pessoa.id) });
+  });
 
   // ─── Eu ───────────────────────────────────────────────────────────────────
   r.get('/eu', (req, res) => res.json({ pessoa: semSessao(req.pessoa) }));
@@ -147,7 +187,7 @@ export function rotasDoPainel() {
     res.json({ tarefa: removerEtiqueta(req.pessoa, req.params.id, req.params.tagId) });
   });
 
-  // ─── Ajustes (CEO) ────────────────────────────────────────────────────────
+  // ─── Ajustes (Diretor) ────────────────────────────────────────────────────────
   const whatsappDaTela = () => ({ ...conexaoPublica(), modoTeste: process.env.NICO_WHATSAPP_FALSO === '1' });
 
   r.get('/ajustes', exigirCeo, (req, res) => {
@@ -198,7 +238,50 @@ export function rotasDoPainel() {
     res.json({
       manha: pessoas.map((p) => ({ nome: p.name, temTelefone: Boolean(p.phone), texto: textoResumoManha(p) })),
       fimDia: textoResumoFimDia(),
+      semanal: textoCobrancaSemanal(),
     });
+  });
+
+  // Manda a cobrança semanal agora para o grupo (para testar ou cobrar fora do dia)
+  r.post('/ajustes/whatsapp/grupo/enviar', exigirCeo, async (req, res) => {
+    if (!whatsappConfigurado()) throw new ErroHttp(400, 'Conecte o WhatsApp aqui em Ajustes antes de enviar.');
+    const grupo = lerLembretes().grupo;
+    if (!grupo) throw new ErroHttp(400, 'Informe e salve o ID do grupo antes de enviar.');
+    const texto = textoCobrancaSemanal();
+    if (!texto) throw new ErroHttp(400, 'Cadastre gestores em Equipe antes de enviar a cobrança.');
+    const r2 = await enviarTexto(grupo, texto);
+    if (!r2.ok) throw new ErroHttp(502, `O provedor não aceitou o envio para o grupo (${r2.motivo}). Confira o ID do grupo e se o número está nele.`);
+    res.json({ ok: true });
+  });
+
+  // ─── Reuniões de alinhamento (Diretor) ────────────────────────────────────
+  const listarReunioes = () =>
+    db
+      .prepare(
+        `SELECT m.id, m.held_on, m.notes, m.created_at, u.name AS created_by_name
+         FROM meetings m LEFT JOIN users u ON u.id = m.created_by
+         ORDER BY m.held_on DESC, m.created_at DESC LIMIT 30`,
+      )
+      .all();
+
+  r.get('/reunioes', exigirCeo, (req, res) => res.json({ reunioes: listarReunioes() }));
+
+  r.post('/reunioes', exigirCeo, (req, res) => {
+    const dia = req.body?.held_on ? String(req.body.held_on) : hoje();
+    if (!dataValida(dia)) throw new ErroHttp(400, 'Data da reunião inválida.');
+    db.prepare('INSERT INTO meetings (id, held_on, notes, created_by, created_at) VALUES (?, ?, ?, ?, ?)').run(
+      novoId(),
+      dia,
+      textoLimpo(req.body?.notes, 5000),
+      req.pessoa.id,
+      agoraIso(),
+    );
+    res.status(201).json({ reunioes: listarReunioes() });
+  });
+
+  r.delete('/reunioes/:id', exigirCeo, (req, res) => {
+    db.prepare('DELETE FROM meetings WHERE id = ?').run(req.params.id);
+    res.json({ reunioes: listarReunioes() });
   });
 
   r.post('/tokens', exigirCeo, (req, res) => {

@@ -2,14 +2,17 @@
 import { useSyncExternalStore } from 'react';
 
 export type Tema = 'light' | 'dark';
+export type VisaoTarefas = 'lista' | 'kanban' | 'calendario';
 
 export interface EstadoUi {
   sidebarMini: boolean;
   menuAberto: boolean;
   tema: Tema;
-  /** CEO: ver as tarefas de todo mundo ("todos") ou de uma pessoa */
+  /** Diretor: ver as tarefas de todo mundo ("todos") ou de uma pessoa */
   filtroPessoa: string;
   mostrarConcluidas: boolean;
+  /** Como ver as abas de Tarefas: lista, kanban ou calendário */
+  visaoTarefas: VisaoTarefas;
   busca: string;
   tarefaAberta: string | null;
   novaTarefa: { aberta: boolean; due_date?: string | null; status?: string };
@@ -39,6 +42,7 @@ let ui: EstadoUi = {
   tema: temaInicial,
   filtroPessoa: typeof prefs.filtroPessoa === 'string' ? prefs.filtroPessoa : 'todos',
   mostrarConcluidas: Boolean(prefs.mostrarConcluidas),
+  visaoTarefas: prefs.visaoTarefas === 'kanban' || prefs.visaoTarefas === 'calendario' ? prefs.visaoTarefas : 'lista',
   busca: '',
   tarefaAberta: null,
   novaTarefa: { aberta: false },
@@ -48,9 +52,9 @@ const ouvintes = new Set<() => void>();
 
 export function definirUi(parcial: Partial<EstadoUi>) {
   ui = { ...ui, ...parcial };
-  const { sidebarMini, tema, filtroPessoa, mostrarConcluidas } = ui;
+  const { sidebarMini, tema, filtroPessoa, mostrarConcluidas, visaoTarefas } = ui;
   try {
-    localStorage.setItem(CHAVE, JSON.stringify({ sidebarMini, tema, filtroPessoa, mostrarConcluidas }));
+    localStorage.setItem(CHAVE, JSON.stringify({ sidebarMini, tema, filtroPessoa, mostrarConcluidas, visaoTarefas }));
   } catch {
     /* modo privado: tudo bem */
   }

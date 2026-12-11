@@ -20,7 +20,7 @@ const SELECT_TAREFA = `
        FROM task_tags tt JOIN tags g ON g.id = tt.tag_id WHERE tt.task_id = t.id) AS tags_json
   FROM tasks t`;
 
-/** Quem vê a tarefa: o CEO vê todas; o gestor, as que são dele ou que ele criou. */
+/** Quem vê a tarefa: o Diretor vê todas; o gestor, as que são dele ou que ele criou. */
 const FILTRO_VISIVEL = `(? = 'ceo' OR t.assignee_id = ? OR t.created_by = ?)`;
 const paramsVisivel = (p) => [p.role, p.id, p.id];
 
@@ -149,7 +149,7 @@ function conferirResponsavel(pessoa, responsavelId) {
   const alvo = db.prepare('SELECT id, active FROM users WHERE id = ?').get(responsavelId);
   if (!alvo || !alvo.active) throw new ErroHttp(400, 'Responsável inválido.');
   if (pessoa.role !== 'ceo' && responsavelId !== pessoa.id) {
-    throw new ErroHttp(403, 'Só o CEO passa tarefa para outra pessoa.');
+    throw new ErroHttp(403, 'Só o Diretor passa tarefa para outra pessoa.');
   }
 }
 
@@ -243,9 +243,10 @@ export function atualizarTarefa(pessoa, id, entrada, { source = 'painel' } = {})
 export function excluirTarefa(pessoa, id) {
   const t = tarefaVisivel(pessoa, id);
   if (pessoa.role !== 'ceo' && t.created_by !== pessoa.id) {
-    throw new ErroHttp(403, 'Só quem criou a tarefa (ou o CEO) pode excluir.');
+    throw new ErroHttp(403, 'Só quem criou a tarefa (ou o Diretor) pode excluir.');
   }
   db.prepare('DELETE FROM tasks WHERE id = ?').run(id);
+  eventos.emit('tarefa:excluida', { tarefa: t, autor: pessoa });
   return t;
 }
 

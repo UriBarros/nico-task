@@ -5,7 +5,7 @@
 import { db, lerAjuste, gravarAjuste, agoraIso } from './db.mjs';
 import { conexaoAtual, enviarPelaConexao } from './conexao-whatsapp.mjs';
 import { eventos, ErroHttp } from './comum.mjs';
-import { hoje, horaAgora, diaDaSemana, dataCurta, inicioDoDia } from './datas.mjs';
+import { hoje, horaAgora, diaDaSemana, dataCurta, inicioDoDia, somarDias } from './datas.mjs';
 
 export const LEMBRETES_PADRAO = {
   avisar_nova_tarefa: true,
@@ -16,6 +16,11 @@ export const LEMBRETES_PADRAO = {
   fim_dia_ativo: true,
   fim_dia_hora: '18:00',
   dias: [1, 2, 3, 4, 5, 6],
+  // Cobrança semanal no grupo geral do WhatsApp (por padrão toda segunda às 08:00)
+  semanal_ativo: false,
+  semanal_dia: 1,
+  semanal_hora: '08:00',
+  grupo: '',
 };
 
 const ROTULO_PRIORIDADE = { low: 'Baixa', medium: 'Média', high: 'Alta', urgent: 'Urgente' };
@@ -27,10 +32,10 @@ export function lerLembretes() {
 export function gravarLembretes(entrada) {
   const atual = lerLembretes();
   const novo = { ...atual };
-  for (const k of ['avisar_nova_tarefa', 'avisar_ceo_conclusao', 'avisar_ceo_tentativa_falha', 'manha_ativo', 'fim_dia_ativo']) {
+  for (const k of ['avisar_nova_tarefa', 'avisar_ceo_conclusao', 'avisar_ceo_tentativa_falha', 'manha_ativo', 'fim_dia_ativo', 'semanal_ativo']) {
     if (entrada[k] !== undefined) novo[k] = Boolean(entrada[k]);
   }
-  for (const k of ['manha_hora', 'fim_dia_hora']) {
+  for (const k of ['manha_hora', 'fim_dia_hora', 'semanal_hora']) {
     if (entrada[k] === undefined) continue;
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(entrada[k]))) throw new ErroHttp(400, 'Horário inválido (use HH:MM).');
     novo[k] = entrada[k];
@@ -41,8 +46,31 @@ export function gravarLembretes(entrada) {
     }
     novo.dias = [...new Set(entrada.dias)].sort();
   }
+  if (entrada.semanal_dia !== undefined) {
+    if (!Number.isInteger(entrada.semanal_dia) || entrada.semanal_dia < 0 || entrada.semanal_dia > 6) {
+      throw new ErroHttp(400, 'Dia da cobrança semanal inválido.');
+    }
+    novo.semanal_dia = entrada.semanal_dia;
+  }
+  if (entrada.grupo !== undefined) novo.grupo = normalizarGrupo(entrada.grupo);
+  if (novo.semanal_ativo && !novo.grupo) throw new ErroHttp(400, 'Informe o ID do grupo do WhatsApp para ligar a cobrança semanal.');
   gravarAjuste('lembretes', novo);
   return novo;
+}
+
+/**
+ * ID do grupo do WhatsApp: aceita "120363...@g.us" ou só os números (completa com @g.us).
+ * Vazio desliga. Link de convite não serve: ele não diz qual é o ID do grupo.
+ */
+export function normalizarGrupo(valor) {
+  const t = String(valor ?? '').trim();
+  if (!t) return '';
+  if (/chat\.whatsapp\.com/i.test(t)) {
+    throw new ErroHttp(400, 'O link de convite não serve: use o ID do grupo (termina em @g.us), que aparece no painel do provedor.');
+  }
+  const m = t.match(/^(\d[\d-]{9,40})(@g\.us)?$/);
+  if (!m) throw new ErroHttp(400, 'ID do grupo inválido. Ele tem só números e termina em @g.us (ex.: 120363012345678901@g.us).');
+  return `${m[1]}@g.us`;
 }
 
 // ─── Envio ──────────────────────────────────────────────────────────────────
@@ -118,7 +146,7 @@ export function textoResumoManha(p, base = hoje()) {
   return linhas.join('\n');
 }
 
-/** Resumo do fim do dia para o CEO: placar por gestor e o que está atrasado. */
+/** Resumo do fim do dia para o Diretor: placar por gestor e o que está atrasado. */
 export function textoResumoFimDia(base = hoje()) {
   const gestores = db.prepare("SELECT id, name FROM users WHERE active = 1 AND role = 'gestor' ORDER BY name").all();
   if (!gestores.length) return null;
@@ -155,6 +183,50 @@ export function textoResumoFimDia(base = hoje()) {
     for (const t of atrasadasGerais.slice(0, 12)) linhas.push(`• #${t.seq} ${t.title} — ${t.quem} (prazo ${dataCurta(t.due_date)})`);
     if (atrasadasGerais.length > 12) linhas.push(`… e mais ${atrasadasGerais.length - 12}.`);
   }
+  return linhas.join('\n');
+}
+
+/**
+ * Cobrança semanal para o grupo geral: por gestor, o que ficou atrasado, o que vence na semana
+ * e quanto foi concluído nos últimos 7 dias. null se não há gestores.
+ */
+export function textoCobrancaSemanal(base = hoje()) {
+  const gestores = db.prepare("SELECT id, name FROM users WHERE active = 1 AND role = 'gestor' ORDER BY name").all();
+  if (!gestores.length) return null;
+  const fimSemana = somarDias(base, 6);
+  const desde = inicioDoDia(somarDias(base, -7));
+  const linhas = [`📋 *Cobrança da semana* — ${dataCurta(base)} a ${dataCurta(fimSemana)}`, ''];
+  let algumaPendencia = false;
+  for (const g of gestores) {
+    const feitas = db
+      .prepare("SELECT COUNT(*) AS n FROM tasks WHERE assignee_id = ? AND status = 'done' AND completed_at >= ? AND parent_task_id IS NULL")
+      .get(g.id, desde).n;
+    const abertas = db
+      .prepare(
+        `SELECT seq, title, due_date FROM tasks
+         WHERE assignee_id = ? AND status <> 'done' AND parent_task_id IS NULL AND due_date IS NOT NULL AND due_date <= ?
+         ORDER BY due_date, position`,
+      )
+      .all(g.id, fimSemana);
+    const atrasadas = abertas.filter((t) => t.due_date < base);
+    const daSemana = abertas.filter((t) => t.due_date >= base);
+    const partes = [`✅ ${feitas} concluída${feitas === 1 ? '' : 's'} na semana passada`];
+    if (atrasadas.length) partes.push(`🔴 ${atrasadas.length} atrasada${atrasadas.length === 1 ? '' : 's'}`);
+    if (daSemana.length) partes.push(`📅 ${daSemana.length} para esta semana`);
+    linhas.push(`*${g.name}*`, partes.join(' · '));
+    for (const t of atrasadas.slice(0, 8)) linhas.push(`  🔴 #${t.seq} ${t.title} (prazo ${dataCurta(t.due_date)})`);
+    if (atrasadas.length > 8) linhas.push(`  … e mais ${atrasadas.length - 8} atrasada${atrasadas.length - 8 === 1 ? '' : 's'}.`);
+    for (const t of daSemana.slice(0, 8)) linhas.push(`  📅 #${t.seq} ${t.title} (${dataCurta(t.due_date)})`);
+    if (daSemana.length > 8) linhas.push(`  … e mais ${daSemana.length - 8} para a semana.`);
+    if (!atrasadas.length && !daSemana.length) linhas.push('  Nada pendente com prazo nesta semana. 👏');
+    else algumaPendencia = true;
+    linhas.push('');
+  }
+  linhas.push(
+    algumaPendencia
+      ? 'Respondam no privado com o andamento de cada uma (ex.: "#12 feito"). Vamos revisar na reunião de alinhamento.'
+      : 'Tudo em dia. Bora manter! 🚀',
+  );
   return linhas.join('\n');
 }
 
@@ -223,14 +295,27 @@ export function enviarResumoFimDia(base = hoje()) {
   return ceos.length;
 }
 
+export function enviarCobrancaSemanal(base = hoje()) {
+  const cfg = lerLembretes();
+  if (!cfg.grupo) return 0;
+  const texto = textoCobrancaSemanal(base);
+  if (!texto) return 0;
+  enfileirar(cfg.grupo, texto);
+  return 1;
+}
+
 /** Confere a cada minuto se chegou a hora dos lembretes (janela de 3h, uma vez por dia). */
 export function verificarLembretes(agora = new Date()) {
   if (!whatsappConfigurado()) return;
   const cfg = lerLembretes();
-  if (!cfg.dias.includes(diaDaSemana(agora))) return;
   const dia = hoje(agora);
   const atual = minutos(horaAgora(agora));
   const naJanela = (hhmm) => atual >= minutos(hhmm) && atual < minutos(hhmm) + 180;
+  // A cobrança semanal tem o próprio dia; não depende dos dias dos resumos diários.
+  if (cfg.semanal_ativo && cfg.grupo && diaDaSemana(agora) === cfg.semanal_dia && naJanela(cfg.semanal_hora) && marcarEnvio('semanal', dia)) {
+    enviarCobrancaSemanal(dia);
+  }
+  if (!cfg.dias.includes(diaDaSemana(agora))) return;
   if (cfg.manha_ativo && naJanela(cfg.manha_hora) && marcarEnvio('manha', dia)) enviarResumosManha(dia);
   if (cfg.fim_dia_ativo && naJanela(cfg.fim_dia_hora) && marcarEnvio('fim_dia', dia)) enviarResumoFimDia(dia);
 }

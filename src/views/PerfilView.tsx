@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { CalendarDays, RefreshCw, Unplug } from 'lucide-react';
 import type { Eu } from '../types';
 import { api, mensagemDeErro } from '../lib/api';
 import { definirEu, recarregarPessoas, useEstado } from '../lib/store';
 import { toast } from '../lib/toast';
 import { telefoneBonito } from '../lib/rotulos';
+import { useCarregar } from '../lib/useCarregar';
 
 export function PerfilView() {
   const { eu } = useEstado();
@@ -11,8 +13,119 @@ export function PerfilView() {
   return (
     <div className="perfil">
       <Dados eu={eu} />
+      <GoogleAgenda />
       <Senha />
     </div>
+  );
+}
+
+interface EstadoGoogle {
+  configurado: boolean;
+  conectado: boolean;
+  email: string | null;
+  conectadoEm: string | null;
+  erro: string | null;
+  urlDeRetorno: string;
+}
+
+const AVISOS_GOOGLE: Record<string, [ 'ok' | 'erro' | 'info', string ]> = {
+  ok: ['ok', 'Google Agenda conectada. Suas demandas com prazo vão aparecer na agenda.'],
+  erro: ['erro', 'Não deu para conectar o Google Agenda. Tente de novo.'],
+  cancelado: ['info', 'Conexão com o Google cancelada.'],
+  nao_configurado: ['erro', 'O Google Agenda ainda não foi configurado no servidor.'],
+};
+
+/** Cada pessoa conecta a própria agenda; o sentido é só to-do → Google. */
+function GoogleAgenda() {
+  const { dados, erro, setDados } = useCarregar(() => api.get<{ google: EstadoGoogle }>('/api/google'));
+  const [ocupado, setOcupado] = useState(false);
+
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const aviso = q.get('google');
+    if (!aviso) return;
+    const [tipo, texto] = AVISOS_GOOGLE[aviso] ?? ['info', 'Pronto.'];
+    toast[tipo](texto);
+    history.replaceState(null, '', location.pathname);
+    if (aviso === 'ok') void recarregarPessoas();
+  }, []);
+
+  const sincronizar = async () => {
+    setOcupado(true);
+    try {
+      const r = await api.post<{ enviados: number; erros: number; google: EstadoGoogle }>('/api/google/sincronizar');
+      setDados({ google: r.google });
+      if (r.erros) toast.erro(`${r.enviados} enviada(s), ${r.erros} com erro. Veja a mensagem abaixo.`);
+      else toast.ok(r.enviados ? `${r.enviados} demanda(s) na sua agenda.` : 'Nenhuma demanda com prazo para enviar.');
+    } catch (e) {
+      toast.erro(mensagemDeErro(e));
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const desconectar = async () => {
+    if (!confirm('Desconectar o Google Agenda? Os eventos já criados ficam na sua agenda, mas param de ser atualizados.')) return;
+    setOcupado(true);
+    try {
+      setDados(await api.delete<{ google: EstadoGoogle }>('/api/google'));
+      await recarregarPessoas();
+      toast.ok('Google Agenda desconectada.');
+    } catch (e) {
+      toast.erro(mensagemDeErro(e));
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const g = dados?.google;
+  return (
+    <section className="painel">
+      <header className="painel-cabeca">
+        <h2>
+          <CalendarDays size={18} /> Google Agenda
+        </h2>
+        {g?.conectado ? <span className="selo selo-ok">conectada</span> : <span>não conectada</span>}
+      </header>
+      {erro && <p className="erro-form">{erro}</p>}
+      {g && !g.configurado && (
+        <p className="campo-ajuda">
+          Ainda não está disponível: o administrador precisa colocar o <code>GOOGLE_CLIENT_ID</code> e o{' '}
+          <code>GOOGLE_CLIENT_SECRET</code> no .env do servidor. No Google Cloud, cadastre este endereço de retorno:{' '}
+          <code>{g.urlDeRetorno}</code>
+        </p>
+      )}
+      {g?.configurado && !g.conectado && (
+        <>
+          <p className="campo-ajuda">
+            Conecte sua conta Google e cada demanda sua com prazo vira um evento de dia inteiro na sua agenda. Quando o prazo muda, a
+            demanda é concluída ou passada para outra pessoa, a agenda acompanha.
+          </p>
+          <div className="form-acoes form-acoes-esq">
+            <a className="btn btn-acao" href="/api/google/conectar">
+              <CalendarDays size={16} /> Conectar Google Agenda
+            </a>
+          </div>
+        </>
+      )}
+      {g?.conectado && (
+        <>
+          <p className="campo-ajuda">
+            Conectada a <strong>{g.email ?? 'sua conta Google'}</strong>. Demandas novas e alterações vão sozinhas para a agenda; use
+            sincronizar para mandar as que já existiam.
+          </p>
+          {g.erro && <p className="erro-form">{g.erro}</p>}
+          <div className="form-acoes form-acoes-esq">
+            <button type="button" className="btn btn-acao" onClick={() => void sincronizar()} disabled={ocupado}>
+              <RefreshCw size={16} /> Sincronizar agora
+            </button>
+            <button type="button" className="btn btn-quieto texto-perigo" onClick={() => void desconectar()} disabled={ocupado}>
+              <Unplug size={16} /> Desconectar
+            </button>
+          </div>
+        </>
+      )}
+    </section>
   );
 }
 

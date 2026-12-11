@@ -8,7 +8,7 @@ import { primeiroNome } from '../lib/rotulos';
 export const ID_NOVA_TAREFA = 'nova-tarefa-input';
 
 /**
- * Campo "Adicionar tarefa" no topo das listas. Enter cria. O CEO escolhe ao lado
+ * Campo "Adicionar tarefa" no topo das listas. Enter cria. O Diretor escolhe ao lado
  * para quem vai (padrão: a pessoa filtrada no topo, ou ele mesmo).
  */
 export function AddTaskInline({ dueDate = null, status }: { dueDate?: string | null; status?: Status }) {

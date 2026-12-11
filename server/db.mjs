@@ -142,6 +142,36 @@ const MIGRACOES = [
     PRIMARY KEY (kind, day)
   );
   `,
+  // v2: reuniões de alinhamento (data e combinados). A pauta é montada a partir das tarefas.
+  `
+  CREATE TABLE meetings (
+    id         TEXT PRIMARY KEY,
+    held_on    TEXT NOT NULL,
+    notes      TEXT,
+    created_by TEXT NOT NULL REFERENCES users(id),
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX idx_meetings_held_on ON meetings(held_on);
+  `,
+  // v3: Google Agenda de cada pessoa (to-do → Google). O refresh token fica cifrado.
+  // google_events sem chave estrangeira de propósito: quando a tarefa é excluída, o vínculo
+  // ainda precisa existir para apagar o evento na agenda.
+  `
+  CREATE TABLE google_accounts (
+    user_id       TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    email         TEXT,
+    refresh_token TEXT NOT NULL,
+    calendar_id   TEXT NOT NULL DEFAULT 'primary',
+    connected_at  TEXT NOT NULL,
+    last_error    TEXT
+  );
+  CREATE TABLE google_events (
+    task_id   TEXT PRIMARY KEY,
+    user_id   TEXT NOT NULL,
+    event_id  TEXT NOT NULL,
+    synced_at TEXT NOT NULL
+  );
+  `,
 ];
 
 function migrar() {

@@ -10,6 +10,7 @@ import { rotasDoPainel } from './rotas.mjs';
 import { rotasApiV1 } from './api-v1.mjs';
 import { ligarAvisos, iniciarAgendador } from './whatsapp.mjs';
 import { conexaoPublica } from './conexao-whatsapp.mjs';
+import { ligarGoogle, googleConfigurado } from './google.mjs';
 import { FUSO } from './datas.mjs';
 
 const DIST = path.join(RAIZ, 'dist');
@@ -78,6 +79,7 @@ export function criarApp() {
 
 export function iniciar() {
   ligarAvisos();
+  ligarGoogle();
   iniciarAgendador();
   const app = criarApp();
   const host = process.env.HOST || '127.0.0.1';
@@ -88,7 +90,8 @@ export function iniciar() {
     console.log(`  Banco:    ${DB_PATH}`);
     console.log(`  Fuso:     ${FUSO}`);
     const wa = conexaoPublica();
-    console.log(`  WhatsApp: ${wa.configurado ? `avisos ligados (${wa.provedorNome})` : 'não conectado (conecte em Ajustes)'}\n`);
+    console.log(`  WhatsApp: ${wa.configurado ? `avisos ligados (${wa.provedorNome})` : 'não conectado (conecte em Ajustes)'}`);
+    console.log(`  Google:   ${googleConfigurado() ? 'agenda disponível' : 'sem GOOGLE_CLIENT_ID/SECRET no .env'}\n`);
   });
 }
 

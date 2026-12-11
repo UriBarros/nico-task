@@ -3,14 +3,14 @@ import { CalendarCheck, Inbox, PartyPopper, Search, Sun } from 'lucide-react';
 import type { Tarefa } from '../types';
 import { useEstado } from '../lib/store';
 import { definirUi, useUi } from '../lib/ui';
-import { atrasadas, daBusca, daCaixa, daPessoa, deHoje, proximosDias } from '../lib/filtros';
+import { atrasadas, daBusca, daCaixa, daPessoa, deHoje, proximosDias, type ModoLista } from '../lib/filtros';
 import { dataLonga, diaDe, hoje, rotuloData, somarDias } from '../lib/datas';
 import { PESO_PRIORIDADE } from '../lib/rotulos';
 import { TaskRow } from '../components/TaskRow';
 import { AddTaskInline } from '../components/AddTaskInline';
 import { Carregando, Interruptor, Vazio } from '../components/Kit';
 
-export type ModoLista = 'hoje' | 'inbox' | 'proximos' | 'todas';
+export type { ModoLista };
 
 interface Secao {
   chave: string;

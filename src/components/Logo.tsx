@@ -1,19 +1,35 @@
-/** Marca do Nico Task: camadas (Layers) num quadrado arredondado na cor de ação. */
-export function Logo({ tamanho = 32 }: { tamanho?: number }) {
+/**
+ * Marca do to-do: uma caixinha de tarefa com dois olhinhos em pílula.
+ * Forma sólida, inclinada, sem boca: o "rosto" é só o olhar. Animado por CSS (`.logo-*` em styles.css):
+ * flutua, balança de leve, pisca, olha para o lado e, de tempos em tempos, fecha os olhos em "^ ^",
+ * como quem acabou de concluir uma tarefa. Cores só pelos tokens `--logo-*` (monocromática).
+ */
+export function Logo({ tamanho = 32, animado = true }: { tamanho?: number; animado?: boolean }) {
   return (
-    <svg width={tamanho} height={tamanho} viewBox="0 0 32 32" aria-hidden="true" className="logo">
-      <rect width="32" height="32" rx="8" className="logo-fundo" />
-      <g
-        transform="translate(5 5) scale(0.9167)"
-        fill="none"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="logo-traco"
-      >
-        <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
-        <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
-        <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+    <svg
+      width={tamanho}
+      height={tamanho}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      className={`logo ${animado ? 'logo-animado' : ''}`}
+    >
+      <ellipse className="logo-sombra" cx="50" cy="94" rx="28" ry="3.2" />
+      <g className="logo-corpo">
+        <g className="logo-giro">
+          {/* A caixinha (o "checkbox" do to-do) */}
+          <rect className="logo-caixa" x="16" y="14" width="68" height="68" rx="22" />
+          <g className="logo-olhar">
+            <g className="logo-olhos-abertos">
+              <rect className="logo-olho" x="36" y="41" width="9" height="20" rx="4.5" />
+              <rect className="logo-olho" x="55" y="41" width="9" height="20" rx="4.5" />
+            </g>
+            {/* Tarefa concluída: os olhos viram "^ ^" */}
+            <g className="logo-olhos-felizes">
+              <path className="logo-olho-feliz" d="M35.5 55 Q40.5 45 45.5 55" />
+              <path className="logo-olho-feliz" d="M54.5 55 Q59.5 45 64.5 55" />
+            </g>
+          </g>
+        </g>
       </g>
     </svg>
   );

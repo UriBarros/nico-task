@@ -65,6 +65,8 @@ export interface Pessoa {
   email?: string;
   phone?: string | null;
   created_at?: string;
+  /** Conectou o Google Agenda (só aparece para o Diretor e para a própria pessoa) */
+  google?: boolean;
 }
 
 export interface Eu {
@@ -105,6 +107,10 @@ export interface Lembretes {
   fim_dia_ativo: boolean;
   fim_dia_hora: string;
   dias: number[];
+  semanal_ativo: boolean;
+  semanal_dia: number;
+  semanal_hora: string;
+  grupo: string;
 }
 
 export interface TokenApi {

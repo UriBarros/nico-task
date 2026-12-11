@@ -1,14 +1,14 @@
 # Nico Task
 
-Central de tarefas do CEO para os gestores das lojas, com cobrança pelo WhatsApp.
+Central de tarefas do Diretor para os gestores das lojas, com cobrança pelo WhatsApp.
 
-O CEO passa a tarefa, o gestor recebe o aviso no WhatsApp e responde por lá ou pelo painel. Nas tarefas de contato fica registrado se ele **conseguiu falar ou não**, com o histórico de cada tentativa.
+O Diretor passa a tarefa, o gestor recebe o aviso no WhatsApp e responde por lá ou pelo painel. Nas tarefas de contato fica registrado se ele **conseguiu falar ou não**, com o histórico de cada tentativa.
 
 ## Como funciona
 
 | Quem | O que faz |
 |---|---|
-| **CEO** | Cria tarefas para qualquer gestor, vê tudo e recebe o resumo do fim do dia. |
+| **Diretor** | Cria tarefas para qualquer gestor, vê tudo e recebe o resumo do fim do dia. |
 | **Gestor** | Vê só as tarefas dele, atualiza o status e registra cada tentativa de contato. |
 | **WhatsApp** | Avisa quando chega tarefa nova, quando uma é concluída, e manda o resumo da manhã. |
 | **Agente de IA** (opcional) | Pelo n8n, cria e atualiza tarefas por mensagem de texto ou áudio. |
@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:5176, crie a conta do CEO e cadastre os gestores em **Equipe**.
+Abra http://localhost:5176, crie a conta do Diretor e cadastre os gestores em **Equipe**.
 
 ## Colocar no ar
 
@@ -57,7 +57,7 @@ O painel abre na porta `4190`. Coloque um proxy com HTTPS na frente.
 
 Funciona com **Evolution Go**, **UAZAPI** ou **Evolution API v2**.
 
-1. Como CEO, abra **Ajustes → WhatsApp** e escolha o provedor.
+1. Como Diretor, abra **Ajustes → WhatsApp** e escolha o provedor.
 2. Preencha o endereço do servidor e o **token da instância**.
    Na Evolution Go, use o token da instância, não a `GLOBAL_API_KEY`.
 3. Clique em **Salvar e verificar** e depois em **Enviar teste para o meu WhatsApp**.
@@ -82,8 +82,8 @@ A API usada pelo agente está documentada em [docs/api-n8n.md](docs/api-n8n.md).
 ## Manutenção
 
 - **Backup:** copie a pasta `data/` com o servidor parado. Ela guarda o banco e a `.secret.key`, que abre o token do WhatsApp salvo.
-- **Gestor esqueceu a senha:** o CEO redefine em **Equipe → Senha**.
-- **CEO esqueceu a senha:** no servidor, rode `npm run redefinir-senha -- email-do-ceo`.
+- **Gestor esqueceu a senha:** o Diretor redefine em **Equipe → Senha**.
+- **Diretor esqueceu a senha:** no servidor, rode `npm run redefinir-senha -- email-do-ceo`.
 - **Testes:** `npm test` e `npm run typecheck`.
 
 > A pasta `data/` e o arquivo `.env` guardam dados reais. Eles ficam fora do git pelo `.gitignore`; nunca os envie para o repositório.

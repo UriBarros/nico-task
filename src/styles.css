@@ -283,12 +283,177 @@ svg.texto-suave {
 .logo {
   flex-shrink: 0;
   display: block;
+  overflow: visible;
+  /* Monocromática: a caixinha na cor da tinta (preta no claro, branca no escuro) e os olhos na cor da superfície */
+  --logo-caixa: var(--tinta-1);
+  --logo-olho: var(--superficie);
+  --logo-sombra: var(--tinta-1);
 }
-.logo-fundo {
-  fill: var(--acao);
+.logo-caixa {
+  fill: var(--logo-caixa);
 }
-.logo-traco {
-  stroke: var(--acao-texto);
+.logo-olho {
+  fill: var(--logo-olho);
+}
+.logo-olho-feliz {
+  fill: none;
+  stroke: var(--logo-olho);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.logo-sombra {
+  fill: var(--logo-sombra);
+  opacity: 0.12;
+  transform-origin: 50px 94px;
+}
+/* A caixinha fica inclinada, como as figurinhas da referência */
+.logo-giro {
+  transform-origin: 50px 48px;
+  transform: rotate(-8deg);
+}
+.logo-olhos-abertos {
+  transform-origin: 50px 51px;
+}
+.logo-olhos-felizes {
+  opacity: 0;
+}
+
+/* Movimento ocioso, num ciclo de 8s para o olhar: olha para o lado, pisca e fecha os olhos em "^ ^"
+   (tarefa concluída) com um pulinho. Flutuar e balançar têm outras durações para não parecer repetido. */
+.logo-animado .logo-corpo {
+  animation: logo-flutua 3.6s ease-in-out infinite;
+}
+.logo-animado .logo-sombra {
+  animation: logo-sombra 3.6s ease-in-out infinite;
+}
+.logo-animado .logo-giro {
+  animation: logo-balanca 6.4s ease-in-out infinite;
+}
+.logo-animado .logo-olhar {
+  animation: logo-olha 8s ease-in-out infinite;
+}
+.logo-animado .logo-olhos-abertos {
+  animation: logo-pisca 8s ease-in-out infinite;
+}
+.logo-animado .logo-olhos-felizes {
+  animation: logo-feliz 8s ease-in-out infinite;
+}
+/* Passar o mouse: fica feliz e dá pulinhos */
+.brand-left:hover .logo-animado .logo-olhos-abertos,
+.logo-animado:hover .logo-olhos-abertos {
+  animation: none;
+  opacity: 0;
+}
+.brand-left:hover .logo-animado .logo-olhos-felizes,
+.logo-animado:hover .logo-olhos-felizes {
+  animation: none;
+  opacity: 1;
+}
+.brand-left:hover .logo-animado .logo-corpo,
+.logo-animado:hover .logo-corpo {
+  animation: logo-pula 0.7s ease-in-out infinite;
+}
+
+@keyframes logo-flutua {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes logo-sombra {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.12;
+  }
+  50% {
+    transform: scaleX(0.8);
+    opacity: 0.07;
+  }
+}
+@keyframes logo-balanca {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes logo-olha {
+  0%,
+  12%,
+  34%,
+  100% {
+    transform: translate(0, 0);
+  }
+  16%,
+  30% {
+    transform: translate(4px, -1px);
+  }
+}
+@keyframes logo-pisca {
+  0%,
+  42%,
+  47%,
+  68%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  44.5% {
+    transform: scaleY(0.08);
+    opacity: 1;
+  }
+  70%,
+  88% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+  90% {
+    transform: scaleY(0.4);
+    opacity: 1;
+  }
+  92% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+@keyframes logo-feliz {
+  0%,
+  68%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+  70%,
+  88% {
+    opacity: 1;
+  }
+}
+@keyframes logo-pula {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-animado .logo-corpo,
+  .logo-animado .logo-sombra,
+  .logo-animado .logo-giro,
+  .logo-animado .logo-olhar,
+  .logo-animado .logo-olhos-abertos,
+  .logo-animado .logo-olhos-felizes {
+    animation: none !important;
+  }
 }
 
 /* ================= Casca e barra lateral ================= */
@@ -386,15 +551,16 @@ svg.texto-suave {
 
 .brand-word {
   font-family: var(--fonte-titulo);
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
   color: var(--tinta-1);
-  line-height: 1.2;
+  line-height: 1.1;
 }
 
 .brand-sub {
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 550;
   color: var(--tinta-3);
   letter-spacing: 0.01em;
 }
@@ -629,20 +795,13 @@ svg.texto-suave {
 }
 
 .main-area {
-  --largura-tela: 1480px;
+  /* Uma largura só para todas as telas: o título e o conteúdo ficam no mesmo lugar ao trocar de aba */
+  --largura-tela: 1280px;
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 100vh;
   padding: 12px 28px 32px;
-}
-
-.main-area.largura-lista {
-  --largura-tela: 1040px;
-}
-
-.main-area.largura-form {
-  --largura-tela: 920px;
 }
 
 /* Cabeçalho e conteúdo dividem a mesma coluna, centralizada no espaço ao lado da barra */
@@ -1000,9 +1159,13 @@ svg.texto-suave {
 }
 
 .input-hora {
-  width: 120px;
+  /* largura do conteúdo: cabe "08:00" e também "08:00 AM" (navegador em 12h) */
+  width: auto;
+  min-width: 112px;
+  flex: none;
   min-height: 36px;
   padding: 5px 10px;
+  font-variant-numeric: tabular-nums;
 }
 
 .rotulo {
@@ -3830,4 +3993,255 @@ svg.texto-suave {
 .conexao-status.alerta {
   background: var(--alerta-suave);
   color: var(--alerta);
+}
+
+/* ================= Ajustes · cobrança semanal no grupo ================= */
+.grupo-intro {
+  margin: -4px 0 14px;
+}
+.grupo-linha {
+  display: flex;
+  gap: 8px;
+}
+.grupo-linha .input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ================= Reunião de alinhamento ================= */
+.reuniao {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.reuniao-topo {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.reuniao-periodo {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.reuniao-periodo .campo {
+  width: 180px;
+}
+.reuniao-periodo .campo-ajuda {
+  margin: 0 0 10px;
+  max-width: 420px;
+}
+.pauta-placar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pauta-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pauta-grupo h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+}
+.pauta-grupo h3 .num {
+  color: var(--tinta-2);
+}
+.pauta-alerta h3 {
+  color: var(--alerta);
+}
+.pauta-ok h3 {
+  color: var(--ok);
+}
+.pauta-falha h3 {
+  color: var(--erro);
+}
+.combinado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--linha);
+}
+.combinado .input {
+  flex: 1;
+  min-width: 0;
+}
+.combinado .combinado-prazo,
+.combinado-prazo {
+  flex: 0 0 auto;
+  width: 160px;
+}
+.reuniao-historico {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+.reuniao-historico li {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--linha);
+}
+.reuniao-historico li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.reuniao-historico-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.reuniao-historico-cabeca button {
+  margin-left: auto;
+}
+.reuniao-notas {
+  white-space: pre-wrap;
+  font-size: 13.5px;
+  color: var(--tinta-2);
+}
+.so-imprimir {
+  display: none;
+}
+@media (max-width: 720px) {
+  .combinado {
+    flex-wrap: wrap;
+  }
+  .combinado .input {
+    flex-basis: 100%;
+  }
+}
+
+/* Impressão da pauta: só o conteúdo, sem menu nem formulários */
+@media print {
+  .sidebar-wrap,
+  .menu-fundo,
+  .moldura-acoes,
+  .topbar-menu-btn,
+  .nao-imprimir,
+  .toaster {
+    display: none !important;
+  }
+  .so-imprimir {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 8px;
+  }
+  .app-shell {
+    display: block;
+  }
+  .painel,
+  .kpi {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+/* ================= Páginas com abas (Tarefas, Prioridades) ================= */
+.pagina-abas {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.abas-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--linha);
+}
+.abas {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: -1px;
+}
+.abas::-webkit-scrollbar {
+  display: none;
+}
+.aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px 11px;
+  border-bottom: 2px solid transparent;
+  color: var(--tinta-3);
+  font-size: 13.5px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+.aba:hover {
+  color: var(--tinta-1);
+}
+.aba.on {
+  color: var(--tinta-1);
+  border-bottom-color: var(--tinta-1);
+}
+.aba-num {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--raio-pilula);
+  background: var(--rebaixo);
+  color: var(--tinta-2);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.aba-num.alerta {
+  background: var(--erro);
+  color: #fff;
+}
+.abas-barra .segmentado {
+  margin-bottom: 8px;
+}
+.segmento-icone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 720px) {
+  .abas-barra {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .abas-barra .segmentado {
+    align-self: flex-start;
+  }
+  .segmento-icone span {
+    display: none;
+  }
+}
+
+/* Rodapé da barra lateral: o nome abre "Meu perfil" */
+a.sb-eu {
+  flex: 1;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: var(--raio-controle);
+  color: inherit;
+  text-decoration: none;
+}
+a.sb-eu:hover,
+a.sb-eu.ativo {
+  background: var(--hover);
 }

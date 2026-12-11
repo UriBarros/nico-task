@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Bot, Copy, Eye, EyeOff, KeyRound, MessageCircle, Pencil, RefreshCw, Send, Trash2, Unplug } from 'lucide-react';
+import { Bot, Copy, Eye, EyeOff, KeyRound, MessageCircle, Pencil, RefreshCw, Send, Trash2, Unplug, Users } from 'lucide-react';
 import type { Lembretes, TokenApi } from '../types';
 import { api, mensagemDeErro } from '../lib/api';
 import { useCarregar } from '../lib/useCarregar';
@@ -71,6 +71,7 @@ export function AjustesView() {
     <div className="ajustes">
       <WhatsApp wa={dados.whatsapp} aoMudar={(whatsapp) => setDados((d) => (d ? { ...d, whatsapp } : d))} />
       <Avisos l={dados.lembretes} aoMudar={mudarLembretes} fuso={dados.fuso} />
+      <CobrancaGrupo l={dados.lembretes} aoMudar={mudarLembretes} />
       <Integracao tokens={dados.tokens} aoMudar={recarregar} />
     </div>
   );
@@ -301,7 +302,11 @@ function FormConexao({ wa, aoSalvar, aoCancelar }: { wa: ConexaoWhatsApp; aoSalv
 }
 
 function Avisos({ l, aoMudar, fuso }: { l: Lembretes; aoMudar: (p: Partial<Lembretes>) => void; fuso: string }) {
-  const [previa, setPrevia] = useState<{ manha: { nome: string; temTelefone: boolean; texto: string | null }[]; fimDia: string | null } | null>(null);
+  const [previa, setPrevia] = useState<{
+    manha: { nome: string; temTelefone: boolean; texto: string | null }[];
+    fimDia: string | null;
+    semanal: string | null;
+  } | null>(null);
   const verPrevia = async () => {
     try {
       setPrevia(await api.get('/api/ajustes/lembretes/previa'));
@@ -318,8 +323,8 @@ function Avisos({ l, aoMudar, fuso }: { l: Lembretes; aoMudar: (p: Partial<Lembr
       <div className="ajustes-grade">
         <div className="pilha">
           <Interruptor ligado={l.avisar_nova_tarefa} aoMudar={(v) => aoMudar({ avisar_nova_tarefa: v })} rotulo="Avisar o gestor quando receber tarefa" dica="Mensagem com título, prazo e código (#12)." />
-          <Interruptor ligado={l.avisar_ceo_conclusao} aoMudar={(v) => aoMudar({ avisar_ceo_conclusao: v })} rotulo="Avisar o CEO quando um gestor concluir" />
-          <Interruptor ligado={l.avisar_ceo_tentativa_falha} aoMudar={(v) => aoMudar({ avisar_ceo_tentativa_falha: v })} rotulo="Avisar o CEO quando o gestor não conseguir falar" dica="Pode gerar muitas mensagens." />
+          <Interruptor ligado={l.avisar_ceo_conclusao} aoMudar={(v) => aoMudar({ avisar_ceo_conclusao: v })} rotulo="Avisar o Diretor quando um gestor concluir" />
+          <Interruptor ligado={l.avisar_ceo_tentativa_falha} aoMudar={(v) => aoMudar({ avisar_ceo_tentativa_falha: v })} rotulo="Avisar o Diretor quando o gestor não conseguir falar" dica="Pode gerar muitas mensagens." />
         </div>
         <div className="pilha">
           <div className="linha-horario">
@@ -327,7 +332,7 @@ function Avisos({ l, aoMudar, fuso }: { l: Lembretes; aoMudar: (p: Partial<Lembr
             <input type="time" className="input input-hora" value={l.manha_hora} onChange={(e) => e.target.value && aoMudar({ manha_hora: e.target.value })} aria-label="Horário do resumo da manhã" />
           </div>
           <div className="linha-horario">
-            <Interruptor ligado={l.fim_dia_ativo} aoMudar={(v) => aoMudar({ fim_dia_ativo: v })} rotulo="Resumo do fim do dia (CEO)" dica="Placar por gestor e o que ficou atrasado." />
+            <Interruptor ligado={l.fim_dia_ativo} aoMudar={(v) => aoMudar({ fim_dia_ativo: v })} rotulo="Resumo do fim do dia (Diretor)" dica="Placar por gestor e o que ficou atrasado." />
             <input type="time" className="input input-hora" value={l.fim_dia_hora} onChange={(e) => e.target.value && aoMudar({ fim_dia_hora: e.target.value })} aria-label="Horário do resumo do fim do dia" />
           </div>
           <div className="dias-semana" role="group" aria-label="Dias dos resumos">
@@ -365,12 +370,119 @@ function Avisos({ l, aoMudar, fuso }: { l: Lembretes; aoMudar: (p: Partial<Lembr
               </div>
             ))}
             <div className="previa">
-              <h4>Fim do dia · CEO</h4>
+              <h4>Fim do dia · Diretor</h4>
               <pre>{previa.fimDia ?? 'Sem gestores cadastrados.'}</pre>
+            </div>
+            <div className="previa">
+              <h4>Cobrança semanal · grupo</h4>
+              <pre>{previa.semanal ?? 'Sem gestores cadastrados.'}</pre>
             </div>
           </div>
         </Modal>
       )}
+    </section>
+  );
+}
+
+const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+/** Cobrança semanal no grupo geral do WhatsApp: placar e pendências de cada gestor. */
+function CobrancaGrupo({ l, aoMudar }: { l: Lembretes; aoMudar: (p: Partial<Lembretes>) => void | Promise<void> }) {
+  const [grupo, setGrupo] = useState(l.grupo);
+  const [enviando, setEnviando] = useState(false);
+  const mudou = grupo.trim() !== l.grupo;
+  const salvarGrupo = (e: FormEvent) => {
+    e.preventDefault();
+    void aoMudar({ grupo: grupo.trim(), ...(grupo.trim() ? {} : { semanal_ativo: false }) });
+  };
+  const enviarAgora = async () => {
+    setEnviando(true);
+    try {
+      await api.post('/api/ajustes/whatsapp/grupo/enviar', {});
+      toast.ok('Cobrança enviada para o grupo.');
+    } catch (e) {
+      toast.erro(mensagemDeErro(e));
+    } finally {
+      setEnviando(false);
+    }
+  };
+  return (
+    <section className="painel">
+      <header className="painel-cabeca">
+        <h2>Cobrança semanal no grupo</h2>
+        <span>{l.semanal_ativo && l.grupo ? `toda ${DIAS_NOME[l.semanal_dia]} às ${l.semanal_hora}` : 'desligada'}</span>
+      </header>
+      <p className="campo-ajuda grupo-intro">
+        Manda no grupo geral do WhatsApp, por gestor: o que está atrasado, o que vence na semana e quanto foi concluído na semana
+        passada. Os avisos no privado continuam como estão.
+      </p>
+      <div className="ajustes-grade">
+        <form className="pilha" onSubmit={salvarGrupo}>
+          <label className="campo">
+            <span className="rotulo">ID do grupo</span>
+            <div className="grupo-linha">
+              <input
+                className="input"
+                value={grupo}
+                onChange={(e) => setGrupo(e.target.value)}
+                placeholder="120363012345678901@g.us"
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={60}
+              />
+              <button type="submit" className="btn btn-quieto" disabled={!mudou}>
+                Salvar
+              </button>
+            </div>
+            <span className="campo-ajuda">
+              Aparece no painel do seu provedor (Evolution/UAZAPI), na lista de grupos da instância. O número que manda os avisos
+              precisa estar no grupo.
+            </span>
+          </label>
+        </form>
+        <div className="pilha">
+          <div className="linha-horario">
+            <Interruptor
+              ligado={l.semanal_ativo}
+              aoMudar={(v) => {
+                if (v && !l.grupo) {
+                  toast.info('Salve o ID do grupo antes de ligar.');
+                  return;
+                }
+                void aoMudar({ semanal_ativo: v });
+              }}
+              rotulo="Cobrança semanal"
+              dica="Uma vez por semana, no dia e hora abaixo."
+            />
+            <input
+              type="time"
+              className="input input-hora"
+              value={l.semanal_hora}
+              onChange={(e) => e.target.value && void aoMudar({ semanal_hora: e.target.value })}
+              aria-label="Horário da cobrança semanal"
+            />
+          </div>
+          <div className="dias-semana" role="radiogroup" aria-label="Dia da cobrança semanal">
+            {DIAS.map((d, i) => (
+              <button
+                key={d}
+                type="button"
+                role="radio"
+                className={`alternador ${l.semanal_dia === i ? 'on' : ''}`}
+                aria-checked={l.semanal_dia === i}
+                onClick={() => void aoMudar({ semanal_dia: i })}
+              >
+                {d}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="form-acoes form-acoes-esq">
+        <button type="button" className="btn btn-quieto" onClick={() => void enviarAgora()} disabled={enviando || !l.grupo}>
+          <Users size={16} /> {enviando ? 'Enviando…' : 'Enviar a cobrança agora'}
+        </button>
+      </div>
     </section>
   );
 }
@@ -404,7 +516,7 @@ function Integracao({ tokens, aoMudar }: { tokens: TokenApi[]; aoMudar: () => vo
         </h2>
       </header>
       <p className="texto-suave">
-        O fluxo do n8n atende quem manda mensagem para o número do WhatsApp: o CEO cria e cobra tarefas, o gestor responde “feito” ou
+        O fluxo do n8n atende quem manda mensagem para o número do WhatsApp: o Diretor cria e cobra tarefas, o gestor responde “feito” ou
         “não consegui falar”. O n8n só age em nome de quem está cadastrado aqui em Equipe (pelo número do WhatsApp).
       </p>
       <div className="campo-copiar">

@@ -1,5 +1,5 @@
 // Conexão com o WhatsApp que manda os avisos: Evolution Go, UAZAPI ou Evolution API (v2).
-// O CEO configura em Ajustes; o token fica cifrado no banco e nunca volta para o navegador.
+// O Diretor configura em Ajustes; o token fica cifrado no banco e nunca volta para o navegador.
 // Sem nada salvo no painel, vale o .env (UAZAPI_URL/UAZAPI_TOKEN ou EVOLUTION_GO_URL/EVOLUTION_GO_TOKEN).
 import { db, lerAjuste, gravarAjuste, agoraIso } from './db.mjs';
 import { ErroHttp, textoLimpo } from './comum.mjs';

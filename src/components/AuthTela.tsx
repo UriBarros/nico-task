@@ -56,7 +56,7 @@ export function AuthTela({ primeiraConta, aoEntrar }: { primeiraConta: boolean; 
             <div className="auth-cabeca">
               <h1>Esqueci minha senha</h1>
               <p>
-                Gestor: peça ao CEO para redefinir sua senha em <strong>Equipe</strong>. CEO: no servidor, rode{' '}
+                Gestor: peça ao Diretor para redefinir sua senha em <strong>Equipe</strong>. Diretor: no servidor, rode{' '}
                 <code>npm run redefinir-senha</code> e siga as instruções.
               </p>
             </div>
@@ -103,7 +103,7 @@ function Entrar({ aoEntrar, aoEsquecer }: { aoEntrar: (eu: Eu) => void; aoEsquec
     >
       <div className="auth-cabeca">
         <h1>Entrar</h1>
-        <p>Use o e-mail e a senha que o CEO cadastrou para você.</p>
+        <p>Use o e-mail e a senha que o Diretor cadastrou para você.</p>
       </div>
       <label className="campo">
         <span className="rotulo">E-mail</span>
@@ -169,7 +169,7 @@ function PrimeiraConta({ aoEntrar }: { aoEntrar: (eu: Eu) => void }) {
       noValidate
     >
       <div className="auth-cabeca">
-        <h1>Criar a conta do CEO</h1>
+        <h1>Criar a conta do Diretor</h1>
         <p>É a primeira conta do sistema. Depois você cadastra os gestores em Equipe.</p>
       </div>
       <label className="campo">

@@ -5,7 +5,7 @@ import { api, quandoPerderSessao } from './lib/api';
 import { carregarTudo, definirEu, limparTudo, manterAtualizado, useEstado } from './lib/store';
 import { abrirNovaTarefa, definirUi, fecharNovaTarefa, fecharTarefa, lerUi, reiniciarUiDaSessao, useUi } from './lib/ui';
 import { navegar, useCaminho } from './lib/router';
-import { rotaDe } from './lib/rotas';
+import { ROTAS_ANTIGAS, grupoDe, rotaDe } from './lib/rotas';
 import { dataLonga, definirFuso, hoje } from './lib/datas';
 import { primeiroNome } from './lib/rotulos';
 import { AuthTela } from './components/AuthTela';
@@ -15,15 +15,12 @@ import { NovaTarefa } from './components/NovaTarefa';
 import { Toaster } from './components/Toaster';
 import { ID_NOVA_TAREFA } from './components/AddTaskInline';
 import { Logo } from './components/Logo';
-import { ListaView } from './views/ListaView';
-import { KanbanView } from './views/KanbanView';
-import { CalendarioView } from './views/CalendarioView';
-import { TriadeView } from './views/TriadeView';
-import { MatrizView } from './views/MatrizView';
+import { PaginaPrioridades, PaginaTarefas } from './components/AbasDaPagina';
 import { DashboardView } from './views/DashboardView';
 import { EquipeView } from './views/EquipeView';
 import { AjustesView } from './views/AjustesView';
 import { PerfilView } from './views/PerfilView';
+import { ReuniaoView } from './views/ReuniaoView';
 
 const TITULO_APP = 'Central de Tarefas IA';
 
@@ -119,10 +116,16 @@ function Shell({ aoSair }: { aoSair: () => void }) {
   const { menuAberto, sidebarMini, tema, busca, filtroPessoa } = useUi();
   const buscaRef = useRef<HTMLInputElement>(null);
 
-  // "/" vai para "Todas"; rota de CEO aberta por gestor volta para "Todas"
+  // "/" vai para "Todas"; rota de Diretor aberta por gestor volta para "Todas"
   const rota = rotaDe(caminho);
+  const grupo = grupoDe(caminho);
   useEffect(() => {
-    if (caminho === '/' || caminho === '/auth' || (rota?.soCeo && eu?.role !== 'ceo')) navegar('/todas', { substituir: true });
+    const antiga = ROTAS_ANTIGAS[caminho];
+    if (antiga) {
+      // /kanban e /calendario viraram visões dentro de Tarefas
+      definirUi({ visaoTarefas: antiga.visao });
+      navegar(antiga.caminho, { substituir: true });
+    } else if (caminho === '/' || caminho === '/auth' || (rota?.soCeo && eu?.role !== 'ceo')) navegar('/todas', { substituir: true });
   }, [caminho, rota, eu]);
 
   useEffect(() => manterAtualizado(), []);
@@ -173,14 +176,14 @@ function Shell({ aoSair }: { aoSair: () => void }) {
     <div className={`app-shell ${sidebarMini ? 'sidebar-mini' : ''} ${menuAberto ? 'menu-aberto' : ''}`}>
       <button type="button" className="menu-fundo" aria-label="Fechar menu" tabIndex={-1} onClick={() => definirUi({ menuAberto: false })} />
       <Sidebar aoSair={aoSair} />
-      <main className={`main-area largura-${larguraDaTela(caminho)}`}>
+      <main className="main-area">
         <header className="moldura">
           <div className="topbar-left">
             <button type="button" className="topbar-menu-btn" onClick={() => definirUi({ menuAberto: true })} aria-label="Abrir menu">
               <Menu size={18} />
             </button>
             <div className="titulo-bloco">
-              <h1 className="titulo-tela">{rota?.titulo ?? 'Página não encontrada'}</h1>
+              <h1 className="titulo-tela">{grupo?.titulo ?? rota?.titulo ?? (ROTAS_ANTIGAS[caminho] ? '' : 'Página não encontrada')}</h1>
               <p className="subtitulo-tela">{caminho === '/hoje' ? dataLonga(hoje()) : rota?.descricao}</p>
             </div>
           </div>
@@ -248,33 +251,27 @@ function Shell({ aoSair }: { aoSair: () => void }) {
 }
 
 /** Coluna central de cada tela: listas e formulários mais estreitos (leitura), quadros mais largos. */
-function larguraDaTela(caminho: string): 'lista' | 'form' | 'larga' {
-  if (['/hoje', '/inbox', '/proximos', '/todas', '/'].includes(caminho)) return 'lista';
-  if (['/ajustes', '/perfil'].includes(caminho)) return 'form';
-  return 'larga';
-}
-
 function Tela({ caminho }: { caminho: string }) {
   switch (caminho) {
     case '/hoje':
-      return <ListaView modo="hoje" />;
+      return <PaginaTarefas modo="hoje" />;
     case '/inbox':
-      return <ListaView modo="inbox" />;
+      return <PaginaTarefas modo="inbox" />;
     case '/proximos':
-      return <ListaView modo="proximos" />;
+      return <PaginaTarefas modo="proximos" />;
     case '/todas':
     case '/':
-      return <ListaView modo="todas" />;
+      return <PaginaTarefas modo="todas" />;
     case '/kanban':
-      return <KanbanView />;
     case '/calendario':
-      return <CalendarioView />;
+      return null; // redireciona para Tarefas com a visão certa
     case '/produtividade':
-      return <MatrizView />;
     case '/triade':
-      return <TriadeView />;
+      return <PaginaPrioridades />;
     case '/dashboard':
       return <DashboardView />;
+    case '/reuniao':
+      return <ReuniaoView />;
     case '/equipe':
       return <EquipeView />;
     case '/ajustes':

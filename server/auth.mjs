@@ -121,7 +121,7 @@ export function exigirLogin(req, res, next) {
 }
 
 export function exigirCeo(req, res, next) {
-  if (req.pessoa?.role !== 'ceo') return res.status(403).json({ error: 'Só o CEO pode fazer isso.' });
+  if (req.pessoa?.role !== 'ceo') return res.status(403).json({ error: 'Só o Diretor pode fazer isso.' });
   next();
 }
 

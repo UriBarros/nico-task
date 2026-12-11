@@ -55,7 +55,7 @@ export function EquipeView() {
                   <h3>
                     {p.name} {p.id === eu.id && <small>(você)</small>}
                   </h3>
-                  <span className={`selo ${p.role === 'ceo' ? 'selo-escuro' : ''}`}>{p.role === 'ceo' ? 'CEO' : 'Gestor'}</span>
+                  <span className={`selo ${p.role === 'ceo' ? 'selo-escuro' : ''}`}>{p.role === 'ceo' ? 'Diretor' : 'Gestor'}</span>
                   {!p.active && <span className="selo">Desativado</span>}
                 </div>
               </header>
@@ -64,6 +64,8 @@ export function EquipeView() {
                 <dd>{p.email}</dd>
                 <dt>WhatsApp</dt>
                 <dd>{p.phone ? telefoneBonito(p.phone) : <span className="texto-alerta">sem número (não recebe avisos)</span>}</dd>
+                <dt>Google Agenda</dt>
+                <dd>{p.google ? 'conectada' : <span className="texto-suave">não conectada</span>}</dd>
                 <dt>Tarefas</dt>
                 <dd>
                   {dela.length} em aberto{atrasadas > 0 && <span className="texto-perigo"> · {atrasadas} atrasada{atrasadas > 1 ? 's' : ''}</span>}
@@ -151,7 +153,7 @@ function FormPessoa({ p, aoFechar }: { p?: Pessoa; aoFechar: () => void }) {
           <span className="rotulo">Papel</span>
           <select className="select" value={papel} onChange={(e) => setPapel(e.target.value as Papel)}>
             <option value="gestor">Gestor: vê só as tarefas dele</option>
-            <option value="ceo">CEO: vê tudo e passa tarefas</option>
+            <option value="ceo">Diretor: vê tudo e passa tarefas</option>
           </select>
         </label>
         {!p && (

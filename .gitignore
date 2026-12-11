@@ -26,3 +26,6 @@ backup*/
 *.log
 .DS_Store
 Thumbs.db
+
+# arquivos de produção (stack real, senhas e chaves): só nesta máquina
+.data/

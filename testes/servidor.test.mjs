@@ -70,10 +70,10 @@ test('datas e telefones', () => {
   assert.deepEqual(variantesTelefone('558588887777@s.whatsapp.net').sort(), ['5585988887777', '558588887777'].sort());
 });
 
-test('primeira conta vira CEO e só existe uma vez', async () => {
+test('primeira conta vira Diretor e só existe uma vez', async () => {
   let r = await ceo('GET', '/api/estado');
   assert.equal(r.json.precisaPrimeiraConta, true);
-  r = await ceo('POST', '/api/primeira-conta', { name: 'Nico CEO', email: 'ceo@nico.test', password: 'senha123', phone: '85999990000' });
+  r = await ceo('POST', '/api/primeira-conta', { name: 'Nico Diretor', email: 'ceo@nico.test', password: 'senha123', phone: '85999990000' });
   assert.equal(r.status, 201);
   assert.equal(r.json.pessoa.role, 'ceo');
   r = await bruno('POST', '/api/primeira-conta', { name: 'Intruso', email: 'x@nico.test', password: 'senha123' });
@@ -88,7 +88,7 @@ test('login errado responde em português', async () => {
   assert.equal(r.json.error, 'E-mail ou senha incorretos.');
 });
 
-test('CEO cadastra gestores; gestor não cadastra ninguém', async () => {
+test('Diretor cadastra gestores; gestor não cadastra ninguém', async () => {
   let r = await ceo('POST', '/api/pessoas', { name: 'Ana Souza', email: 'ana@nico.test', password: 'senha123', phone: '85988887777' });
   assert.equal(r.status, 201);
   ids.ana = r.json.pessoa.id;
@@ -116,7 +116,7 @@ test('visibilidade: gestor vê só o que é dele', async () => {
 
   r = await ana('GET', '/api/tarefas');
   assert.ok(r.json.tarefas.some((t) => t.id === ids.tarefaAna));
-  assert.ok(!r.json.tarefas.some((t) => t.title.startsWith('Bem-vindo')), 'Ana não vê tarefas do CEO');
+  assert.ok(!r.json.tarefas.some((t) => t.title.startsWith('Bem-vindo')), 'Ana não vê tarefas do Diretor');
   r = await bruno('GET', '/api/tarefas');
   assert.equal(r.json.tarefas.length, 0);
   r = await bruno('GET', `/api/tarefas/${ids.tarefaAna}/detalhes`);
@@ -125,7 +125,7 @@ test('visibilidade: gestor vê só o que é dele', async () => {
   assert.equal(r.status, 404);
 });
 
-test('gestor não passa tarefa para outro e não exclui tarefa do CEO', async () => {
+test('gestor não passa tarefa para outro e não exclui tarefa do Diretor', async () => {
   let r = await ana('POST', '/api/tarefas', { title: 'Minha tarefa', assignee_id: ids.bruno });
   assert.equal(r.status, 403);
   r = await ana('PATCH', `/api/tarefas/${ids.tarefaAna}`, { assignee_id: ids.bruno });
@@ -155,7 +155,7 @@ test('andamento: tentativa, checklist, etiqueta e conclusão', async () => {
   r = await ana('PATCH', `/api/tarefas/${ids.tarefaAna}`, { status: 'done' });
   assert.ok(r.json.tarefa.completed_at);
   await filaVazia();
-  assert.ok(enviadasEmTeste.some((m) => m.numero === '5585999990000' && /concluiu/.test(m.texto)), 'CEO é avisado');
+  assert.ok(enviadasEmTeste.some((m) => m.numero === '5585999990000' && /concluiu/.test(m.texto)), 'Diretor é avisado');
 
   r = await ceo('GET', `/api/tarefas/${ids.tarefaAna}/detalhes`);
   const tipos = r.json.andamento.map((e) => e.kind);
@@ -172,7 +172,7 @@ test('trava de origem barra POST de outro site', async () => {
 test('API v1 (n8n): token, telefone e regras do gestor', async () => {
   assert.equal((await api(null, 'GET', '/contexto?telefone=85988887777')).status, 401);
   let r = await ana('POST', '/api/tokens', { name: 'n8n' });
-  assert.equal(r.status, 403, 'só o CEO cria token');
+  assert.equal(r.status, 403, 'só o Diretor cria token');
   r = await ceo('POST', '/api/tokens', { name: 'n8n' });
   token = r.json.token;
   assert.match(token, /^nt_/);

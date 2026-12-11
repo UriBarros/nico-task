@@ -15,7 +15,7 @@ Nenhuma chave vem no arquivo. Crie ou escolha as credenciais abaixo e selecione 
 
 | Credencial | Tipo no n8n | Como preencher | Nós |
 |---|---|---|---|
-| **Nico Task API** | Header Auth | No Nico Task, como CEO: **Ajustes → Integração n8n → gerar token** (ele aparece uma vez só). No n8n: Name = `Authorization`, Value = `Bearer ` + o token. | `contexto`, `listar_tarefas`, `ver_tarefa`, `criar_tarefa`, `atualizar_tarefa`, `mudar_status`, `registrar_andamento`, `baixarAudio`, `baixarPdf`, `baixarImagem`, `enviarTexto`, `avisarErro` |
+| **Nico Task API** | Header Auth | No Nico Task, como Diretor: **Ajustes → Integração n8n → gerar token** (ele aparece uma vez só). No n8n: Name = `Authorization`, Value = `Bearer ` + o token. | `contexto`, `listar_tarefas`, `ver_tarefa`, `criar_tarefa`, `atualizar_tarefa`, `mudar_status`, `registrar_andamento`, `baixarAudio`, `baixarPdf`, `baixarImagem`, `enviarTexto`, `avisarErro` |
 | **OpenAI** | OpenAI | Sua chave da OpenAI, cadastrada só na credencial. | `OpenAI Chat Model`, `transcreverAudio`, `analisarImagem` |
 | **Redis** (no arquivo: "Redis NiA") | Redis | Seu Redis. | `pushRedis`, `getRedis`, `deleteRedis`, `Memória Redis` |
 
@@ -48,18 +48,18 @@ O fluxo reconhece o formato sozinho. Mensagens que não são de conversa (status
 - Chama `GET /api/v1/contexto`. Número fora da equipe (`cadastrado: false`) não recebe resposta.
 - Áudio é transcrito, imagem é descrita e PDF é lido. Tudo vira texto.
 - Mensagens seguidas em até 8 segundos são juntadas (buffer no Redis) e recebem uma resposta só.
-- O agente usa as ferramentas da API. O **telefone** de quem fala vai sempre do webhook: a IA não escolhe o número. CEO e gestor seguem as mesmas permissões do painel.
+- O agente usa as ferramentas da API. O **telefone** de quem fala vai sempre do webhook: a IA não escolhe o número. Diretor e gestor seguem as mesmas permissões do painel.
 - A resposta é quebrada nas linhas em branco e enviada em mensagens curtas.
 
 ## 5. Checklist de teste
 
-Antes, cadastre no Nico Task (Equipe) os celulares do CEO e de pelo menos um gestor.
+Antes, cadastre no Nico Task (Equipe) os celulares do Diretor e de pelo menos um gestor.
 
 - [ ] Do celular de um **gestor**, mande `minhas tarefas` → vem a lista dele, com os códigos (`#12`).
-- [ ] Do celular do **CEO**, mande `cria tarefa pra Ana ligar pro fornecedor amanhã` → confirma "Tarefa #N criada para a Ana, prazo …", a tarefa aparece no painel na caixa de entrada da Ana, e a Ana recebe o aviso (se os avisos estiverem ligados em Ajustes).
+- [ ] Do celular do **Diretor**, mande `cria tarefa pra Ana ligar pro fornecedor amanhã` → confirma "Tarefa #N criada para a Ana, prazo …", a tarefa aparece no painel na caixa de entrada da Ana, e a Ana recebe o aviso (se os avisos estiverem ligados em Ajustes).
 - [ ] Do celular do **gestor**, mande `#12 não consegui falar` → registra a tentativa "não conseguiu" na tarefa #12 (veja o andamento no painel), e a tarefa continua aberta.
 - [ ] Gestor: `#12 feito` → a tarefa vai para Concluída.
-- [ ] Gestor: `cria uma tarefa pro Bruno` → o Nico explica que só o CEO passa tarefa para outra pessoa.
+- [ ] Gestor: `cria uma tarefa pro Bruno` → o Nico explica que só o Diretor passa tarefa para outra pessoa.
 - [ ] Mande um **áudio** curto ("o que eu tenho pra hoje?") → responde como se fosse texto.
 - [ ] Mande 3 mensagens seguidas rápidas → chega uma resposta só.
 - [ ] De um número **fora da equipe**, mande "oi" → nenhuma resposta (a execução para no `cadastrado?`).

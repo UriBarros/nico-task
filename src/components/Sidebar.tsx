@@ -1,10 +1,10 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { ChevronLeft, ChevronRight, LogOut, Plus } from 'lucide-react';
-import { ROTAS } from '../lib/rotas';
+import { MENU, type ItemMenu } from '../lib/rotas';
 import { aoClicarLink, useCaminho } from '../lib/router';
 import { useEstado } from '../lib/store';
 import { abrirNovaTarefa, definirUi, useUi } from '../lib/ui';
-import { atrasadas, daCaixa, daPessoa, deHoje } from '../lib/filtros';
+import { atrasadas, daPessoa, deHoje } from '../lib/filtros';
 import { hoje } from '../lib/datas';
 import { Logo } from './Logo';
 import { Avatar } from './Kit';
@@ -31,35 +31,31 @@ export function Sidebar({ aoSair }: { aoSair: () => void }) {
   const sidebarMini = miniPreferido && !telaEstreita;
   const { eu, tarefas } = useEstado();
 
+  // Selo de Tarefas: atrasadas em vermelho; sem atraso, quantas são para hoje
   const contagens = useMemo(() => {
     const minhas = daPessoa(tarefas, filtroPessoa, eu);
     const base = hoje();
-    return {
-      '/hoje': deHoje(minhas, base).length + atrasadas(minhas, base).length,
-      '/inbox': daCaixa(minhas).length,
-      '/todas': minhas.filter((t) => t.status !== 'done').length,
-      atrasadas: atrasadas(minhas, base).length,
-    };
+    return { hoje: deHoje(minhas, base).length, atrasadas: atrasadas(minhas, base).length };
   }, [tarefas, filtroPessoa, eu]);
 
   if (!eu) return null;
   const fecharMenu = () => definirUi({ menuAberto: false });
-  const itens = ROTAS.filter((r) => r.menu);
-  const extras = ROTAS.filter((r) => !r.menu && (!r.soCeo || eu.role === 'ceo'));
+  const principais = MENU.filter((m) => !m.soCeo);
+  const gestao = eu.role === 'ceo' ? MENU.filter((m) => m.soCeo) : [];
 
-  const item = (r: (typeof ROTAS)[number]) => {
+  const item = (r: ItemMenu) => {
     const Icone = r.icone;
-    const ativo = caminho === r.caminho;
-    const n = (contagens as Record<string, number>)[r.caminho];
-    const alerta = (r.caminho === '/inbox' && n > 0) || (r.caminho === '/hoje' && contagens.atrasadas > 0);
+    const ativo = r.caminhos.includes(caminho);
+    const alerta = r.id === 'tarefas' && contagens.atrasadas > 0;
+    const n = r.id === 'tarefas' ? (alerta ? contagens.atrasadas : contagens.hoje) : undefined;
     return (
       <a
-        key={r.caminho}
-        href={r.caminho}
+        key={r.id}
+        href={r.destino}
         className={`nav-item ${ativo ? 'active' : ''}`}
         aria-current={ativo ? 'page' : undefined}
-        title={sidebarMini ? r.titulo : undefined}
-        onClick={(e) => aoClicarLink(e, r.caminho, fecharMenu)}
+        title={sidebarMini ? r.titulo : alerta ? `${n} atrasada${n === 1 ? '' : 's'}` : undefined}
+        onClick={(e) => aoClicarLink(e, r.destino, fecharMenu)}
       >
         <span className="nav-item-left">
           <Icone size={18} aria-hidden="true" />
@@ -84,11 +80,11 @@ export function Sidebar({ aoSair }: { aoSair: () => void }) {
       <aside className={`sidebar ${sidebarMini ? 'mini' : ''}`} aria-label="Navegação principal">
         <div className="brand-bar">
           <a href="/todas" className="brand-left" onClick={(e) => aoClicarLink(e, '/todas', fecharMenu)}>
-            <Logo tamanho={32} />
+            <Logo tamanho={sidebarMini ? 36 : 46} />
             {!sidebarMini && (
               <span>
-                <span className="brand-word">Central de Tarefas</span>
-                <span className="brand-sub">Nico Task · IA</span>
+                <span className="brand-word">to-do</span>
+                <span className="brand-sub">Task.ia</span>
               </span>
             )}
           </a>
@@ -105,25 +101,27 @@ export function Sidebar({ aoSair }: { aoSair: () => void }) {
         )}
 
         <nav className="nav-list">
-          {!sidebarMini && <p className="sb-secao">Tarefas</p>}
-          {itens.slice(0, 4).map(item)}
-          {!sidebarMini && <p className="sb-secao">Visões</p>}
-          {sidebarMini && <hr className="sb-divider" />}
-          {itens.slice(4).map(item)}
-          {extras.length > 0 && (sidebarMini ? <hr className="sb-divider" /> : <p className="sb-secao">Conta</p>)}
-          {extras.map(item)}
+          {principais.map(item)}
+          {gestao.length > 0 && (sidebarMini ? <hr className="sb-divider" /> : <p className="sb-secao">Gestão</p>)}
+          {gestao.map(item)}
         </nav>
 
         <div className={`sb-footer ${sidebarMini ? 'mini' : ''}`}>
-          <div className="sb-eu">
+          <a
+            href="/perfil"
+            className={`sb-eu ${caminho === '/perfil' ? 'ativo' : ''}`}
+            title="Meu perfil"
+            aria-current={caminho === '/perfil' ? 'page' : undefined}
+            onClick={(e) => aoClicarLink(e, '/perfil', fecharMenu)}
+          >
             <Avatar id={eu.id} nome={eu.name} tamanho="m" />
             {!sidebarMini && (
               <span className="sb-eu-texto">
                 <strong>{eu.name}</strong>
-                <small>{eu.email}</small>
+                <small>Meu perfil</small>
               </span>
             )}
-          </div>
+          </a>
           <button type="button" className="sb-footer-btn" onClick={aoSair} title="Sair">
             <LogOut size={15} />
             {!sidebarMini && 'Sair'}

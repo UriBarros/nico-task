@@ -2,6 +2,7 @@ import { db, agoraIso, novoId, emTransacao } from './db.mjs';
 import { hashSenha, problemaNaSenha, emailValido, derrubarSessoes } from './auth.mjs';
 import { ErroHttp, normalizarTelefone, variantesTelefone, semAcento, textoLimpo } from './comum.mjs';
 import { semearBoasVindas } from './tarefas.mjs';
+import { conectadosAoGoogle } from './google.mjs';
 
 const PAPEIS = ['ceo', 'gestor'];
 
@@ -20,10 +21,15 @@ export function buscarPessoa(id) {
   return db.prepare('SELECT * FROM users WHERE id = ?').get(id) || null;
 }
 
-/** CEO vê contato de todos; gestor vê nome e papel (para saber quem pediu o quê). */
+/** Diretor vê contato de todos; gestor vê nome e papel (para saber quem pediu o quê). */
 export function listarPessoas(quem) {
   const rows = db.prepare('SELECT * FROM users ORDER BY role = \'ceo\' DESC, active DESC, name COLLATE NOCASE').all();
-  return rows.map((r) => publica(r, quem.role === 'ceo' || r.id === quem.id));
+  const google = conectadosAoGoogle();
+  return rows.map((r) => {
+    const completa = quem.role === 'ceo' || r.id === quem.id;
+    const p = publica(r, completa);
+    return completa ? { ...p, google: google.has(r.id) } : p;
+  });
 }
 
 export function pessoaPorTelefone(telefone) {
@@ -105,7 +111,7 @@ function conferirUnicos(campos, ignorarId = null) {
   }
 }
 
-/** Primeira conta do sistema: vira o CEO. Só funciona com o banco vazio. */
+/** Primeira conta do sistema: vira o Diretor. Só funciona com o banco vazio. */
 export function criarPrimeiraConta(entrada) {
   return emTransacao(() => {
     if (existeAlguem()) throw new ErroHttp(409, 'A primeira conta já foi criada. Entre com e-mail e senha.');
@@ -135,7 +141,7 @@ export function criarPessoa(entrada) {
   });
 }
 
-/** CEO edita qualquer um; cada pessoa edita o próprio nome, telefone e senha (em /api/eu). */
+/** Diretor edita qualquer um; cada pessoa edita o próprio nome, telefone e senha (em /api/eu). */
 export function atualizarPessoa(quem, id, entrada) {
   return emTransacao(() => {
     const alvo = buscarPessoa(id);
@@ -147,11 +153,11 @@ export function atualizarPessoa(quem, id, entrada) {
     const campos = validarDados(limpo, { criando: false });
 
     if (ehCeo && entrada.active !== undefined) campos.active = entrada.active ? 1 : 0;
-    // Não dá para ficar sem CEO ativo
+    // Não dá para ficar sem Diretor ativo
     const perdeCeo = alvo.role === 'ceo' && ((campos.role && campos.role !== 'ceo') || campos.active === 0);
     if (perdeCeo) {
       const outros = db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'ceo' AND active = 1 AND id <> ?").get(id).n;
-      if (!outros) throw new ErroHttp(409, 'A equipe precisa de pelo menos um CEO ativo.');
+      if (!outros) throw new ErroHttp(409, 'A equipe precisa de pelo menos um Diretor ativo.');
     }
     conferirUnicos(campos, id);
     const chaves = Object.keys(campos);

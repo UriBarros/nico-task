@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import type { Tarefa } from '../types';
 import { atualizarTarefa, useEstado } from '../lib/store';
 import { abrirNovaTarefa, abrirTarefa, useUi } from '../lib/ui';
-import { daBusca, daPessoa } from '../lib/filtros';
+import { daBusca, daPessoa, doModo, type ModoLista } from '../lib/filtros';
 import { MESES_LONGOS, SEMANA_CURTA, dataLonga, diaDaSemana, hoje, somarDias } from '../lib/datas';
 import { PESO_PRIORIDADE } from '../lib/rotulos';
 import { iniciarArraste, idArrastado } from '../components/CartaoTarefa';
@@ -12,7 +12,7 @@ import { Carregando, Vazio } from '../components/Kit';
 
 const MAX_POR_DIA = 3;
 
-export function CalendarioView() {
+export function CalendarioView({ modo = 'todas' }: { modo?: ModoLista }) {
   const { tarefas, eu, pessoas, carregado } = useEstado();
   const { filtroPessoa, busca } = useUi();
   const base = hoje();
@@ -22,7 +22,7 @@ export function CalendarioView() {
 
   const porDia = useMemo(() => {
     const mapa = new Map<string, Tarefa[]>();
-    for (const t of daBusca(daPessoa(tarefas, filtroPessoa, eu), busca)) {
+    for (const t of doModo(daBusca(daPessoa(tarefas, filtroPessoa, eu), busca), modo)) {
       if (!t.due_date) continue;
       const l = mapa.get(t.due_date) ?? [];
       l.push(t);
@@ -32,7 +32,7 @@ export function CalendarioView() {
       l.sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done') || PESO_PRIORIDADE[b.priority] - PESO_PRIORIDADE[a.priority]);
     }
     return mapa;
-  }, [tarefas, filtroPessoa, eu, busca]);
+  }, [tarefas, filtroPessoa, eu, busca, modo]);
 
   const dias = useMemo(() => {
     const primeiro = `${mes}-01`;

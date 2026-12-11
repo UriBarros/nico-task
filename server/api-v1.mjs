@@ -1,6 +1,6 @@
 // API v1: a porta do n8n (IA no WhatsApp). Autentica com token (Authorization: Bearer nt_...)
 // e toda ação é feita EM NOME de quem mandou a mensagem, identificado pelo telefone. As regras
-// são as mesmas do painel: gestor só mexe no que é dele, só o CEO passa tarefa para os outros.
+// são as mesmas do painel: gestor só mexe no que é dele, só o Diretor passa tarefa para os outros.
 import express from 'express';
 import { db, agoraIso } from './db.mjs';
 import { hashToken, limitador } from './auth.mjs';
@@ -188,11 +188,11 @@ export function rotasApiV1() {
     const equipe = db
       .prepare('SELECT id, name, role FROM users WHERE active = 1 ORDER BY role = \'ceo\' DESC, name')
       .all()
-      .map((u) => ({ id: u.id, nome: u.name, papel: u.role === 'ceo' ? 'CEO' : 'Gestor' }));
+      .map((u) => ({ id: u.id, nome: u.name, papel: u.role === 'ceo' ? 'Diretor' : 'Gestor' }));
     res.json({
       cadastrado: true,
       ...comum,
-      pessoa: { id: p.id, nome: p.name, papel: p.role === 'ceo' ? 'CEO' : 'Gestor' },
+      pessoa: { id: p.id, nome: p.name, papel: p.role === 'ceo' ? 'Diretor' : 'Gestor' },
       equipe,
       resumo: {
         minhas_abertas: minhas.length,

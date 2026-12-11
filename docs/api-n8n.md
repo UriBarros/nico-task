@@ -4,7 +4,7 @@ Base: `{URL do Nico Task}/api/v1` — ex.: `https://tarefas.suaempresa.com.br/ap
 
 ## Autenticação
 
-Cabeçalho `Authorization: Bearer nt_...`. O token é criado pelo CEO em **Ajustes → Integração n8n**
+Cabeçalho `Authorization: Bearer nt_...`. O token é criado pelo Diretor em **Ajustes → Integração n8n**
 e aparece uma vez só. No n8n, guarde numa credencial **Header Auth** (Name: `Authorization`,
 Value: `Bearer nt_...`). Nunca cole o token direto num nó.
 
@@ -15,7 +15,7 @@ e no corpo JSON nos `POST`/`PATCH`. Aceita qualquer formato (`5585988887777`,
 `558588887777@s.whatsapp.net`, `(85) 98888-7777`); com ou sem o 9 é a mesma pessoa.
 A ação é feita **em nome dessa pessoa**, com as mesmas regras do painel:
 
-- CEO vê e mexe em tudo, e passa tarefa para qualquer um.
+- Diretor vê e mexe em tudo, e passa tarefa para qualquer um.
 - Gestor vê e mexe só nas tarefas dele (ou que ele criou) e só cria tarefa para si.
 - Número fora da equipe: `403` com `{ "cadastrado": false }`.
 
@@ -34,11 +34,11 @@ Chame **antes** da IA, para montar o prompt. Nunca dá 403: número desconhecido
   "hoje": "2026-12-10", "dia_semana": "quinta-feira", "hora": "14:32",
   "whatsapp_avisos": true,
   "pessoa": { "id": "...", "nome": "Ana Souza", "papel": "Gestor" },
-  "equipe": [{ "id": "...", "nome": "Nico", "papel": "CEO" }, { "id": "...", "nome": "Ana Souza", "papel": "Gestor" }],
+  "equipe": [{ "id": "...", "nome": "Nico", "papel": "Diretor" }, { "id": "...", "nome": "Ana Souza", "papel": "Gestor" }],
   "resumo": { "minhas_abertas": 4, "minhas_atrasadas": 1, "minhas_hoje": 2, "equipe_abertas": 12, "equipe_atrasadas": 3 }
 }
 ```
-(`equipe_*` só aparece para o CEO.)
+(`equipe_*` só aparece para o Diretor.)
 
 ### `GET /tarefas?telefone=...&filtro=...&responsavel=...`
 - `filtro`: `abertas` (padrão), `hoje` (prazo hoje ou antes + foco do dia), `atrasadas`, `semana`
@@ -68,7 +68,7 @@ os últimos 10 registros de `andamento`.
 { "telefone": "...", "titulo": "Conferir caixa da loja 2", "notas": "opcional",
   "responsavel": "bruno", "prazo": "amanhã", "prioridade": "alta" }
 ```
-- `responsavel` opcional (padrão: quem pediu). Só o CEO passa para outra pessoa.
+- `responsavel` opcional (padrão: quem pediu). Só o Diretor passa para outra pessoa.
 - `prazo`: `AAAA-MM-DD`, `DD/MM`, `DD/MM/AAAA`, `hoje`, `amanhã`, `depois de amanhã`.
 - `prioridade`: `baixa`, `media`, `alta`, `urgente`.
 - Tarefa para outra pessoa entra na **Caixa de entrada** dela e ela recebe aviso no WhatsApp.
@@ -77,7 +77,7 @@ Resposta `201`: `{ "ok": true, "tarefa": {...}, "mensagem": "Tarefa #13 criada p
 
 ### `PATCH /tarefas/{ref}`
 Corpo com `telefone` e qualquer um de: `titulo`, `notas`, `prazo` (`null` ou `"sem prazo"` tira),
-`prioridade`, `responsavel` (só CEO).
+`prioridade`, `responsavel` (só Diretor).
 
 ### `POST /tarefas/{ref}/status`
 `{ "telefone": "...", "status": "concluida" }` — aceita `caixa`, `a_fazer`, `em_andamento`,
@@ -111,8 +111,8 @@ Baixa o áudio, imagem ou PDF que a pessoa mandou e devolve `{ "base64Data": "..
 Com o WhatsApp conectado em **Ajustes → WhatsApp** (ou pelo `.env`), o servidor manda sozinho:
 
 - tarefa nova/passada para alguém → aviso para o responsável;
-- gestor concluiu tarefa do CEO → aviso para o CEO;
-- (opcional) gestor registrou "não conseguiu falar" → aviso para o CEO;
-- resumo da manhã (cada pessoa, com atrasadas e de hoje) e resumo do fim do dia (CEO).
+- gestor concluiu tarefa do Diretor → aviso para o Diretor;
+- (opcional) gestor registrou "não conseguiu falar" → aviso para o Diretor;
+- resumo da manhã (cada pessoa, com atrasadas e de hoje) e resumo do fim do dia (Diretor).
 
 Horários e chaves ficam em **Ajustes**. O n8n não precisa cuidar disso: ele só atende as respostas.

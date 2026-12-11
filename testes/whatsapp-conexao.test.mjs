@@ -139,7 +139,7 @@ test('monta os pedidos de UAZAPI e Evolution API (v2) e lê o status de cada um'
   assert.equal(conexao.lerStatus('evolution_go', { data: { connected: true, loggedIn: false } }).conectado, false);
 });
 
-test('rotas de Ajustes: só o CEO mexe e o token nunca aparece', async () => {
+test('rotas de Ajustes: só o Diretor mexe e o token nunca aparece', async () => {
   let cookie = '';
   const pedir = async (metodo, rota, corpo) => {
     const r = await fetch(BASE + rota, {
@@ -152,7 +152,7 @@ test('rotas de Ajustes: só o CEO mexe e o token nunca aparece', async () => {
     const texto = await r.text();
     return { status: r.status, texto, json: texto ? JSON.parse(texto) : null };
   };
-  let r = await pedir('POST', '/api/primeira-conta', { name: 'CEO Teste', email: 'ceo@conexao.test', password: 'senha123', phone: '85999990000' });
+  let r = await pedir('POST', '/api/primeira-conta', { name: 'Diretor Teste', email: 'ceo@conexao.test', password: 'senha123', phone: '85999990000' });
   assert.equal(r.status, 201);
 
   r = await pedir('PUT', '/api/ajustes/whatsapp', { provedor: 'evolution_go', url: FAKE, token: TOKEN_CERTO });

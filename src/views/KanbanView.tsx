@@ -3,21 +3,21 @@ import { Plus } from 'lucide-react';
 import type { Status, Tarefa } from '../types';
 import { atualizarTarefa, useEstado } from '../lib/store';
 import { abrirNovaTarefa, useUi } from '../lib/ui';
-import { daBusca, daPessoa } from '../lib/filtros';
+import { daBusca, daPessoa, doModo, type ModoLista } from '../lib/filtros';
 import { STATUS_LABELS, STATUS_ORDEM } from '../lib/rotulos';
 import { CartaoTarefa, idArrastado } from '../components/CartaoTarefa';
 import { Carregando } from '../components/Kit';
 
 const QUATORZE_DIAS = 14 * 86400000;
 
-export function KanbanView() {
+export function KanbanView({ modo = 'todas' }: { modo?: ModoLista }) {
   const { tarefas, eu, pessoas, carregado } = useEstado();
   const { filtroPessoa, busca } = useUi();
   const [sobreColuna, setSobreColuna] = useState<Status | null>(null);
   const [sobreCartao, setSobreCartao] = useState<string | null>(null);
 
   const colunas = useMemo(() => {
-    const visiveis = daBusca(daPessoa(tarefas, filtroPessoa, eu), busca);
+    const visiveis = doModo(daBusca(daPessoa(tarefas, filtroPessoa, eu), busca), modo);
     const agora = Date.now();
     const mapa = Object.fromEntries(STATUS_ORDEM.map((s) => [s, [] as Tarefa[]])) as Record<Status, Tarefa[]>;
     for (const t of visiveis) {
@@ -30,7 +30,7 @@ export function KanbanView() {
       );
     }
     return mapa;
-  }, [tarefas, filtroPessoa, eu, busca]);
+  }, [tarefas, filtroPessoa, eu, busca, modo]);
 
   if (!eu) return null;
   if (!carregado) return <Carregando />;

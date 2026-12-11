@@ -134,7 +134,7 @@ export function DashboardView() {
                         <Avatar id={l.p.id} nome={l.p.name} />
                         <span>
                           {l.p.name}
-                          <small>{l.p.role === 'ceo' ? 'CEO' : 'Gestor'}</small>
+                          <small>{l.p.role === 'ceo' ? 'Diretor' : 'Gestor'}</small>
                         </span>
                       </span>
                     </td>
@@ -165,7 +165,7 @@ export function DashboardView() {
   );
 }
 
-function Kpi({
+export function Kpi({
   icone,
   rotulo,
   valor,
