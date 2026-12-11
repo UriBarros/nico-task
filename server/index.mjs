@@ -24,7 +24,7 @@ export function criarApp() {
 
   app.use(cabecalhosDeSeguranca);
 
-  // WhatsApp -> Nico: endereço secreto, sem cookie. Antes do leitor de JSON geral porque o
+  // WhatsApp -> Ray: endereço secreto, sem cookie. Antes do leitor de JSON geral porque o
   // provedor pode mandar a mídia junto (corpo grande).
   app.use(
     '/api/webhook/whatsapp',

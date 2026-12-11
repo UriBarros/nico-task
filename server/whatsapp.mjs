@@ -1,5 +1,5 @@
 // Avisos e cobranças pelo WhatsApp (Evolution Go, UAZAPI ou Evolution API). O número que
-// manda os avisos é o mesmo que o Nico atende: quando o gestor responde o aviso, o Nico
+// manda os avisos é o mesmo que o Ray atende: quando o gestor responde o aviso, o Ray
 // (server/nico-whatsapp.mjs) registra o andamento. A conexão é feita em Ajustes (ou pelo .env).
 // Sem conexão, nada é enviado.
 import { db, lerAjuste, gravarAjuste, agoraIso } from './db.mjs';
@@ -105,7 +105,7 @@ function enfileirar(numero, texto, opcoes = {}) {
     .catch(() => {});
 }
 
-/** Resposta do Nico: entra na mesma fila dos avisos (atrasoMs = "digitando..." no provedor). */
+/** Resposta do Ray: entra na mesma fila dos avisos (atrasoMs = "digitando..." no provedor). */
 export const enfileirarResposta = (numero, texto, opcoes) => enfileirar(numero, texto, opcoes);
 
 /** Espera a fila esvaziar (usado nos testes). */

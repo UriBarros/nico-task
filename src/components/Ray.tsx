@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { Bot, MessageCircle, SendHorizontal, Trash2 } from 'lucide-react';
+import { Bot, MessageCircle, SendHorizontal, Trash2, X } from 'lucide-react';
 import { api, mensagemDeErro } from '../lib/api';
 import { carregarTudo, useEstado } from '../lib/store';
 import { abrirTarefa } from '../lib/ui';
@@ -7,7 +7,10 @@ import { navegar } from '../lib/router';
 import { primeiroNome } from '../lib/rotulos';
 import { quandoFoi } from '../lib/datas';
 import { toast } from '../lib/toast';
-import { Carregando, Vazio } from '../components/Kit';
+import { Carregando } from './Kit';
+
+// Ray: o assistente com IA. Fica num botão no canto inferior direito de todas as telas;
+// o clique abre o chat. O mesmo Ray atende no WhatsApp (a conversa é uma só).
 
 interface Mensagem {
   id: string;
@@ -35,7 +38,7 @@ function Texto({ texto, abrir }: { texto: string; abrir: (seq: number) => void }
     } else {
       const seq = Number(m[2]);
       partes.push(
-        <button key={k++} type="button" className="nico-codigo" onClick={() => abrir(seq)}>
+        <button key={k++} type="button" className="ray-codigo" onClick={() => abrir(seq)}>
           #{seq}
         </button>,
       );
@@ -46,7 +49,34 @@ function Texto({ texto, abrir }: { texto: string; abrir: (seq: number) => void }
   return <>{partes}</>;
 }
 
-export function NicoView() {
+export function Ray() {
+  const [aberto, setAberto] = useState(false);
+  const botaoRef = useRef<HTMLButtonElement>(null);
+
+  const fechar = () => {
+    setAberto(false);
+    botaoRef.current?.focus();
+  };
+
+  return (
+    <>
+      {aberto && <PainelRay aoFechar={fechar} />}
+      <button
+        ref={botaoRef}
+        type="button"
+        className={`ray-botao ${aberto ? 'aberto' : ''}`}
+        onClick={() => (aberto ? fechar() : setAberto(true))}
+        aria-label={aberto ? 'Fechar o chat do Ray' : 'Abrir o chat do Ray (assistente)'}
+        aria-expanded={aberto}
+        title="Ray, seu assistente"
+      >
+        {aberto ? <X size={22} /> : <Bot size={24} />}
+      </button>
+    </>
+  );
+}
+
+function PainelRay({ aoFechar }: { aoFechar: () => void }) {
   const { eu, tarefas } = useEstado();
   const [mensagens, setMensagens] = useState<Mensagem[] | null>(null);
   const [configurado, setConfigurado] = useState(true);
@@ -74,6 +104,15 @@ export function NicoView() {
   useEffect(() => {
     fimRef.current?.scrollIntoView({ block: 'end' });
   }, [mensagens, pensando]);
+
+  // Esc fecha o chat (se a gaveta de uma tarefa estiver aberta por cima, ela fecha primeiro)
+  useEffect(() => {
+    const aoTeclar = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('.drawer-fundo, .modal-fundo')) aoFechar();
+    };
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, [aoFechar]);
 
   const abrir = (seq: number) => {
     const t = tarefas.find((x) => x.seq === seq);
@@ -107,7 +146,7 @@ export function NicoView() {
     void enviar(texto);
   };
 
-  const aoTeclar = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+  const aoTeclarCampo = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       void enviar(texto);
@@ -124,51 +163,42 @@ export function NicoView() {
     }
   };
 
-  if (erro) return <p className="erro-form">{erro}</p>;
-  if (!mensagens || !eu) return <Carregando />;
-
-  if (!configurado) {
+  const corpo = () => {
+    if (erro) return <p className="erro-form">{erro}</p>;
+    if (!mensagens || !eu) return <Carregando linhas={4} />;
+    if (!configurado) {
+      return (
+        <div className="ray-boas-vindas">
+          <p>
+            <strong>O Ray ainda não está ligado.</strong>
+          </p>
+          <p>
+            {eu.role === 'ceo'
+              ? 'Coloque a chave da Anthropic em Ajustes → Ray para ele começar a responder aqui e no WhatsApp.'
+              : 'Peça ao Diretor para ligar o Ray em Ajustes.'}
+          </p>
+          {eu.role === 'ceo' && (
+            <button
+              type="button"
+              className="btn btn-acao btn-p"
+              onClick={() => {
+                navegar('/ajustes');
+                aoFechar();
+              }}
+            >
+              Ir para Ajustes
+            </button>
+          )}
+        </div>
+      );
+    }
+    const sugestoes = eu.role === 'ceo' ? SUGESTOES_DIRETOR : SUGESTOES_GESTOR;
     return (
-      <Vazio
-        icone={<Bot size={22} />}
-        titulo="O Nico ainda não está ligado"
-        texto={
-          eu.role === 'ceo'
-            ? 'Coloque a chave da Anthropic em Ajustes → Nico para ele começar a responder aqui e no WhatsApp.'
-            : 'Peça ao Diretor para ligar o Nico em Ajustes.'
-        }
-      >
-        {eu.role === 'ceo' && (
-          <button type="button" className="btn btn-acao" onClick={() => navegar('/ajustes')}>
-            Ir para Ajustes
-          </button>
-        )}
-      </Vazio>
-    );
-  }
-
-  const sugestoes = eu.role === 'ceo' ? SUGESTOES_DIRETOR : SUGESTOES_GESTOR;
-
-  return (
-    <section className="nico painel">
-      <header className="painel-cabeca">
-        <h2>
-          <Bot size={18} /> Nico
-        </h2>
-        {mensagens.length > 0 && (
-          <button type="button" className="btn btn-p btn-quieto" onClick={() => void limpar()} disabled={pensando}>
-            <Trash2 size={14} /> Apagar conversa
-          </button>
-        )}
-      </header>
-
-      <div className="nico-conversa" aria-live="polite">
+      <>
         {mensagens.length === 0 && !pensando && (
-          <div className="nico-boas-vindas">
-            <p>
-              Oi, {primeiroNome(eu.name)}! Eu vejo, crio e atualizo tarefas por você. Pode escrever do seu jeito, como no WhatsApp.
-            </p>
-            <div className="nico-sugestoes">
+          <div className="ray-boas-vindas">
+            <p>Oi, {primeiroNome(eu.name)}! Sou o Ray. Vejo, crio e atualizo tarefas por você. Pode escrever do seu jeito, como no WhatsApp.</p>
+            <div className="ray-sugestoes">
               {sugestoes.map((s) => (
                 <button key={s} type="button" className="btn btn-p" onClick={() => void enviar(s)}>
                   {s}
@@ -178,8 +208,8 @@ export function NicoView() {
           </div>
         )}
         {mensagens.map((m) => (
-          <div key={m.id} className={`nico-msg ${m.papel === 'nico' ? 'dele' : 'minha'} ${m.pendente ? 'pendente' : ''}`}>
-            <div className="nico-balao">
+          <div key={m.id} className={`ray-msg ${m.papel === 'nico' ? 'dele' : 'minha'} ${m.pendente ? 'pendente' : ''}`}>
+            <div className="ray-balao">
               <Texto texto={m.texto} abrir={abrir} />
             </div>
             <small>
@@ -193,34 +223,64 @@ export function NicoView() {
           </div>
         ))}
         {pensando && (
-          <div className="nico-msg dele">
-            <div className="nico-balao nico-pensando" aria-label="O Nico está pensando">
+          <div className="ray-msg dele">
+            <div className="ray-balao ray-pensando" aria-label="O Ray está pensando">
               <span />
               <span />
               <span />
             </div>
           </div>
         )}
+      </>
+    );
+  };
+
+  const podeEscrever = Boolean(mensagens && configurado && !erro);
+
+  return (
+    <section className="ray-painel" role="dialog" aria-label="Chat com o Ray">
+      <header className="ray-cabeca">
+        <span className="ray-avatar" aria-hidden="true">
+          <Bot size={18} />
+        </span>
+        <div className="ray-titulo">
+          <strong>Ray</strong>
+          <small>Seu assistente de tarefas</small>
+        </div>
+        {mensagens && mensagens.length > 0 && (
+          <button type="button" className="icone-btn" onClick={() => void limpar()} disabled={pensando} aria-label="Apagar conversa" title="Apagar conversa">
+            <Trash2 size={16} />
+          </button>
+        )}
+        <button type="button" className="icone-btn" onClick={aoFechar} aria-label="Fechar chat" title="Fechar">
+          <X size={18} />
+        </button>
+      </header>
+
+      <div className="ray-conversa" aria-live="polite">
+        {corpo()}
         <div ref={fimRef} />
       </div>
 
-      <form className="nico-envio" onSubmit={aoEnviar}>
-        <textarea
-          ref={campoRef}
-          className="textarea"
-          rows={2}
-          maxLength={4000}
-          placeholder="Ex.: cria pra Ana ligar para o fornecedor até sexta"
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          onKeyDown={aoTeclar}
-          aria-label="Mensagem para o Nico"
-          autoFocus
-        />
-        <button type="submit" className="btn btn-acao" disabled={pensando || !texto.trim()} aria-label="Enviar">
-          <SendHorizontal size={16} />
-        </button>
-      </form>
+      {podeEscrever && (
+        <form className="ray-envio" onSubmit={aoEnviar}>
+          <textarea
+            ref={campoRef}
+            className="textarea"
+            rows={1}
+            maxLength={4000}
+            placeholder="Escreva para o Ray…"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            onKeyDown={aoTeclarCampo}
+            aria-label="Mensagem para o Ray"
+            autoFocus
+          />
+          <button type="submit" className="btn btn-acao" disabled={pensando || !texto.trim()} aria-label="Enviar">
+            <SendHorizontal size={16} />
+          </button>
+        </form>
+      )}
     </section>
   );
 }

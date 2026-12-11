@@ -11,7 +11,7 @@ O Diretor passa a tarefa, o gestor recebe o aviso no WhatsApp e responde por lá
 | **Diretor** | Cria tarefas para qualquer gestor, vê tudo e recebe o resumo do fim do dia. |
 | **Gestor** | Vê só as tarefas dele, atualiza o status e registra cada tentativa de contato. |
 | **WhatsApp** | Avisa quando chega tarefa nova, quando uma é concluída, e manda o resumo da manhã. |
-| **Nico** (assistente com IA) | Pelo site (tela Nico) ou pelo WhatsApp, vê, cria e atualiza tarefas conversando. Usa o Claude, da Anthropic. |
+| **Ray** (assistente com IA) | Pelo chat do site (botão no canto inferior direito) ou pelo WhatsApp, vê, cria e atualiza tarefas conversando. Usa o Claude, da Anthropic. |
 
 Telas: Hoje, Caixa de entrada, Próximos 7 dias, Kanban, Calendário, Matriz de Eisenhower, Tríade do Tempo, Dashboard e Equipe. Tema claro e escuro, funciona no celular.
 
@@ -64,16 +64,16 @@ Funciona com **Evolution Go**, **UAZAPI** ou **Evolution API v2**.
 
 O token fica cifrado no banco e nunca volta para o navegador.
 
-## Nico: assistente com IA (site e WhatsApp)
+## Ray: assistente com IA (site e WhatsApp)
 
-O Nico roda dentro do próprio to-do: não precisa de n8n.
+O Ray roda dentro do próprio to-do: não precisa de n8n.
 
-1. Crie uma chave em console.anthropic.com → API Keys e cole em **Ajustes → Nico** (ou use `ANTHROPIC_API_KEY` no `.env`). A chave fica cifrada no banco.
-2. Pronto: a tela **Nico** do site já responde.
-3. Para o WhatsApp: copie o **endereço do webhook** em **Ajustes → Nico** e cole no webhook da instância (Evolution Go, UAZAPI ou Evolution API), com o evento de mensagens ligado.
-4. Cadastre o WhatsApp de cada pessoa em **Equipe**. É pelo número que o Nico sabe quem está falando; número fora da equipe não recebe resposta.
+1. Crie uma chave em console.anthropic.com → API Keys e cole em **Ajustes → Ray** (ou use `ANTHROPIC_API_KEY` no `.env`). A chave fica cifrada no banco.
+2. Pronto: o chat do site (botão no canto inferior direito) já responde.
+3. Para o WhatsApp: copie o **endereço do webhook** em **Ajustes → Ray** e cole no webhook da instância (Evolution Go, UAZAPI ou Evolution API), com o evento de mensagens ligado.
+4. Cadastre o WhatsApp de cada pessoa em **Equipe**. É pelo número que o Ray sabe quem está falando; número fora da equipe não recebe resposta.
 
-O Nico usa o modelo `claude-opus-5-5`, com a troca automática de modelo da Anthropic caso um pedido seja recusado pelo filtro de segurança. Imagens e PDFs mandados no WhatsApp são lidos; áudio ainda não (ele pede para escrever).
+O Ray usa o modelo `claude-opus-5-5`, com a troca automática de modelo da Anthropic caso um pedido seja recusado pelo filtro de segurança. Imagens e PDFs mandados no WhatsApp são lidos; áudio ainda não (ele pede para escrever).
 
 O fluxo do n8n em `n8n/` continua disponível como alternativa ([passo a passo](n8n/LEIA-ME.md)), mas não use os dois no mesmo número.
 

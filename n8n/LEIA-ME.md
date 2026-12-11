@@ -1,6 +1,6 @@
 # to-do · Task.ia no WhatsApp (n8n)
 
-> **Opcional.** O Nico agora roda dentro do próprio to-do (Ajustes → Nico) e atende o site e o WhatsApp sem n8n. Use este fluxo só se preferir o n8n, e nunca os dois no mesmo número (a pessoa receberia duas respostas).
+> **Opcional.** O assistente agora roda dentro do próprio to-do com o nome **Ray** (Ajustes → Ray) e atende o site e o WhatsApp sem n8n. Use este fluxo só se preferir o n8n, e nunca os dois no mesmo número (a pessoa receberia duas respostas).
 
 O arquivo `nico-task-whatsapp.json` é o fluxo do **Agente Nico**. Ele recebe as mensagens da **Evolution Go**, da **UAZAPI** ou da **Evolution API (v2)** (reconhece sozinho qual é), descobre quem está falando, entende texto, áudio, imagem e PDF, e cria, lista e atualiza tarefas pela API v1 do to-do (`docs/api-n8n.md`).
 

@@ -20,7 +20,7 @@ import { DashboardView } from './views/DashboardView';
 import { EquipeView } from './views/EquipeView';
 import { AjustesView } from './views/AjustesView';
 import { PerfilView } from './views/PerfilView';
-import { NicoView } from './views/NicoView';
+import { Ray } from './components/Ray';
 import { ReuniaoView } from './views/ReuniaoView';
 
 // Título da aba do navegador: fixo, não muda com a tela aberta
@@ -267,6 +267,7 @@ function Shell({ aoSair }: { aoSair: () => void }) {
       </main>
       <TaskDrawer />
       <NovaTarefa />
+      <Ray />
     </div>
   );
 }
@@ -291,8 +292,6 @@ function Tela({ caminho }: { caminho: string }) {
       return <PaginaPrioridades />;
     case '/dashboard':
       return <DashboardView />;
-    case '/nico':
-      return <NicoView />;
     case '/reuniao':
       return <ReuniaoView />;
     case '/equipe':

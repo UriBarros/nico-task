@@ -107,7 +107,8 @@ test('chat do site: Diretor cria tarefa para a Ana pelo Nico', async () => {
   assert.equal(p.system[1].cache_control, undefined);
   assert.match(p.system[1].text, /Dora Diretora/);
   assert.match(p.system[1].text, /Papel: Diretor/);
-  assert.match(p.system[1].text, /tela "Nico" do site/);
+  assert.match(p.system[1].text, /Canal: chat do site/);
+  assert.match(p.system[0].text, /Você é o \*Ray\*/);
 
   // Segunda volta: o raciocínio volta inteiro e os resultados vêm numa mensagem só
   const p2 = pedidos[1];

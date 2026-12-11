@@ -133,7 +133,7 @@ export function rotasDoPainel() {
     res.json({ google: estadoGoogle(req.pessoa.id) });
   });
 
-  // ─── Nico (assistente com IA) ─────────────────────────────────────────────────
+  // ─── Ray (assistente com IA) ─────────────────────────────────────────────────
   const limiteNico = limitador({ janelaMs: 60 * 1000, maximo: 20, chave: (req) => `nico:${req.pessoa.id}` });
 
   r.get('/nico', (req, res) => res.json({ nico: { configurado: nicoPublico().configurado }, mensagens: mensagensDe(req.pessoa.id) }));
@@ -250,7 +250,7 @@ export function rotasDoPainel() {
     res.json({ whatsapp: whatsappDaTela(), nico: nicoDaTela(), lembretes: lerLembretes(), tokens, fuso: FUSO });
   });
 
-  // Nico: chave da Anthropic (entra e nunca mais sai) e o endereço que recebe o WhatsApp
+  // Ray: chave da Anthropic (entra e nunca mais sai) e o endereço que recebe o WhatsApp
   const nicoDaTela = () => ({ ...nicoPublico(), webhook: `/api/webhook/whatsapp/${segredoDoWebhook()}` });
 
   r.put('/ajustes/nico', exigirCeo, (req, res) => {
