@@ -132,7 +132,7 @@ export function textoResumoManha(p, base = hoje()) {
   const abertas = db
     .prepare(
       `SELECT seq, title, due_date, is_focus_today FROM tasks
-       WHERE assignee_id = ? AND status <> 'done' AND parent_task_id IS NULL
+       WHERE assignee_id = ? AND status NOT IN ('done', 'waiting') AND parent_task_id IS NULL
        ORDER BY due_date IS NULL, due_date, position`,
     )
     .all(p.id);
@@ -159,11 +159,11 @@ export function textoResumoFimDia(base = hoje()) {
       .get(g.id, comecoDoDia).n;
     const atrasadas = db
       .prepare(
-        "SELECT seq, title, due_date FROM tasks WHERE assignee_id = ? AND status <> 'done' AND due_date < ? ORDER BY due_date",
+        "SELECT seq, title, due_date FROM tasks WHERE assignee_id = ? AND status NOT IN ('done', 'waiting') AND due_date < ? ORDER BY due_date",
       )
       .all(g.id, base);
     const pendHoje = db
-      .prepare("SELECT COUNT(*) AS n FROM tasks WHERE assignee_id = ? AND status <> 'done' AND due_date = ?")
+      .prepare("SELECT COUNT(*) AS n FROM tasks WHERE assignee_id = ? AND status NOT IN ('done', 'waiting') AND due_date = ?")
       .get(g.id, base).n;
     const falhas = db
       .prepare(
@@ -204,7 +204,7 @@ export function textoCobrancaSemanal(base = hoje()) {
     const abertas = db
       .prepare(
         `SELECT seq, title, due_date FROM tasks
-         WHERE assignee_id = ? AND status <> 'done' AND parent_task_id IS NULL AND due_date IS NOT NULL AND due_date <= ?
+         WHERE assignee_id = ? AND status NOT IN ('done', 'waiting') AND parent_task_id IS NULL AND due_date IS NOT NULL AND due_date <= ?
          ORDER BY due_date, position`,
       )
       .all(g.id, fimSemana);

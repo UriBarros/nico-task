@@ -200,6 +200,14 @@ test('API v1 do n8n: responde e baixa mídia pela conexão do to-do', async () =
     return { status: resp.status, json: await resp.json() };
   };
 
+  // Cliente pelo nome e status "aguardando cliente" pelo WhatsApp
+  r = await v1('/tarefas', { telefone: '5585999990000', titulo: 'Fotos do cardápio', cliente: 'Mahalo' });
+  assert.equal(r.status, 201, JSON.stringify(r.json));
+  assert.equal(r.json.tarefa.cliente, 'Mahalo');
+  r = await v1(`/tarefas/${r.json.tarefa.codigo.slice(1)}/status`, { telefone: '5585999990000', status: 'aguardando cliente' });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  assert.equal(r.json.tarefa.status, 'Aguardando cliente');
+
   r = await v1('/whatsapp/enviar', { telefone: '5585999990000@s.whatsapp.net', texto: 'oi' });
   assert.equal(r.status, 503, 'sem conexão: avisa');
 

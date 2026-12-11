@@ -12,12 +12,12 @@ const QUATORZE_DIAS = 14 * 86400000;
 
 export function KanbanView({ modo = 'todas' }: { modo?: ModoLista }) {
   const { tarefas, eu, pessoas, carregado } = useEstado();
-  const { filtroPessoa, busca } = useUi();
+  const { filtroPessoa, filtroCliente, busca } = useUi();
   const [sobreColuna, setSobreColuna] = useState<Status | null>(null);
   const [sobreCartao, setSobreCartao] = useState<string | null>(null);
 
   const colunas = useMemo(() => {
-    const visiveis = doModo(daBusca(daPessoa(tarefas, filtroPessoa, eu), busca), modo);
+    const visiveis = doModo(daBusca(daPessoa(tarefas, filtroPessoa, eu, filtroCliente), busca), modo);
     const agora = Date.now();
     const mapa = Object.fromEntries(STATUS_ORDEM.map((s) => [s, [] as Tarefa[]])) as Record<Status, Tarefa[]>;
     for (const t of visiveis) {
@@ -30,7 +30,7 @@ export function KanbanView({ modo = 'todas' }: { modo?: ModoLista }) {
       );
     }
     return mapa;
-  }, [tarefas, filtroPessoa, eu, busca, modo]);
+  }, [tarefas, filtroPessoa, filtroCliente, eu, busca, modo]);
 
   if (!eu) return null;
   if (!carregado) return <Carregando />;

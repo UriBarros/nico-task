@@ -1,4 +1,12 @@
-export type Status = 'inbox' | 'todo' | 'in_progress' | 'done';
+/** waiting = aguardando o cliente: aberta, mas sem cobrança de atraso */
+export type Status = 'inbox' | 'todo' | 'in_progress' | 'waiting' | 'done';
+
+/** Cliente / loja da demanda */
+export interface Cliente {
+  id: string;
+  name: string;
+  active: boolean;
+}
 export type Prioridade = 'none' | 'low' | 'medium' | 'high' | 'urgent';
 export type Esfera = 'importante' | 'urgente' | 'circunstancial';
 export type Papel = 'ceo' | 'gestor';
@@ -33,6 +41,8 @@ export interface Tarefa {
   position: number;
   is_focus_today: boolean;
   assignee_id: string;
+  client_id: string | null;
+  client_name: string | null;
   created_by: string;
   source: 'painel' | 'whatsapp';
   created_at: string;
@@ -61,6 +71,7 @@ export type TarefaEditavel = Partial<
     | 'position'
     | 'is_focus_today'
     | 'assignee_id'
+    | 'client_id'
   >
 >;
 

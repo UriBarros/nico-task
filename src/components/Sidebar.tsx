@@ -26,7 +26,7 @@ function useTelaEstreita() {
 
 export function Sidebar({ aoSair }: { aoSair: () => void }) {
   const caminho = useCaminho();
-  const { sidebarMini: miniPreferido, filtroPessoa } = useUi();
+  const { sidebarMini: miniPreferido, filtroPessoa, filtroCliente } = useUi();
   // Hook sempre chamado (nunca dentro de && ou if): a ordem dos hooks não pode mudar entre renders
   const telaEstreita = useTelaEstreita();
   const sidebarMini = miniPreferido && !telaEstreita;
@@ -35,10 +35,10 @@ export function Sidebar({ aoSair }: { aoSair: () => void }) {
 
   // Selo de Tarefas: atrasadas em vermelho; sem atraso, quantas são para hoje
   const contagens = useMemo(() => {
-    const minhas = daPessoa(tarefas, filtroPessoa, eu);
+    const minhas = daPessoa(tarefas, filtroPessoa, eu, filtroCliente);
     const base = hoje();
     return { hoje: deHoje(minhas, base).length, atrasadas: atrasadas(minhas, base).length };
-  }, [tarefas, filtroPessoa, eu]);
+  }, [tarefas, filtroPessoa, filtroCliente, eu]);
 
   if (!eu) return null;
   const fecharMenu = () => definirUi({ menuAberto: false });

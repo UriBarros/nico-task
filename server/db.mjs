@@ -185,15 +185,61 @@ const MIGRACOES = [
   `
   ALTER TABLE users ADD COLUMN cargo TEXT;
   `,
+  // v6: status "Aguardando cliente" (waiting). O SQLite não muda CHECK com ALTER: refaz a tabela tasks.
+  { semChavesEstrangeiras: true, rodar: refazerTasksComAguardando },
+  // v7: cliente / loja de cada demanda
+  `
+  CREATE TABLE clients (
+    id         TEXT PRIMARY KEY,
+    name       TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    active     INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+  );
+  ALTER TABLE tasks ADD COLUMN client_id TEXT REFERENCES clients(id) ON DELETE SET NULL;
+  CREATE INDEX idx_tasks_client ON tasks(client_id);
+  `,
 ];
+
+/** Recria a tabela tasks com o mesmo esquema, só acrescentando 'waiting' na lista de status. */
+function refazerTasksComAguardando() {
+  const { sql } = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tasks'").get();
+  const antigo = "'in_progress', 'done')";
+  if (!sql.includes(antigo)) throw new Error('Migração v6: lista de status da tabela tasks não encontrada.');
+  const indices = db
+    .prepare("SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'tasks' AND sql IS NOT NULL")
+    .all()
+    .map((r) => r.sql);
+  const nova = sql.replace(antigo, "'in_progress', 'waiting', 'done')").replace(/CREATE TABLE "?tasks"?/, 'CREATE TABLE tasks_nova');
+  db.exec(nova);
+  db.exec('INSERT INTO tasks_nova SELECT * FROM tasks');
+  db.exec('DROP TABLE tasks');
+  db.exec('ALTER TABLE tasks_nova RENAME TO tasks');
+  for (const s of indices) db.exec(s);
+}
 
 function migrar() {
   const atual = Number(db.prepare('PRAGMA user_version').get().user_version) || 0;
   for (let v = atual; v < MIGRACOES.length; v++) {
-    emTransacao(() => {
-      db.exec(MIGRACOES[v]);
-      db.exec(`PRAGMA user_version = ${v + 1}`);
-    });
+    const m = MIGRACOES[v];
+    if (typeof m === 'string') {
+      emTransacao(() => {
+        db.exec(m);
+        db.exec(`PRAGMA user_version = ${v + 1}`);
+      });
+      continue;
+    }
+    // Refazer tabela: chaves estrangeiras desligadas fora da transação (o SQLite exige), conferidas no fim
+    if (m.semChavesEstrangeiras) db.exec('PRAGMA foreign_keys = OFF');
+    try {
+      emTransacao(() => {
+        m.rodar();
+        const quebradas = db.prepare('PRAGMA foreign_key_check').all();
+        if (quebradas.length) throw new Error(`Migração v${v + 1}: ${quebradas.length} referência(s) quebrada(s).`);
+        db.exec(`PRAGMA user_version = ${v + 1}`);
+      });
+    } finally {
+      if (m.semChavesEstrangeiras) db.exec('PRAGMA foreign_keys = ON');
+    }
   }
 }
 

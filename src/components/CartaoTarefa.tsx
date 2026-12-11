@@ -2,7 +2,7 @@ import type { DragEvent } from 'react';
 import { ListChecks, MessageCircle } from 'lucide-react';
 import type { Pessoa, Tarefa } from '../types';
 import { abrirTarefa } from '../lib/ui';
-import { Avatar, ChipData, ChipPrioridade } from './Kit';
+import { Avatar, ChipAguardando, ChipCliente, ChipData, ChipPrioridade } from './Kit';
 import { CheckConclusao, ChipTentativa } from './TaskRow';
 
 export const TIPO_ARRASTE = 'application/x-nico-tarefa';
@@ -48,6 +48,8 @@ export function CartaoTarefa({
         <span className="cartao-titulo">{t.title}</span>
       </div>
       <div className="cartao-meta">
+        <ChipCliente nome={t.client_name} />
+        <ChipAguardando t={t} />
         <ChipPrioridade p={t.priority} />
         <ChipData t={t} />
         <ChipTentativa t={t} />

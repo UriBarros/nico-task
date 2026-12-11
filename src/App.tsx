@@ -113,8 +113,9 @@ export default function App() {
 
 function Shell({ aoSair }: { aoSair: () => void }) {
   const caminho = useCaminho();
-  const { eu, pessoas } = useEstado();
-  const { menuAberto, sidebarMini, tema, busca, filtroPessoa } = useUi();
+  const { eu, pessoas, clientes, carregado } = useEstado();
+  const { menuAberto, sidebarMini, tema, busca, filtroPessoa, filtroCliente } = useUi();
+  const clientesAtivos = clientes.filter((c) => c.active);
   const buscaRef = useRef<HTMLInputElement>(null);
 
   // "/" vai para "Todas"; rota de Diretor aberta por gestor volta para "Todas"
@@ -135,6 +136,13 @@ function Shell({ aoSair }: { aoSair: () => void }) {
   useEffect(() => {
     if (filtroPessoa !== 'todos' && pessoas.length && !pessoas.some((p) => p.id === filtroPessoa)) definirUi({ filtroPessoa: 'todos' });
   }, [filtroPessoa, pessoas]);
+
+  // Cliente do filtro foi apagado ou desativado: volta para todos
+  useEffect(() => {
+    if (carregado && filtroCliente !== 'todos' && filtroCliente !== 'sem' && !clientesAtivos.some((c) => c.id === filtroCliente)) {
+      definirUi({ filtroCliente: 'todos' });
+    }
+  }, [carregado, filtroCliente, clientesAtivos]);
 
   // Atalhos: N = nova tarefa, / = busca, Esc = fecha
   useEffect(() => {
@@ -222,6 +230,22 @@ function Shell({ aoSair }: { aoSair: () => void }) {
                     {p.id === eu.id ? 'Só as minhas' : primeiroNome(p.name)}
                   </option>
                 ))}
+              </select>
+            )}
+            {clientesAtivos.length > 0 && (
+              <select
+                className={`filtro-pessoa ${filtroCliente !== 'todos' ? 'filtro-ativo' : ''}`}
+                value={filtroCliente}
+                onChange={(e) => definirUi({ filtroCliente: e.target.value })}
+                aria-label="Ver demandas do cliente"
+              >
+                <option value="todos">Todos os clientes</option>
+                {clientesAtivos.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+                <option value="sem">Sem cliente</option>
               </select>
             )}
             <div className="topbar-theme-pill" role="group" aria-label="Tema">

@@ -14,7 +14,7 @@ const MAX_POR_DIA = 3;
 
 export function CalendarioView({ modo = 'todas' }: { modo?: ModoLista }) {
   const { tarefas, eu, pessoas, carregado } = useEstado();
-  const { filtroPessoa, busca } = useUi();
+  const { filtroPessoa, filtroCliente, busca } = useUi();
   const base = hoje();
   const [mes, setMes] = useState(base.slice(0, 7)); // YYYY-MM
   const [diaSelecionado, setDiaSelecionado] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export function CalendarioView({ modo = 'todas' }: { modo?: ModoLista }) {
 
   const porDia = useMemo(() => {
     const mapa = new Map<string, Tarefa[]>();
-    for (const t of doModo(daBusca(daPessoa(tarefas, filtroPessoa, eu), busca), modo)) {
+    for (const t of doModo(daBusca(daPessoa(tarefas, filtroPessoa, eu, filtroCliente), busca), modo)) {
       if (!t.due_date) continue;
       const l = mapa.get(t.due_date) ?? [];
       l.push(t);
@@ -32,7 +32,7 @@ export function CalendarioView({ modo = 'todas' }: { modo?: ModoLista }) {
       l.sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done') || PESO_PRIORIDADE[b.priority] - PESO_PRIORIDADE[a.priority]);
     }
     return mapa;
-  }, [tarefas, filtroPessoa, eu, busca, modo]);
+  }, [tarefas, filtroPessoa, filtroCliente, eu, busca, modo]);
 
   const dias = useMemo(() => {
     const primeiro = `${mes}-01`;

@@ -12,15 +12,15 @@ const IDEAL: Record<Esfera, number> = { importante: 70, urgente: 20, circunstanc
 
 export function TriadeView() {
   const { tarefas, eu, pessoas, carregado } = useEstado();
-  const { filtroPessoa, busca } = useUi();
+  const { filtroPessoa, filtroCliente, busca } = useUi();
   const [sobre, setSobre] = useState<Esfera | 'nenhuma' | null>(null);
 
   const grupos = useMemo(() => {
-    const abertas = daBusca(daPessoa(tarefas, filtroPessoa, eu), busca).filter((t) => t.status !== 'done');
+    const abertas = daBusca(daPessoa(tarefas, filtroPessoa, eu, filtroCliente), busca).filter((t) => t.status !== 'done');
     const g: Record<Esfera | 'nenhuma', Tarefa[]> = { importante: [], urgente: [], circunstancial: [], nenhuma: [] };
     for (const t of abertas) g[t.time_sphere ?? 'nenhuma'].push(t);
     return g;
-  }, [tarefas, filtroPessoa, eu, busca]);
+  }, [tarefas, filtroPessoa, filtroCliente, eu, busca]);
 
   if (!eu) return null;
   if (!carregado) return <Carregando />;

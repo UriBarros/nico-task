@@ -10,6 +10,8 @@ export interface EstadoUi {
   tema: Tema;
   /** Diretor: ver as tarefas de todo mundo ("todos") ou de uma pessoa */
   filtroPessoa: string;
+  /** Ver só um cliente: 'todos', 'sem' (sem cliente) ou o id do cliente */
+  filtroCliente: string;
   mostrarConcluidas: boolean;
   /** Como ver as abas de Tarefas: lista, kanban ou calendário */
   visaoTarefas: VisaoTarefas;
@@ -41,6 +43,7 @@ let ui: EstadoUi = {
   menuAberto: false,
   tema: temaInicial,
   filtroPessoa: typeof prefs.filtroPessoa === 'string' ? prefs.filtroPessoa : 'todos',
+  filtroCliente: typeof prefs.filtroCliente === 'string' ? prefs.filtroCliente : 'todos',
   mostrarConcluidas: Boolean(prefs.mostrarConcluidas),
   visaoTarefas: prefs.visaoTarefas === 'kanban' || prefs.visaoTarefas === 'calendario' ? prefs.visaoTarefas : 'lista',
   busca: '',
@@ -52,9 +55,9 @@ const ouvintes = new Set<() => void>();
 
 export function definirUi(parcial: Partial<EstadoUi>) {
   ui = { ...ui, ...parcial };
-  const { sidebarMini, tema, filtroPessoa, mostrarConcluidas, visaoTarefas } = ui;
+  const { sidebarMini, tema, filtroPessoa, filtroCliente, mostrarConcluidas, visaoTarefas } = ui;
   try {
-    localStorage.setItem(CHAVE, JSON.stringify({ sidebarMini, tema, filtroPessoa, mostrarConcluidas, visaoTarefas }));
+    localStorage.setItem(CHAVE, JSON.stringify({ sidebarMini, tema, filtroPessoa, filtroCliente, mostrarConcluidas, visaoTarefas }));
   } catch {
     /* modo privado: tudo bem */
   }

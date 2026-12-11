@@ -41,6 +41,7 @@ import {
   textoCobrancaSemanal,
 } from './whatsapp.mjs';
 import { salvarFoto, apagarFoto, fotoDe } from './fotos.mjs';
+import { listarClientes, clientePorNome, atualizarCliente } from './clientes.mjs';
 import { conexaoAtual, conexaoPublica, salvarConexao, removerConexao, verificarConexao } from './conexao-whatsapp.mjs';
 import {
   googleConfigurado,
@@ -149,6 +150,11 @@ export function rotasDoPainel() {
 
   // ─── Equipe ───────────────────────────────────────────────────────────────
   r.get('/pessoas', (req, res) => res.json({ pessoas: listarPessoas(req.pessoa) }));
+
+  // Clientes / lojas: qualquer um cria ao digitar; o Diretor renomeia e desativa
+  r.get('/clientes', (req, res) => res.json({ clientes: listarClientes() }));
+  r.post('/clientes', (req, res) => res.status(201).json({ cliente: clientePorNome(req.body?.name) }));
+  r.patch('/clientes/:id', exigirCeo, (req, res) => res.json({ cliente: atualizarCliente(req.params.id, req.body || {}) }));
 
   // Foto de perfil: qualquer pessoa logada vê; cada um troca só a sua.
   r.get('/pessoas/:id/foto', (req, res) => {

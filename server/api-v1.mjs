@@ -18,6 +18,7 @@ import {
 } from './tarefas.mjs';
 import { whatsappConfigurado, enviarTexto } from './whatsapp.mjs';
 import { conexaoAtual, baixarMidiaPelaConexao } from './conexao-whatsapp.mjs';
+import { clientePorNome } from './clientes.mjs';
 
 // Diretor, Desenvolvedor (mesmo acesso do Diretor) ou Gestor
 function nomeDoPapel(u) {
@@ -25,7 +26,9 @@ function nomeDoPapel(u) {
   return u.cargo === 'desenvolvedor' ? 'Desenvolvedor' : 'Diretor';
 }
 
-const STATUS_PT = { inbox: 'Caixa de entrada', todo: 'A fazer', in_progress: 'Em andamento', done: 'Concluída' };
+const STATUS_PT = { inbox: 'Caixa de entrada', todo: 'A fazer', in_progress: 'Em andamento', waiting: 'Aguardando cliente', done: 'Concluída' };
+// Aguardando cliente não conta como atrasada nem entra em "hoje"/"semana": a bola está com o cliente
+const cobravel = (t) => t.status !== 'done' && t.status !== 'waiting';
 const PRIORIDADE_PT = { none: 'Sem prioridade', low: 'Baixa', medium: 'Média', high: 'Alta', urgent: 'Urgente' };
 
 const STATUS_DE = {
@@ -41,6 +44,10 @@ const STATUS_DE = {
   andamento: 'in_progress',
   fazendo: 'in_progress',
   in_progress: 'in_progress',
+  aguardando_cliente: 'waiting',
+  aguardando: 'waiting',
+  esperando_cliente: 'waiting',
+  waiting: 'waiting',
   concluida: 'done',
   concluido: 'done',
   feita: 'done',
@@ -102,8 +109,9 @@ function resumida(t, mapa, base) {
     prioridade: PRIORIDADE_PT[t.priority],
     prazo: t.due_date ? dataCurta(t.due_date) : null,
     prazo_iso: t.due_date,
-    atrasada: Boolean(t.due_date && t.due_date < base && t.status !== 'done'),
+    atrasada: Boolean(t.due_date && t.due_date < base && cobravel(t)),
     responsavel: mapa.get(t.assignee_id) || null,
+    cliente: t.client_name || null,
     criada_por: mapa.get(t.created_by) || null,
     tentativas: t.attempts,
     ultima_tentativa: t.last_attempt === 'ok' ? 'conseguiu falar' : t.last_attempt === 'fail' ? 'não conseguiu falar' : null,
@@ -115,7 +123,7 @@ function textoDaLista(lista, vazia) {
   if (!lista.length) return vazia;
   return lista
     .map((t) => {
-      const extras = [t.responsavel, t.prazo ? `prazo ${t.prazo}${t.atrasada ? ' ⚠️ atrasada' : ''}` : null, t.status]
+      const extras = [t.cliente, t.responsavel, t.prazo ? `prazo ${t.prazo}${t.atrasada ? ' ⚠️ atrasada' : ''}` : null, t.status]
         .filter(Boolean)
         .join(' · ');
       return `${t.codigo} ${t.titulo} — ${extras}`;
@@ -125,13 +133,17 @@ function textoDaLista(lista, vazia) {
 
 function filtrar(tarefas, filtro, base) {
   const abertas = tarefas.filter((t) => t.status !== 'done');
+  const cobraveis = tarefas.filter(cobravel);
   switch (filtro) {
     case 'hoje':
-      return abertas.filter((t) => (t.due_date && t.due_date <= base) || t.is_focus_today);
+      return cobraveis.filter((t) => (t.due_date && t.due_date <= base) || t.is_focus_today);
     case 'atrasadas':
-      return abertas.filter((t) => t.due_date && t.due_date < base);
+      return cobraveis.filter((t) => t.due_date && t.due_date < base);
     case 'semana':
-      return abertas.filter((t) => t.due_date && t.due_date <= somarDias(base, 7));
+      return cobraveis.filter((t) => t.due_date && t.due_date <= somarDias(base, 7));
+    case 'aguardando':
+    case 'aguardando_cliente':
+      return abertas.filter((t) => t.status === 'waiting');
     case 'caixa':
       return abertas.filter((t) => t.status === 'inbox');
     case 'concluidas_hoje':
@@ -174,6 +186,10 @@ function camposDaEntrada(b, { criando }) {
   if (b.responsavel !== undefined && b.responsavel !== null && b.responsavel !== '') {
     c.assignee_id = resolverPessoa(b.responsavel).id;
   }
+  // Cliente / loja pelo nome: acha (ou cria) o cliente. "sem cliente" tira.
+  if (b.cliente !== undefined && b.cliente !== null && b.cliente !== '') {
+    c.client_id = chave(b.cliente) === 'sem_cliente' ? null : clientePorNome(b.cliente).id;
+  }
   return c;
 }
 
@@ -202,12 +218,12 @@ export function rotasApiV1() {
       equipe,
       resumo: {
         minhas_abertas: minhas.length,
-        minhas_atrasadas: minhas.filter((t) => t.due_date && t.due_date < base).length,
+        minhas_atrasadas: minhas.filter((t) => cobravel(t) && t.due_date && t.due_date < base).length,
         minhas_hoje: minhas.filter((t) => t.due_date === base).length,
         ...(p.role === 'ceo'
           ? {
               equipe_abertas: tarefas.filter((t) => t.status !== 'done').length,
-              equipe_atrasadas: tarefas.filter((t) => t.status !== 'done' && t.due_date && t.due_date < base).length,
+              equipe_atrasadas: tarefas.filter((t) => cobravel(t) && t.due_date && t.due_date < base).length,
             }
           : {}),
       },
@@ -224,6 +240,11 @@ export function rotasApiV1() {
       tarefas = tarefas.filter((t) => t.assignee_id === alvo.id);
     } else if (quem.role !== 'ceo') {
       tarefas = tarefas.filter((t) => t.assignee_id === quem.id || t.created_by === quem.id);
+    }
+    // ?cliente=Mahalo: só as demandas desse cliente (parte do nome já serve)
+    if (req.query.cliente) {
+      const busca = chave(req.query.cliente);
+      tarefas = tarefas.filter((t) => t.client_name && chave(t.client_name).includes(busca));
     }
     const mapa = nomes();
     const lista = ordenar(filtrar(tarefas, filtro, base)).slice(0, 50).map((t) => resumida(t, mapa, base));
@@ -279,7 +300,7 @@ export function rotasApiV1() {
     const quem = autor(req);
     const t = tarefaPorReferencia(quem, req.params.ref);
     const status = STATUS_DE[chave(req.body?.status)];
-    if (!status) throw new ErroHttp(400, 'Status deve ser: caixa, a_fazer, em_andamento ou concluida.');
+    if (!status) throw new ErroHttp(400, 'Status deve ser: caixa, a_fazer, em_andamento, aguardando_cliente ou concluida.');
     const depois = atualizarTarefa(quem, t.id, { status }, { source: 'whatsapp' });
     const resp = resumida(depois, nomes(), hoje());
     res.json({ ok: true, tarefa: resp, mensagem: `Tarefa ${resp.codigo} agora está: ${resp.status}.` });

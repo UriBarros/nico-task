@@ -1,14 +1,14 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { Prioridade, Status } from '../types';
-import { criarTarefa, useEstado } from '../lib/store';
+import { clientePorNome, criarTarefa, useEstado } from '../lib/store';
 import { fecharNovaTarefa, useUi } from '../lib/ui';
-import { Modal, PopoverData, PopoverPrioridade } from './Kit';
+import { ListaClientes, Modal, PopoverData, PopoverPrioridade } from './Kit';
 import { STATUS_LABELS, STATUS_ORDEM } from '../lib/rotulos';
 
 /** Modal "Nova tarefa" (atalho N fora das listas, clique num dia do calendário, botão da barra lateral). */
 export function NovaTarefa() {
-  const { novaTarefa, filtroPessoa } = useUi();
-  const { eu, pessoas } = useEstado();
+  const { novaTarefa, filtroPessoa, filtroCliente } = useUi();
+  const { eu, pessoas, clientes } = useEstado();
   if (!novaTarefa.aberta || !eu) return null;
   return (
     <FormNovaTarefa
@@ -16,6 +16,7 @@ export function NovaTarefa() {
       dueInicial={novaTarefa.due_date ?? null}
       statusInicial={(novaTarefa.status as Status) || null}
       responsavelInicial={eu.role === 'ceo' && filtroPessoa !== 'todos' ? filtroPessoa : eu.id}
+      clienteInicial={clientes.find((c) => c.id === filtroCliente)?.name ?? ''}
       euId={eu.id}
       ehCeo={eu.role === 'ceo'}
       pessoas={pessoas.filter((p) => p.active)}
@@ -27,6 +28,7 @@ function FormNovaTarefa({
   dueInicial,
   statusInicial,
   responsavelInicial,
+  clienteInicial,
   euId,
   ehCeo,
   pessoas,
@@ -34,6 +36,7 @@ function FormNovaTarefa({
   dueInicial: string | null;
   statusInicial: Status | null;
   responsavelInicial: string;
+  clienteInicial: string;
   euId: string;
   ehCeo: boolean;
   pessoas: { id: string; name: string }[];
@@ -44,21 +47,27 @@ function FormNovaTarefa({
   const [prioridade, setPrioridade] = useState<Prioridade>('none');
   const [responsavel, setResponsavel] = useState(responsavelInicial);
   const [status, setStatus] = useState<Status | null>(statusInicial);
+  const [cliente, setCliente] = useState(clienteInicial);
   const [erro, setErro] = useState('');
+  const idLista = useId();
 
-  const salvar = () => {
+  const salvar = async () => {
     const t = titulo.trim();
     if (!t) {
       setErro('Dê um título para a tarefa.');
       return;
     }
     const paraOutro = responsavel !== euId;
+    // Cliente digitado que ainda não existe vira cliente novo
+    const clientId = cliente.trim() ? await clientePorNome(cliente) : null;
+    if (cliente.trim() && !clientId) return;
     void criarTarefa({
       title: t,
       notes: notas.trim() || null,
       due_date: due,
       priority: prioridade,
       assignee_id: responsavel,
+      client_id: clientId,
       status: status ?? (paraOutro ? 'inbox' : 'todo'),
     });
     fecharNovaTarefa();
@@ -70,7 +79,7 @@ function FormNovaTarefa({
         className="form"
         onSubmit={(e) => {
           e.preventDefault();
-          salvar();
+          void salvar();
         }}
       >
         <label className="campo">
@@ -105,6 +114,18 @@ function FormNovaTarefa({
               </select>
             </label>
           )}
+          <label className="campo">
+            <span className="rotulo">Cliente / loja</span>
+            <input
+              className="input"
+              list={idLista}
+              value={cliente}
+              maxLength={80}
+              placeholder="Ex.: Mahalo (opcional)"
+              onChange={(e) => setCliente(e.target.value)}
+            />
+            <ListaClientes id={idLista} />
+          </label>
           <div className="campo">
             <span className="rotulo">Prazo</span>
             <PopoverData valor={due} aoEscolher={setDue} />

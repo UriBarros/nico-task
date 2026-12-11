@@ -2,7 +2,8 @@ import { db, agoraIso, novoId, emTransacao } from './db.mjs';
 import { ErroHttp, eventos, textoLimpo } from './comum.mjs';
 import { dataValida, hoje, somarDias } from './datas.mjs';
 
-export const STATUS = ['inbox', 'todo', 'in_progress', 'done'];
+// waiting = aguardando o cliente: continua aberta, mas não conta como atrasada nem entra na cobrança
+export const STATUS = ['inbox', 'todo', 'in_progress', 'waiting', 'done'];
 export const PRIORIDADES = ['none', 'low', 'medium', 'high', 'urgent'];
 export const ESFERAS = ['importante', 'urgente', 'circunstancial'];
 const CORES_ETIQUETA = ['slate', 'lilas', 'coral', 'azul', 'menta', 'sol'];
@@ -17,7 +18,8 @@ const SELECT_TAREFA = `
        ORDER BY e.created_at DESC, e.rowid DESC LIMIT 1) AS last_attempt,
     (SELECT MAX(e.created_at) FROM task_events e WHERE e.task_id = t.id) AS last_event_at,
     (SELECT json_group_array(json_object('id', g.id, 'name', g.name, 'color', g.color))
-       FROM task_tags tt JOIN tags g ON g.id = tt.tag_id WHERE tt.task_id = t.id) AS tags_json
+       FROM task_tags tt JOIN tags g ON g.id = tt.tag_id WHERE tt.task_id = t.id) AS tags_json,
+    (SELECT k.name FROM clients k WHERE k.id = t.client_id) AS client_name
   FROM tasks t`;
 
 /** Quem vê a tarefa: o Diretor vê todas; o gestor, as que são dele ou que ele criou. */
@@ -49,6 +51,8 @@ function normalizar(row) {
     position: row.position,
     is_focus_today: Boolean(row.is_focus_today),
     assignee_id: row.assignee_id,
+    client_id: row.client_id ?? null,
+    client_name: row.client_name ?? null,
     created_by: row.created_by,
     source: row.source,
     created_at: row.created_at,
@@ -142,6 +146,11 @@ function validar(entrada, { criando }) {
     c.position = n;
   }
   if (tem('assignee_id')) c.assignee_id = String(entrada.assignee_id);
+  if (tem('client_id')) {
+    if (entrada.client_id === null || entrada.client_id === '') c.client_id = null;
+    else if (db.prepare('SELECT 1 FROM clients WHERE id = ?').get(String(entrada.client_id))) c.client_id = String(entrada.client_id);
+    else throw new ErroHttp(400, 'Cliente inválido.');
+  }
   return c;
 }
 
@@ -198,6 +207,7 @@ export function criarTarefa(pessoa, entrada, { source = 'painel' } = {}) {
       agora,
       agora,
     );
+    if (c.client_id) db.prepare('UPDATE tasks SET client_id = ? WHERE id = ?').run(c.client_id, id);
     registrar(id, pessoa.id, 'created', { meta: { assignee_id: responsavel }, source });
     return buscarTarefa(id);
   });

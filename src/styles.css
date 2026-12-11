@@ -1357,6 +1357,39 @@ svg.texto-suave {
   padding: 0 4px;
 }
 
+/* Cliente / loja e "Aguardando cliente" */
+.chip-cliente {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--rebaixo);
+  color: var(--tinta-1);
+}
+.chip-aguardando,
+.selo-aguardando {
+  background: var(--pastel-lilas-soft);
+  color: var(--pastel-lilas-ink);
+}
+.campo-cliente {
+  max-width: 260px;
+}
+.cliente-icone {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--rebaixo);
+  color: var(--tinta-2);
+}
+.filtro-pessoa.filtro-ativo {
+  border-color: var(--tinta-1);
+}
+.painel-rodape {
+  margin: 10px 2px 0;
+  font-size: 12.5px;
+}
+
 .chip-prio.prio-low {
   background: var(--pastel-azul-soft);
   color: var(--pastel-azul-ink);
@@ -2627,7 +2660,7 @@ svg.texto-suave {
 /* ================= Kanban ================= */
 .kanban {
   display: grid;
-  grid-template-columns: repeat(4, minmax(250px, 1fr));
+  grid-template-columns: repeat(5, minmax(230px, 1fr));
   gap: 12px;
   align-items: start;
   overflow-x: auto;
@@ -2681,6 +2714,9 @@ svg.texto-suave {
 }
 .ponto-in_progress {
   background: var(--prio-medium);
+}
+.ponto-waiting {
+  background: var(--pastel-lilas-ink);
 }
 .ponto-done {
   background: var(--ok);
@@ -3973,7 +4009,7 @@ svg.texto-suave {
     white-space: nowrap;
   }
   .kanban {
-    grid-template-columns: repeat(4, minmax(260px, 82vw));
+    grid-template-columns: repeat(5, minmax(260px, 82vw));
     scroll-snap-type: x mandatory;
   }
   .kanban-coluna {

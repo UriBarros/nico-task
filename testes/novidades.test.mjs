@@ -266,3 +266,52 @@ test('cargo Desenvolvedor: acesso de Diretor, com o nome Desenvolvedor na tela',
   assert.equal((await dev('GET', '/api/pessoas')).status, 200);
   assert.equal((await dev('POST', '/api/pessoas', { name: 'X', email: 'x@teste.com', password: 'senha1234' })).status, 201);
 });
+
+test('Aguardando cliente: fica aberta, mas sai da cobrança de atraso', async () => {
+  const { textoResumoManha, textoCobrancaSemanal } = await import('../server/whatsapp.mjs');
+  const ontem = somarDias(hoje(), -1);
+  let r = await diretor('POST', '/api/tarefas', { title: 'Esperando fotos do cliente', assignee_id: ids.ana, due_date: ontem, status: 'todo' });
+  assert.equal(r.status, 201, JSON.stringify(r.json));
+  const id = r.json.tarefa.id;
+  const ana = { id: ids.ana };
+  assert.match(textoResumoManha(ana) || '', /Esperando fotos do cliente/);
+  r = await diretor('PATCH', `/api/tarefas/${id}`, { status: 'waiting' });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  assert.equal(r.json.tarefa.status, 'waiting');
+  // Sumiu do resumo da manhã e da cobrança semanal, mas continua na lista de abertas
+  assert.doesNotMatch(textoResumoManha(ana) || '', /Esperando fotos do cliente/);
+  assert.doesNotMatch(textoCobrancaSemanal() || '', /Esperando fotos do cliente/);
+  const lista = (await diretor('GET', '/api/tarefas')).json.tarefas;
+  assert.ok(lista.some((t) => t.id === id && t.status === 'waiting'));
+  // Status que não existe continua recusado
+  assert.equal((await diretor('PATCH', `/api/tarefas/${id}`, { status: 'parada' })).status, 400);
+});
+
+test('cliente / loja: cria pelo nome, liga na tarefa, e só o Diretor renomeia', async () => {
+  let r = await ana('POST', '/api/clientes', { name: '  Mahalo ' });
+  assert.equal(r.status, 201, JSON.stringify(r.json));
+  const mahalo = r.json.cliente;
+  assert.equal(mahalo.name, 'Mahalo');
+  // Mesmo nome com outra caixa: é o mesmo cliente
+  r = await diretor('POST', '/api/clientes', { name: 'MAHALO' });
+  assert.equal(r.json.cliente.id, mahalo.id);
+  assert.equal((await diretor('POST', '/api/clientes', { name: '   ' })).status, 400);
+
+  r = await ana('POST', '/api/tarefas', { title: 'Cardápio novo', client_id: mahalo.id });
+  assert.equal(r.status, 201, JSON.stringify(r.json));
+  assert.equal(r.json.tarefa.client_id, mahalo.id);
+  assert.equal(r.json.tarefa.client_name, 'Mahalo');
+  const id = r.json.tarefa.id;
+  assert.equal((await ana('PATCH', `/api/tarefas/${id}`, { client_id: 'nao-existe' })).status, 400);
+
+  // Gestor não renomeia; Diretor sim, e a tarefa acompanha
+  assert.equal((await ana('PATCH', `/api/clientes/${mahalo.id}`, { name: 'Outro' })).status, 403);
+  r = await diretor('PATCH', `/api/clientes/${mahalo.id}`, { name: 'Mahalo Burger' });
+  assert.equal(r.status, 200);
+  const t = (await ana('GET', '/api/tarefas')).json.tarefas.find((x) => x.id === id);
+  assert.equal(t.client_name, 'Mahalo Burger');
+  // Tirar o cliente
+  r = await ana('PATCH', `/api/tarefas/${id}`, { client_id: null });
+  assert.equal(r.json.tarefa.client_id, null);
+  assert.ok((await ana('GET', '/api/clientes')).json.clientes.some((c) => c.name === 'Mahalo Burger'));
+});

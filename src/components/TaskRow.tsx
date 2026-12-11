@@ -2,7 +2,7 @@ import { Check, ListChecks, MessageCircle, PhoneOff, PhoneCall, Tag } from 'luci
 import type { Pessoa, Tarefa, Eu } from '../types';
 import { alternarConclusao } from '../lib/store';
 import { abrirTarefa } from '../lib/ui';
-import { Avatar, ChipData, ChipPrioridade } from './Kit';
+import { Avatar, ChipAguardando, ChipCliente, ChipData, ChipPrioridade } from './Kit';
 import { primeiroNome } from '../lib/rotulos';
 
 export function CheckConclusao({ t }: { t: Tarefa }) {
@@ -66,6 +66,8 @@ export function TaskRow({ t, eu, pessoas }: { t: Tarefa; eu: Eu; pessoas: Pessoa
         </div>
         <div className="task-row-meta">
           {t.seq > 0 && <span className="task-seq">#{t.seq}</span>}
+          <ChipCliente nome={t.client_name} />
+          <ChipAguardando t={t} />
           <ChipPrioridade p={t.priority} />
           <ChipData t={t} />
           <ChipTentativa t={t} />

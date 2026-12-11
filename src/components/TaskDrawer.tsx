@@ -17,6 +17,7 @@ import {
   Trash2,
   UserRound,
   X,
+  Store,
 } from 'lucide-react';
 import type { Andamento, Eu, ItemChecklist, Pessoa, Status, Tarefa } from '../types';
 import { api, mensagemDeErro } from '../lib/api';
@@ -25,7 +26,7 @@ import { fecharTarefa, useUi } from '../lib/ui';
 import { toast } from '../lib/toast';
 import { ESFERAS, SPHERE_LABELS, STATUS_LABELS, STATUS_ORDEM, primeiroNome } from '../lib/rotulos';
 import { dataCurta, quandoFoi } from '../lib/datas';
-import { Avatar, PopoverData, PopoverPrioridade } from './Kit';
+import { Avatar, CampoCliente, PopoverData, PopoverPrioridade } from './Kit';
 import { CheckConclusao } from './TaskRow';
 
 export function TaskDrawer() {
@@ -182,6 +183,13 @@ function Painel({ t, eu, pessoas }: { t: Tarefa; eu: Eu; pessoas: Pessoa[] }) {
                 {nomeDe(t.assignee_id, pessoas)}
               </span>
             )}
+          </dd>
+
+          <dt>
+            <Store size={14} /> Cliente
+          </dt>
+          <dd>
+            <CampoCliente valor={t.client_id} aoEscolher={(id) => void atualizarTarefa(t.id, { client_id: id })} />
           </dd>
 
           <dt>

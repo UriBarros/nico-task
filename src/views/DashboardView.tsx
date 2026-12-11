@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { AlertTriangle, ArrowRight, CheckCircle2, CircleDot, PhoneOff, Target } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, CircleDot, Hourglass, PhoneOff, Store, Target } from 'lucide-react';
 import { nomeDoPapel, type Tarefa } from '../types';
 import { useEstado } from '../lib/store';
 import { definirUi, useUi } from '../lib/ui';
@@ -10,12 +10,12 @@ import { Avatar, Carregando, Vazio } from '../components/Kit';
 import { TaskRow } from '../components/TaskRow';
 
 export function DashboardView() {
-  const { tarefas, eu, pessoas, carregado } = useEstado();
-  const { filtroPessoa } = useUi();
+  const { tarefas, eu, pessoas, clientes, carregado } = useEstado();
+  const { filtroPessoa, filtroCliente } = useUi();
   const base = hoje();
 
   const dados = useMemo(() => {
-    const minhas = daPessoa(tarefas, filtroPessoa, eu);
+    const minhas = daPessoa(tarefas, filtroPessoa, eu, filtroCliente);
     const abertas = minhas.filter((t) => t.status !== 'done');
     const atrasadas = abertas.filter((t) => estaAtrasada(t, base));
     const diaFeita = (t: Tarefa) => (t.status === 'done' && t.completed_at ? diaDe(t.completed_at) : null);
@@ -32,8 +32,32 @@ export function DashboardView() {
       .filter((t) => estaAtrasada(t, base) || t.last_attempt === 'fail')
       .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999'))
       .slice(0, 8);
-    return { abertas, atrasadas, feitasHoje, comPrazoNaSemana, entregues, dias, atencao };
-  }, [tarefas, filtroPessoa, eu, base]);
+    const aguardando = abertas.filter((t) => t.status === 'waiting').length;
+    return { abertas, atrasadas, aguardando, feitasHoje, comPrazoNaSemana, entregues, dias, atencao };
+  }, [tarefas, filtroPessoa, filtroCliente, eu, base]);
+
+  // Demandas por cliente: respeita o filtro de pessoa, mas mostra todos os clientes
+  const porCliente = useMemo(() => {
+    const vistas = daPessoa(tarefas, filtroPessoa, eu);
+    const trintaDias = somarDias(base, -29);
+    const linhas = clientes
+      .filter((c) => c.active)
+      .map((c) => {
+        const dele = vistas.filter((t) => t.client_id === c.id);
+        const abertas = dele.filter((t) => t.status !== 'done');
+        return {
+          c,
+          abertas: abertas.length,
+          atrasadas: abertas.filter((t) => estaAtrasada(t, base)).length,
+          aguardando: abertas.filter((t) => t.status === 'waiting').length,
+          feitas30: dele.filter((t) => t.status === 'done' && t.completed_at && diaDe(t.completed_at) >= trintaDias).length,
+        };
+      })
+      .filter((l) => l.abertas || l.feitas30)
+      .sort((a, b) => b.atrasadas - a.atrasadas || b.abertas - a.abertas || a.c.name.localeCompare(b.c.name, 'pt-BR'));
+    const semCliente = vistas.filter((t) => t.status !== 'done' && !t.client_id).length;
+    return { linhas, semCliente };
+  }, [clientes, tarefas, filtroPessoa, eu, base]);
 
   const porPessoa = useMemo(() => {
     const seteDias = somarDias(base, -6);
@@ -63,7 +87,12 @@ export function DashboardView() {
   return (
     <div className="dashboard">
       <div className="kpis">
-        <Kpi icone={<CircleDot size={16} />} rotulo="Em aberto" valor={dados.abertas.length} />
+        <Kpi
+          icone={<CircleDot size={16} />}
+          rotulo="Em aberto"
+          valor={dados.abertas.length}
+          dica={dados.aguardando ? `${dados.aguardando} aguardando cliente (fora da cobrança)` : undefined}
+        />
         <Kpi icone={<CheckCircle2 size={16} />} rotulo="Concluídas hoje" valor={dados.feitasHoje} tom="ok" />
         <Kpi icone={<AlertTriangle size={16} />} rotulo="Atrasadas" valor={dados.atrasadas.length} tom={dados.atrasadas.length ? 'alerta' : undefined} />
         <Kpi
@@ -159,6 +188,70 @@ export function DashboardView() {
               </tbody>
             </table>
           </div>
+        </section>
+      )}
+
+      {porCliente.linhas.length > 0 && (
+        <section className="painel">
+          <header className="painel-cabeca">
+            <h2>Demandas por cliente</h2>
+            <span>clique num cliente para ver as demandas dele</span>
+          </header>
+          <div className="tabela-rolagem">
+            <table className="tabela">
+              <thead>
+                <tr>
+                  <th scope="col">Cliente</th>
+                  <th scope="col" className="num">Em aberto</th>
+                  <th scope="col" className="num">Atrasadas</th>
+                  <th scope="col" className="num">Aguardando cliente</th>
+                  <th scope="col" className="num">Concluídas (30 dias)</th>
+                  <th scope="col"><span className="sr-only">Ação</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {porCliente.linhas.map((l) => (
+                  <tr
+                    key={l.c.id}
+                    className="linha-clicavel"
+                    onClick={() => {
+                      definirUi({ filtroCliente: l.c.id });
+                      navegar('/todas');
+                    }}
+                  >
+                    <td>
+                      <span className="pessoa-cel">
+                        <span className="cliente-icone" aria-hidden="true">
+                          <Store size={14} />
+                        </span>
+                        <span>{l.c.name}</span>
+                      </span>
+                    </td>
+                    <td className="num">{l.abertas}</td>
+                    <td className="num">{l.atrasadas ? <span className="selo selo-alerta">{l.atrasadas}</span> : 0}</td>
+                    <td className="num">
+                      {l.aguardando ? (
+                        <span className="selo selo-aguardando">
+                          <Hourglass size={12} /> {l.aguardando}
+                        </span>
+                      ) : (
+                        0
+                      )}
+                    </td>
+                    <td className="num">{l.feitas30}</td>
+                    <td>
+                      <ArrowRight size={16} className="texto-suave" aria-hidden="true" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {porCliente.semCliente > 0 && (
+            <p className="painel-rodape texto-suave">
+              {porCliente.semCliente} demanda{porCliente.semCliente === 1 ? '' : 's'} em aberto sem cliente.
+            </p>
+          )}
         </section>
       )}
     </div>

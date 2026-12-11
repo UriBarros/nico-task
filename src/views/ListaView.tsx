@@ -25,10 +25,10 @@ const porPrioridade = (a: Tarefa, b: Tarefa) =>
 
 export function ListaView({ modo }: { modo: ModoLista }) {
   const { tarefas, eu, pessoas, carregado } = useEstado();
-  const { filtroPessoa, busca, mostrarConcluidas } = useUi();
+  const { filtroPessoa, filtroCliente, busca, mostrarConcluidas } = useUi();
   const base = hoje();
 
-  const visiveis = useMemo(() => daBusca(daPessoa(tarefas, filtroPessoa, eu), busca), [tarefas, filtroPessoa, eu, busca]);
+  const visiveis = useMemo(() => daBusca(daPessoa(tarefas, filtroPessoa, eu, filtroCliente), busca), [tarefas, filtroPessoa, filtroCliente, eu, busca]);
 
   const secoes = useMemo<Secao[]>(() => {
     const concluidasHoje = visiveis.filter((t) => t.status === 'done' && t.completed_at && diaDe(t.completed_at) === base);

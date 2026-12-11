@@ -22,14 +22,14 @@ const quadranteDe = (t: Tarefa): Quadrante =>
 /** Produtividade: Matriz de Eisenhower (importante × urgente). */
 export function MatrizView() {
   const { tarefas, eu, pessoas, carregado } = useEstado();
-  const { filtroPessoa, busca } = useUi();
+  const { filtroPessoa, filtroCliente, busca } = useUi();
   const [sobre, setSobre] = useState<Quadrante | null>(null);
 
   const grupos = useMemo(() => {
     const g: Record<Quadrante, Tarefa[]> = { faca: [], agende: [], delegue: [], elimine: [] };
-    for (const t of daBusca(daPessoa(tarefas, filtroPessoa, eu), busca)) if (t.status !== 'done') g[quadranteDe(t)].push(t);
+    for (const t of daBusca(daPessoa(tarefas, filtroPessoa, eu, filtroCliente), busca)) if (t.status !== 'done') g[quadranteDe(t)].push(t);
     return g;
-  }, [tarefas, filtroPessoa, eu, busca]);
+  }, [tarefas, filtroPessoa, filtroCliente, eu, busca]);
 
   if (!eu) return null;
   if (!carregado) return <Carregando />;

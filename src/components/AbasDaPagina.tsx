@@ -51,10 +51,10 @@ const VISOES: { id: VisaoTarefas; titulo: string }[] = [
 /** Tarefas: abas (Hoje, Caixa, Próximos, Todas) × visão (Lista, Kanban, Calendário). */
 export function PaginaTarefas({ modo }: { modo: ModoLista }) {
   const { tarefas, eu } = useEstado();
-  const { filtroPessoa, visaoTarefas } = useUi();
+  const { filtroPessoa, filtroCliente, visaoTarefas } = useUi();
 
   const abas = useMemo<Aba[]>(() => {
-    const minhas = daPessoa(tarefas, filtroPessoa, eu);
+    const minhas = daPessoa(tarefas, filtroPessoa, eu, filtroCliente);
     const base = hoje();
     const nAtrasadas = atrasadas(minhas, base).length;
     const nCaixa = daCaixa(minhas).length;
@@ -64,7 +64,7 @@ export function PaginaTarefas({ modo }: { modo: ModoLista }) {
       { caminho: '/proximos', titulo: 'Próximos 7 dias', n: proximosDias(minhas, base, 7).filter((t) => t.status !== 'done').length },
       { caminho: '/todas', titulo: 'Todas', n: minhas.filter((t) => t.status !== 'done').length },
     ];
-  }, [tarefas, filtroPessoa, eu]);
+  }, [tarefas, filtroPessoa, filtroCliente, eu]);
 
   return (
     <div className="pagina-abas">

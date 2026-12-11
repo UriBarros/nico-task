@@ -12,6 +12,7 @@ export const STATUS_LABELS: Record<Status, string> = {
   inbox: 'Caixa de entrada',
   todo: 'A fazer',
   in_progress: 'Em andamento',
+  waiting: 'Aguardando cliente',
   done: 'Concluído',
 };
 
@@ -28,7 +29,7 @@ export const SPHERE_DESCRICOES: Record<Esfera, string> = {
 };
 
 export const PRIORIDADES: Prioridade[] = ['urgent', 'high', 'medium', 'low', 'none'];
-export const STATUS_ORDEM: Status[] = ['inbox', 'todo', 'in_progress', 'done'];
+export const STATUS_ORDEM: Status[] = ['inbox', 'todo', 'in_progress', 'waiting', 'done'];
 export const ESFERAS: Esfera[] = ['importante', 'urgente', 'circunstancial'];
 
 /** Peso para ordenar por prioridade (maior primeiro). */

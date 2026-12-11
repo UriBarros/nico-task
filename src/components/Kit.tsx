@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { CalendarDays, Check, Flag, X } from 'lucide-react';
+import { CalendarDays, Check, Flag, Hourglass, Store, X } from 'lucide-react';
 import type { Prioridade, Tarefa } from '../types';
 import { PRIORIDADES, PRIORITY_LABELS, iniciais } from '../lib/rotulos';
 import { diaDaSemana, hoje, rotuloData, somarDias } from '../lib/datas';
-import { useEstado } from '../lib/store';
+import { clientePorNome, useEstado } from '../lib/store';
 
 // ─── Avatar ─────────────────────────────────────────────────────────────────
 export function corDe(id: string) {
@@ -45,7 +45,7 @@ export function ChipData({ t }: { t: Pick<Tarefa, 'due_date' | 'status'> }) {
   if (!t.due_date) return null;
   const base = hoje();
   const classe =
-    t.status === 'done' ? '' : t.due_date < base ? 'chip-atrasada' : t.due_date === base ? 'chip-hoje' : '';
+    t.status === 'done' || t.status === 'waiting' ? '' : t.due_date < base ? 'chip-atrasada' : t.due_date === base ? 'chip-hoje' : '';
   return (
     <span className={`chip chip-data ${classe}`}>
       <CalendarDays size={12} aria-hidden="true" />
@@ -300,5 +300,84 @@ export function Carregando({ linhas = 5 }: { linhas?: number }) {
         <div key={i} className="esqueleto" style={{ width: `${88 - ((i * 13) % 30)}%` }} />
       ))}
     </div>
+  );
+}
+
+// ─── Cliente / loja ─────────────────────────────────────────────────────────
+export function ChipCliente({ nome }: { nome: string | null }) {
+  if (!nome) return null;
+  return (
+    <span className="chip chip-cliente" title={`Cliente: ${nome}`}>
+      <Store size={12} aria-hidden="true" />
+      {nome}
+    </span>
+  );
+}
+
+/** "Aguardando cliente": a bola está com o cliente, por isso não conta como atrasada. */
+export function ChipAguardando({ t }: { t: Pick<Tarefa, 'status'> }) {
+  if (t.status !== 'waiting') return null;
+  return (
+    <span className="chip chip-aguardando" title="Aguardando o cliente: não conta como atrasada">
+      <Hourglass size={12} aria-hidden="true" />
+      Aguardando cliente
+    </span>
+  );
+}
+
+/** Sugestões de clientes ativos para um <input list=...>. */
+export function ListaClientes({ id }: { id: string }) {
+  const { clientes } = useEstado();
+  return (
+    <datalist id={id}>
+      {clientes
+        .filter((c) => c.active)
+        .map((c) => (
+          <option key={c.id} value={c.name} />
+        ))}
+    </datalist>
+  );
+}
+
+/** Campo de cliente: escolhe da lista ou digita um nome novo (vira cliente ao sair do campo). Vazio = sem cliente. */
+export function CampoCliente({ valor, aoEscolher }: { valor: string | null; aoEscolher: (id: string | null) => void }) {
+  const { clientes } = useEstado();
+  const atual = clientes.find((c) => c.id === valor)?.name ?? '';
+  const [texto, setTexto] = useState(atual);
+  const idLista = useId();
+  useEffect(() => setTexto(atual), [atual]);
+
+  const confirmar = async () => {
+    const limpo = texto.trim();
+    if (limpo === atual) return;
+    if (!limpo) {
+      aoEscolher(null);
+      return;
+    }
+    const id = await clientePorNome(limpo);
+    if (id) aoEscolher(id);
+    else setTexto(atual);
+  };
+
+  return (
+    <>
+      <input
+        className="input input-p campo-cliente"
+        list={idLista}
+        value={texto}
+        maxLength={80}
+        placeholder="Sem cliente"
+        aria-label="Cliente / loja"
+        onChange={(e) => setTexto(e.target.value)}
+        onBlur={() => void confirmar()}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
+        }}
+      />
+      <ListaClientes id={idLista} />
+    </>
   );
 }

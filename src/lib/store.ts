@@ -4,17 +4,18 @@
 import { useSyncExternalStore } from 'react';
 import { api, mensagemDeErro } from './api';
 import { toast } from './toast';
-import type { Eu, Pessoa, Tarefa, TarefaEditavel } from '../types';
+import type { Cliente, Eu, Pessoa, Tarefa, TarefaEditavel } from '../types';
 
 export interface Estado {
   eu: Eu | null;
   tarefas: Tarefa[];
   pessoas: Pessoa[];
+  clientes: Cliente[];
   carregado: boolean;
   erroCarga: string | null;
 }
 
-let estado: Estado = { eu: null, tarefas: [], pessoas: [], carregado: false, erroCarga: null };
+let estado: Estado = { eu: null, tarefas: [], pessoas: [], clientes: [], carregado: false, erroCarga: null };
 const ouvintes = new Set<() => void>();
 
 function definir(parcial: Partial<Estado>) {
@@ -39,7 +40,7 @@ export function definirEu(eu: Eu | null) {
 }
 
 export function limparTudo() {
-  definir({ eu: null, tarefas: [], pessoas: [], carregado: false, erroCarga: null });
+  definir({ eu: null, tarefas: [], pessoas: [], clientes: [], carregado: false, erroCarga: null });
 }
 
 // ─── Carga ──────────────────────────────────────────────────────────────────
@@ -47,13 +48,14 @@ let mutacoesEmVoo = 0;
 
 export async function carregarTudo({ silencioso = false } = {}) {
   try {
-    const [t, p] = await Promise.all([
+    const [t, p, c] = await Promise.all([
       api.get<{ tarefas: Tarefa[] }>('/api/tarefas'),
       api.get<{ pessoas: Pessoa[] }>('/api/pessoas'),
+      api.get<{ clientes: Cliente[] }>('/api/clientes'),
     ]);
     // Não atropela uma edição que ainda está indo para o servidor
     if (mutacoesEmVoo > 0) return;
-    definir({ tarefas: t.tarefas, pessoas: p.pessoas, carregado: true, erroCarga: null });
+    definir({ tarefas: t.tarefas, pessoas: p.pessoas, clientes: c.clientes, carregado: true, erroCarga: null });
   } catch (e) {
     if (!silencioso) definir({ carregado: true, erroCarga: mensagemDeErro(e) });
   }
@@ -80,6 +82,22 @@ export async function recarregarPessoas() {
     definir({ pessoas: p.pessoas });
   } catch (e) {
     toast.erro(mensagemDeErro(e));
+  }
+}
+
+/** Acha o cliente pelo nome ou cria (qualquer pessoa da equipe pode). Devolve o id, ou null se falhou. */
+export async function clientePorNome(nome: string): Promise<string | null> {
+  const limpo = nome.trim();
+  if (!limpo) return null;
+  const existente = estado.clientes.find((c) => c.name.toLowerCase() === limpo.toLowerCase());
+  if (existente?.active) return existente.id;
+  try {
+    const { cliente } = await api.post<{ cliente: Cliente }>('/api/clientes', { name: limpo });
+    definir({ clientes: [...estado.clientes.filter((c) => c.id !== cliente.id), cliente].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')) });
+    return cliente.id;
+  } catch (e) {
+    toast.erro(mensagemDeErro(e));
+    return null;
   }
 }
 
@@ -117,6 +135,8 @@ export async function criarTarefa(dados: TarefaEditavel & { title: string }): Pr
     position: dados.position ?? minPos - 1,
     is_focus_today: dados.is_focus_today ?? false,
     assignee_id: dados.assignee_id ?? eu.id,
+    client_id: dados.client_id ?? null,
+    client_name: estado.clientes.find((c) => c.id === dados.client_id)?.name ?? null,
     created_by: eu.id,
     source: 'painel',
     created_at: agora,
@@ -149,6 +169,7 @@ export async function atualizarTarefa(id: string, patch: TarefaEditavel, { aviso
   const antes = estado.tarefas.find((t) => t.id === id);
   if (!antes || id.startsWith('tmp-')) return;
   const local: Tarefa = { ...antes, ...patch, updated_at: new Date().toISOString() } as Tarefa;
+  if (patch.client_id !== undefined) local.client_name = estado.clientes.find((c) => c.id === patch.client_id)?.name ?? null;
   if (patch.status && patch.status !== antes.status) {
     local.completed_at = patch.status === 'done' ? new Date().toISOString() : null;
   }
