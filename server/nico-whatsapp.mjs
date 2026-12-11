@@ -1,4 +1,4 @@
-// Mensagens que chegam do WhatsApp para o Ray, direto no to-do (sem n8n).
+// Mensagens que chegam do WhatsApp para a Ray, direto no to-do (sem n8n).
 // O provedor (Evolution Go, UAZAPI ou Evolution API) chama POST /api/webhook/whatsapp/<segredo>.
 // Só quem é da equipe (telefone cadastrado em Equipe) recebe resposta. Mensagens seguidas em
 // poucos segundos são juntadas e recebem uma resposta só.
@@ -240,7 +240,7 @@ export function usarDownloadDeTeste(fn) {
     });
 }
 
-/** Espera o Ray terminar tudo o que já chegou (usado nos testes). */
+/** Espera a Ray terminar tudo o que já chegou (usado nos testes). */
 export async function nicoOcioso() {
   while (esperando.size) await new Promise((ok) => setTimeout(ok, 5));
   await pendentes;

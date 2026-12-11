@@ -9,8 +9,8 @@ import { quandoFoi } from '../lib/datas';
 import { toast } from '../lib/toast';
 import { Carregando } from './Kit';
 
-// Ray: o assistente com IA. Fica num botão no canto inferior direito de todas as telas;
-// o clique abre o chat. O mesmo Ray atende no WhatsApp (a conversa é uma só).
+// Ray: a assistente com IA. Fica num botão no canto inferior direito de todas as telas;
+// o clique abre o chat. A mesma Ray atende no WhatsApp (a conversa é uma só).
 
 interface Mensagem {
   id: string;
@@ -66,9 +66,9 @@ export function Ray() {
         type="button"
         className={`ray-botao ${aberto ? 'aberto' : ''}`}
         onClick={() => (aberto ? fechar() : setAberto(true))}
-        aria-label={aberto ? 'Fechar o chat do Ray' : 'Abrir o chat do Ray (assistente)'}
+        aria-label={aberto ? 'Fechar o chat da Ray' : 'Abrir o chat da Ray (assistente)'}
         aria-expanded={aberto}
-        title="Ray, seu assistente"
+        title="Ray, sua assistente"
       >
         {aberto ? <X size={22} /> : <Bot size={24} />}
       </button>
@@ -170,12 +170,12 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
       return (
         <div className="ray-boas-vindas">
           <p>
-            <strong>O Ray ainda não está ligado.</strong>
+            <strong>A Ray ainda não está ligada.</strong>
           </p>
           <p>
             {eu.role === 'ceo'
-              ? 'Coloque a chave da Anthropic em Ajustes → Ray para ele começar a responder aqui e no WhatsApp.'
-              : 'Peça ao Diretor para ligar o Ray em Ajustes.'}
+              ? 'Coloque a chave da Anthropic em Ajustes → Ray para ela começar a responder aqui e no WhatsApp.'
+              : 'Peça ao Diretor para ligar a Ray em Ajustes.'}
           </p>
           {eu.role === 'ceo' && (
             <button
@@ -197,7 +197,7 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
       <>
         {mensagens.length === 0 && !pensando && (
           <div className="ray-boas-vindas">
-            <p>Oi, {primeiroNome(eu.name)}! Sou o Ray. Vejo, crio e atualizo tarefas por você. Pode escrever do seu jeito, como no WhatsApp.</p>
+            <p>Oi, {primeiroNome(eu.name)}! Sou a Ray. Vejo, crio e atualizo tarefas por você. Pode escrever do seu jeito, como no WhatsApp.</p>
             <div className="ray-sugestoes">
               {sugestoes.map((s) => (
                 <button key={s} type="button" className="btn btn-p" onClick={() => void enviar(s)}>
@@ -224,7 +224,7 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
         ))}
         {pensando && (
           <div className="ray-msg dele">
-            <div className="ray-balao ray-pensando" aria-label="O Ray está pensando">
+            <div className="ray-balao ray-pensando" aria-label="A Ray está pensando">
               <span />
               <span />
               <span />
@@ -238,14 +238,14 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
   const podeEscrever = Boolean(mensagens && configurado && !erro);
 
   return (
-    <section className="ray-painel" role="dialog" aria-label="Chat com o Ray">
+    <section className="ray-painel" role="dialog" aria-label="Chat com a Ray">
       <header className="ray-cabeca">
         <span className="ray-avatar" aria-hidden="true">
           <Bot size={18} />
         </span>
         <div className="ray-titulo">
           <strong>Ray</strong>
-          <small>Seu assistente de tarefas</small>
+          <small>Sua assistente de tarefas</small>
         </div>
         {mensagens && mensagens.length > 0 && (
           <button type="button" className="icone-btn" onClick={() => void limpar()} disabled={pensando} aria-label="Apagar conversa" title="Apagar conversa">
@@ -269,11 +269,11 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
             className="textarea"
             rows={1}
             maxLength={4000}
-            placeholder="Escreva para o Ray…"
+            placeholder="Escreva para a Ray…"
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             onKeyDown={aoTeclarCampo}
-            aria-label="Mensagem para o Ray"
+            aria-label="Mensagem para a Ray"
             autoFocus
           />
           <button type="submit" className="btn btn-acao" disabled={pensando || !texto.trim()} aria-label="Enviar">

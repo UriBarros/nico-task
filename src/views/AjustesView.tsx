@@ -331,7 +331,7 @@ function PainelRay({ nico, aoMudar }: { nico: ConfigNico; aoMudar: (n: ConfigNic
       setChave('');
       setEditando(false);
       aoMudar(r.nico);
-      toast.ok('Ray ligado');
+      toast.ok('Ray ligada');
     } catch (e2) {
       setErro(mensagemDeErro(e2));
     } finally {
@@ -348,7 +348,7 @@ function PainelRay({ nico, aoMudar }: { nico: ConfigNico; aoMudar: (n: ConfigNic
           : await api.post<{ nico: ConfigNico }>('/api/ajustes/nico/novo-endereco');
       aoMudar(r.nico);
       if (tipo === 'endereco') toast.ok('Endereço novo criado. Atualize o webhook no provedor do WhatsApp.');
-      else toast.ok(r.nico.configurado ? 'Chave do painel removida: voltou a valer a do .env' : 'Ray desligado');
+      else toast.ok(r.nico.configurado ? 'Chave do painel removida: voltou a valer a do .env' : 'Ray desligada');
     } catch (e) {
       toast.erro(mensagemDeErro(e));
     } finally {
@@ -366,7 +366,7 @@ function PainelRay({ nico, aoMudar }: { nico: ConfigNico; aoMudar: (n: ConfigNic
         {nico.configurado ? <span className="selo selo-ok">Ligado · Claude</span> : <span className="selo selo-alerta">Desligado</span>}
       </header>
       <p className="texto-suave">
-        O Ray responde no chat do site (o botão no canto inferior direito) e no WhatsApp: vê, cria e atualiza tarefas em nome de quem está falando, com as mesmas
+        A Ray responde no chat do site (o botão no canto inferior direito) e no WhatsApp: vê, cria e atualiza tarefas em nome de quem está falando, com as mesmas
         regras do painel. Ele usa o Claude, da Anthropic: crie uma chave em console.anthropic.com → API Keys. A chave fica cifrada no
         servidor e nunca volta para o navegador.
       </p>
@@ -441,7 +441,7 @@ function PainelRay({ nico, aoMudar }: { nico: ConfigNico; aoMudar: (n: ConfigNic
         </div>
         <p className="campo-ajuda">
           Cole este endereço no webhook da instância (Evolution Go, UAZAPI ou Evolution API), com o evento de mensagens ligado. Trate como
-          senha: quem tiver o endereço consegue mandar mensagens para o Ray. Só números cadastrados em Equipe recebem resposta.
+          senha: quem tiver o endereço consegue mandar mensagens para a Ray. Só números cadastrados em Equipe recebem resposta.
         </p>
         <div className="form-acoes form-acoes-esq">
           <button type="button" className="btn btn-p btn-quieto" disabled={ocupado !== null} onClick={() => setConfirmarEndereco(true)}>
@@ -684,7 +684,7 @@ function Integracao({ tokens, aoMudar }: { tokens: TokenApi[]; aoMudar: () => vo
         </h2>
       </header>
       <p className="texto-suave">
-        Opcional: o Ray já atende o WhatsApp sozinho. Use um token só se outro sistema (como um fluxo do n8n) precisar ler ou mudar
+        Opcional: a Ray já atende o WhatsApp sozinho. Use um token só se outro sistema (como um fluxo do n8n) precisar ler ou mudar
         tarefas. Ele só age em nome de quem está cadastrado em Equipe (pelo número do WhatsApp).
       </p>
       <div className="campo-copiar">
