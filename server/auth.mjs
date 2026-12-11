@@ -2,7 +2,9 @@ import crypto from 'node:crypto';
 import { db, agoraIso, novoId } from './db.mjs';
 
 export const COOKIE_SESSAO = 'nico_sessao';
-const VALIDADE_SESSAO_MS = 30 * 24 * 60 * 60 * 1000; // 30 dias
+const VALIDADE_SESSAO_MS = 30 * 24 * 60 * 60 * 1000; // 30 dias, no máximo
+// Sessão parada (sem uso) cai antes: um aparelho esquecido logado não fica aberto o mês inteiro.
+const SESSAO_PARADA_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias sem usar
 
 // ─── Senhas ─────────────────────────────────────────────────────────────────
 export function hashSenha(senha) {
@@ -99,6 +101,10 @@ export function pessoaDaSessao(req) {
     )
     .get(hashToken(token));
   if (!row || !row.active || row.expires_at < agoraIso()) return null;
+  if (Date.now() - Date.parse(row.last_seen_at) > SESSAO_PARADA_MS) {
+    db.prepare('DELETE FROM sessions WHERE id = ?').run(row.session_id);
+    return null;
+  }
   // Atualiza o "visto por último" no máximo a cada 5 minutos
   if (Date.now() - Date.parse(row.last_seen_at) > 5 * 60 * 1000) {
     db.prepare('UPDATE sessions SET last_seen_at = ? WHERE id = ?').run(agoraIso(), row.session_id);
@@ -154,6 +160,8 @@ export function cabecalhosDeSeguranca(req, res, next) {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  // Sistema interno: fora do Google e de qualquer buscador
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
   if (ehHttps(req)) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   res.setHeader(
     'Content-Security-Policy',

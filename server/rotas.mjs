@@ -81,7 +81,11 @@ export function rotasDoPainel() {
     const row = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
     // Confere contra um hash falso quando o e-mail não existe: o tempo de resposta não entrega quem tem conta.
     const ok = conferirSenha(senha, row?.password_hash || HASH_FALSO) && Boolean(row);
-    if (!ok) throw new ErroHttp(401, 'E-mail ou senha incorretos.');
+    if (!ok) {
+      // Fica no log do contêiner: muitas linhas seguidas = alguém tentando adivinhar senha.
+      console.warn(`[login] senha errada · e-mail=${email.slice(0, 80)} · ip=${req.ip}`);
+      throw new ErroHttp(401, 'E-mail ou senha incorretos.');
+    }
     if (!row.active) throw new ErroHttp(403, 'Seu acesso foi desativado. Fale com o Diretor.');
     abrirSessao(req, res, row.id);
     res.json({ pessoa: semSessao(pessoaDaSessaoPorId(row.id)) });
