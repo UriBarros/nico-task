@@ -245,3 +245,24 @@ test('foto de perfil: cada um troca a sua, todos veem, e só imagem de verdade e
   r = await ana('DELETE', '/api/eu/foto');
   assert.equal(r.json.pessoas.find((p) => p.id === ids.ana).foto, null);
 });
+
+test('cargo Desenvolvedor: acesso de Diretor, com o nome Desenvolvedor na tela', async () => {
+  let r = await diretor('POST', '/api/pessoas', { name: 'Dev Teste', email: 'dev@teste.com', role: 'ceo', cargo: 'desenvolvedor', password: 'senha1234' });
+  assert.equal(r.status, 201, JSON.stringify(r.json));
+  const id = r.json.pessoa?.id ?? r.json.id;
+  const ver = async () => (await diretor('GET', '/api/pessoas')).json.pessoas.find((p) => p.id === id);
+  assert.equal((await ver()).role, 'ceo');
+  assert.equal((await ver()).cargo, 'desenvolvedor');
+  // Cargo que não existe é recusado
+  assert.equal((await diretor('PATCH', `/api/pessoas/${id}`, { cargo: 'admin' })).status, 400);
+  // Virar gestor limpa o cargo; voltar a Desenvolvedor grava de novo
+  await diretor('PATCH', `/api/pessoas/${id}`, { role: 'gestor' });
+  assert.equal((await ver()).cargo, null);
+  await diretor('PATCH', `/api/pessoas/${id}`, { role: 'ceo', cargo: 'desenvolvedor' });
+  assert.equal((await ver()).cargo, 'desenvolvedor');
+  // Entra e tem acesso de Diretor (Equipe é só do Diretor)
+  const dev = cliente();
+  assert.equal((await dev('POST', '/api/entrar', { email: 'dev@teste.com', password: 'senha1234' })).status, 200);
+  assert.equal((await dev('GET', '/api/pessoas')).status, 200);
+  assert.equal((await dev('POST', '/api/pessoas', { name: 'X', email: 'x@teste.com', password: 'senha1234' })).status, 201);
+});

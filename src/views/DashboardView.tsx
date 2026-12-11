@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, CircleDot, PhoneOff, Target } from 'lucide-react';
-import type { Tarefa } from '../types';
+import { nomeDoPapel, type Tarefa } from '../types';
 import { useEstado } from '../lib/store';
 import { definirUi, useUi } from '../lib/ui';
 import { navegar } from '../lib/router';
@@ -134,7 +134,7 @@ export function DashboardView() {
                         <Avatar id={l.p.id} nome={l.p.name} />
                         <span>
                           {l.p.name}
-                          <small>{l.p.role === 'ceo' ? 'Diretor' : 'Gestor'}</small>
+                          <small>{nomeDoPapel(l.p)}</small>
                         </span>
                       </span>
                     </td>

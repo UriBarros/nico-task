@@ -181,6 +181,10 @@ const MIGRACOES = [
     updated_at TEXT NOT NULL
   );
   `,
+  // v5: cargo que aparece na tela. O acesso continua pelo role: "desenvolvedor" tem role ceo (acesso de Diretor).
+  `
+  ALTER TABLE users ADD COLUMN cargo TEXT;
+  `,
 ];
 
 function migrar() {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CalendarDays, KeyRound, Mail, Pencil, Phone, Plus, Power, UserPlus } from 'lucide-react';
-import type { Papel, Pessoa } from '../types';
+import { nomeDoPapel, type Pessoa } from '../types';
 import { api, mensagemDeErro } from '../lib/api';
 import { recarregarPessoas, useEstado } from '../lib/store';
 import { toast } from '../lib/toast';
@@ -54,7 +54,7 @@ export function EquipeView() {
                 <div className="pc-quem">
                   <h3>{p.name}</h3>
                   <div className="pc-selos">
-                    <span className={`pc-papel ${p.role === 'ceo' ? 'pc-papel-diretor' : ''}`}>{p.role === 'ceo' ? 'Diretor' : 'Gestor'}</span>
+                    <span className={`pc-papel ${p.role === 'ceo' ? 'pc-papel-diretor' : ''}`}>{nomeDoPapel(p)}</span>
                     {p.id === eu.id && <span className="pc-selo">você</span>}
                     {!p.active && <span className="pc-selo pc-selo-off">desativado</span>}
                   </div>
@@ -116,7 +116,11 @@ function FormPessoa({ p, aoFechar }: { p?: Pessoa; aoFechar: () => void }) {
   const [nome, setNome] = useState(p?.name ?? '');
   const [email, setEmail] = useState(p?.email ?? '');
   const [telefone, setTelefone] = useState(p?.phone ? telefoneBonito(p.phone) : '');
-  const [papel, setPapel] = useState<Papel>(p?.role ?? 'gestor');
+  // O formulário tem 3 opções; Desenvolvedor grava role ceo + cargo desenvolvedor
+  type Opcao = 'gestor' | 'ceo' | 'desenvolvedor';
+  const [papel, setPapel] = useState<Opcao>(p?.role === 'ceo' ? (p.cargo === 'desenvolvedor' ? 'desenvolvedor' : 'ceo') : 'gestor');
+  const role = papel === 'gestor' ? 'gestor' : 'ceo';
+  const cargo = papel === 'desenvolvedor' ? 'desenvolvedor' : null;
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
@@ -126,10 +130,10 @@ function FormPessoa({ p, aoFechar }: { p?: Pessoa; aoFechar: () => void }) {
     setSalvando(true);
     try {
       if (p) {
-        await api.patch(`/api/pessoas/${p.id}`, { name: nome, email, phone: telefone || null, role: papel });
+        await api.patch(`/api/pessoas/${p.id}`, { name: nome, email, phone: telefone || null, role, cargo });
         toast.ok('Dados salvos');
       } else {
-        await api.post('/api/pessoas', { name: nome, email, phone: telefone || null, role: papel, password: senha });
+        await api.post('/api/pessoas', { name: nome, email, phone: telefone || null, role, cargo, password: senha });
         toast.ok(`${nome} cadastrado(a). Passe o e-mail e a senha para a pessoa.`);
       }
       await recarregarPessoas();
@@ -167,9 +171,10 @@ function FormPessoa({ p, aoFechar }: { p?: Pessoa; aoFechar: () => void }) {
         </label>
         <label className="campo">
           <span className="rotulo">Papel</span>
-          <select className="select" value={papel} onChange={(e) => setPapel(e.target.value as Papel)}>
+          <select className="select" value={papel} onChange={(e) => setPapel(e.target.value as Opcao)}>
             <option value="gestor">Gestor: vê só as tarefas dele</option>
             <option value="ceo">Diretor: vê tudo e passa tarefas</option>
+            <option value="desenvolvedor">Desenvolvedor: mesmo acesso do Diretor</option>
           </select>
         </label>
         {!p && (

@@ -6,10 +6,11 @@ import { conectadosAoGoogle } from './google.mjs';
 import { versoesDasFotos } from './fotos.mjs';
 
 const PAPEIS = ['ceo', 'gestor'];
+const CARGOS = ['desenvolvedor'];
 
 function publica(row, completa) {
   if (!row) return null;
-  const base = { id: row.id, name: row.name, role: row.role, active: Boolean(row.active) };
+  const base = { id: row.id, name: row.name, role: row.role, cargo: row.role === 'ceo' ? row.cargo || null : null, active: Boolean(row.active) };
   if (!completa) return base;
   return { ...base, email: row.email, phone: row.phone, created_at: row.created_at };
 }
@@ -92,6 +93,13 @@ function validarDados(entrada, { criando }) {
     if (!PAPEIS.includes(entrada.role)) throw new ErroHttp(400, 'Papel inválido.');
     campos.role = entrada.role;
   }
+  // Cargo só muda o nome na tela (Desenvolvedor tem o mesmo acesso do Diretor). Gestor não tem cargo.
+  if (entrada.cargo !== undefined) {
+    if (entrada.cargo === null || entrada.cargo === '') campos.cargo = null;
+    else if (CARGOS.includes(entrada.cargo)) campos.cargo = entrada.cargo;
+    else throw new ErroHttp(400, 'Cargo inválido.');
+  }
+  if (campos.role === 'gestor') campos.cargo = null;
   if (criando || entrada.password !== undefined) {
     const erro = problemaNaSenha(entrada.password);
     if (erro) throw new ErroHttp(400, erro);
@@ -136,9 +144,9 @@ export function criarPessoa(entrada) {
     const id = novoId();
     const agora = agoraIso();
     db.prepare(
-      `INSERT INTO users (id, name, email, password_hash, role, phone, active, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`,
-    ).run(id, campos.name, campos.email, campos.password_hash, campos.role, campos.phone ?? null, agora, agora);
+      `INSERT INTO users (id, name, email, password_hash, role, cargo, phone, active, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+    ).run(id, campos.name, campos.email, campos.password_hash, campos.role, campos.cargo ?? null, campos.phone ?? null, agora, agora);
     return publica(buscarPessoa(id), true);
   });
 }

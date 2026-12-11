@@ -19,6 +19,12 @@ import {
 import { whatsappConfigurado, enviarTexto } from './whatsapp.mjs';
 import { conexaoAtual, baixarMidiaPelaConexao } from './conexao-whatsapp.mjs';
 
+// Diretor, Desenvolvedor (mesmo acesso do Diretor) ou Gestor
+function nomeDoPapel(u) {
+  if (u.role !== 'ceo') return 'Gestor';
+  return u.cargo === 'desenvolvedor' ? 'Desenvolvedor' : 'Diretor';
+}
+
 const STATUS_PT = { inbox: 'Caixa de entrada', todo: 'A fazer', in_progress: 'Em andamento', done: 'Concluída' };
 const PRIORIDADE_PT = { none: 'Sem prioridade', low: 'Baixa', medium: 'Média', high: 'Alta', urgent: 'Urgente' };
 
@@ -186,13 +192,13 @@ export function rotasApiV1() {
     const tarefas = listarTarefas(pessoa);
     const minhas = tarefas.filter((t) => t.assignee_id === p.id && t.status !== 'done');
     const equipe = db
-      .prepare('SELECT id, name, role FROM users WHERE active = 1 ORDER BY role = \'ceo\' DESC, name')
+      .prepare('SELECT id, name, role, cargo FROM users WHERE active = 1 ORDER BY role = \'ceo\' DESC, name')
       .all()
-      .map((u) => ({ id: u.id, nome: u.name, papel: u.role === 'ceo' ? 'Diretor' : 'Gestor' }));
+      .map((u) => ({ id: u.id, nome: u.name, papel: nomeDoPapel(u) }));
     res.json({
       cadastrado: true,
       ...comum,
-      pessoa: { id: p.id, nome: p.name, papel: p.role === 'ceo' ? 'Diretor' : 'Gestor' },
+      pessoa: { id: p.id, nome: p.name, papel: nomeDoPapel(p) },
       equipe,
       resumo: {
         minhas_abertas: minhas.length,

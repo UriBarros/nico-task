@@ -2,6 +2,13 @@ export type Status = 'inbox' | 'todo' | 'in_progress' | 'done';
 export type Prioridade = 'none' | 'low' | 'medium' | 'high' | 'urgent';
 export type Esfera = 'importante' | 'urgente' | 'circunstancial';
 export type Papel = 'ceo' | 'gestor';
+export type Cargo = 'desenvolvedor';
+
+/** Como o papel aparece na tela: Diretor, Desenvolvedor (acesso de Diretor) ou Gestor */
+export function nomeDoPapel(p: { role: Papel; cargo?: Cargo | null }): string {
+  if (p.role !== 'ceo') return 'Gestor';
+  return p.cargo === 'desenvolvedor' ? 'Desenvolvedor' : 'Diretor';
+}
 
 export interface Etiqueta {
   id: string;
@@ -61,6 +68,8 @@ export interface Pessoa {
   id: string;
   name: string;
   role: Papel;
+  /** Nome do cargo na tela quando não é "Diretor" (mesmo acesso do Diretor) */
+  cargo?: Cargo | null;
   active: boolean;
   email?: string;
   phone?: string | null;
