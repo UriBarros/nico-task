@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { Bot, MessageCircle, SendHorizontal, Trash2, X } from 'lucide-react';
+import { MessageCircle, SendHorizontal, Trash2, X } from 'lucide-react';
 import { api, mensagemDeErro } from '../lib/api';
 import { carregarTudo, useEstado } from '../lib/store';
 import { abrirTarefa } from '../lib/ui';
@@ -12,6 +12,19 @@ import { Carregando } from './Kit';
 // Ray: a assistente com IA. Fica num botão no canto inferior direito de todas as telas;
 // o clique abre o chat. A mesma Ray atende no WhatsApp (a conversa é uma só).
 
+/** O rosto da Ray: dois olhos (que piscam de vez em quando) e um sorriso. Usa a cor do texto. */
+export function RostoRay({ tamanho = 24 }: { tamanho?: number }) {
+  return (
+    <svg className="rosto-ray" width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <g className="rosto-ray-olhos" fill="currentColor">
+        <rect x="7" y="7.5" width="2.6" height="4.4" rx="1.3" />
+        <rect x="14.4" y="7.5" width="2.6" height="4.4" rx="1.3" />
+      </g>
+      <path d="M7.4 14.6c1.2 1.6 2.8 2.4 4.6 2.4s3.4-.8 4.6-2.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 interface Mensagem {
   id: string;
   papel: 'pessoa' | 'nico';
@@ -21,8 +34,16 @@ interface Mensagem {
   pendente?: boolean;
 }
 
-const SUGESTOES_DIRETOR = ['O que está atrasado na equipe?', 'O que eu tenho para hoje?', 'Como está a semana de cada gestor?'];
-const SUGESTOES_GESTOR = ['O que eu tenho para hoje?', 'O que está atrasado?', 'O que está aguardando cliente?'];
+const SUGESTOES_DIRETOR = ['O que tá atrasado na equipe?', 'O que eu tenho pra hoje?', 'Como foi a semana de cada gestor?'];
+const SUGESTOES_GESTOR = ['O que eu tenho pra hoje?', 'Tem algo atrasado comigo?', 'O que tá esperando o cliente?'];
+
+/** Bom dia / boa tarde / boa noite pela hora de quem está usando. */
+function saudacao() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return 'Bom dia';
+  if (h >= 12 && h < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
 
 /** *negrito* do jeito do WhatsApp e #12 vira link para a tarefa. */
 function Texto({ texto, abrir }: { texto: string; abrir: (seq: number) => void }) {
@@ -70,7 +91,7 @@ export function Ray() {
         aria-expanded={aberto}
         title="Ray, sua assistente"
       >
-        {aberto ? <X size={22} /> : <Bot size={24} />}
+        {aberto ? <X size={22} /> : <RostoRay tamanho={30} />}
       </button>
     </>
   );
@@ -197,7 +218,17 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
       <>
         {mensagens.length === 0 && !pensando && (
           <div className="ray-boas-vindas">
-            <p>Oi, {primeiroNome(eu.name)}! Sou a Ray. Vejo, crio e atualizo tarefas por você. Pode escrever do seu jeito, como no WhatsApp.</p>
+            <span className="ray-boas-vindas-avatar" aria-hidden="true">
+              <RostoRay tamanho={34} />
+            </span>
+            <p>
+              <strong>
+                {saudacao()}, {primeiroNome(eu.name)}! 👋
+              </strong>
+              <br />
+              Eu sou a Ray. Me conta o que precisa que eu crio, acompanho e atualizo as tarefas pra você. Pode escrever do seu jeito, igual no
+              WhatsApp.
+            </p>
             <div className="ray-sugestoes">
               {sugestoes.map((s) => (
                 <button key={s} type="button" className="btn btn-p" onClick={() => void enviar(s)}>
@@ -224,7 +255,7 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
         ))}
         {pensando && (
           <div className="ray-msg dele">
-            <div className="ray-balao ray-pensando" aria-label="A Ray está pensando">
+            <div className="ray-balao ray-pensando" aria-label="A Ray está digitando">
               <span />
               <span />
               <span />
@@ -241,11 +272,12 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
     <section className="ray-painel" role="dialog" aria-label="Chat com a Ray">
       <header className="ray-cabeca">
         <span className="ray-avatar" aria-hidden="true">
-          <Bot size={18} />
+          <RostoRay tamanho={22} />
+          <i className="ray-online" />
         </span>
         <div className="ray-titulo">
           <strong>Ray</strong>
-          <small>Sua assistente de tarefas</small>
+          <small>{pensando ? 'digitando…' : 'Sua parceira nas tarefas'}</small>
         </div>
         {mensagens && mensagens.length > 0 && (
           <button type="button" className="icone-btn" onClick={() => void limpar()} disabled={pensando} aria-label="Apagar conversa" title="Apagar conversa">

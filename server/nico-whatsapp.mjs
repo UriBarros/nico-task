@@ -337,7 +337,7 @@ async function atender(pessoa, itens) {
     for (const parte of dividirResposta(texto)) enfileirarResposta(pessoa.phone, parte, { atrasoMs: 2000 });
   } catch (e) {
     console.warn('[nico] não consegui responder no WhatsApp:', e?.message || e);
-    enfileirarResposta(pessoa.phone, 'Tive um probleminha para responder agora. Pode mandar de novo daqui a pouco?', { atrasoMs: 1000 });
+    enfileirarResposta(pessoa.phone, 'Ops, me enrolei aqui 😅 Me manda de novo daqui a pouquinho?', { atrasoMs: 1000 });
   }
 }
 

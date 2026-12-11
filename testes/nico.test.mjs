@@ -166,7 +166,7 @@ test('recusa e troca de modelo no meio da resposta', async () => {
   roteiro = () => resposta('refusal', []);
   let r = await diretor('POST', '/api/nico', { mensagem: 'x' });
   assert.equal(r.status, 200);
-  assert.match(r.json.mensagens[1].texto, /Não consigo ajudar/);
+  assert.match(r.json.mensagens[1].texto, /vou ficar devendo/);
 
   // Depois do bloco "fallback", o raciocínio de antes não volta
   pedidos.length = 0;

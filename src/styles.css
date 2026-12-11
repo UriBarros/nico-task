@@ -39,6 +39,8 @@
 
   --azul-eletrico: #4f6bff;
   --lima: #d8f852;
+  /* Rosto da Ray: lima sobre carvão no claro, carvão sobre lima no escuro */
+  --ray-rosto: var(--lima);
 
   --ok: #059669;
   --ok-suave: #e6f9f0;
@@ -81,6 +83,7 @@
 }
 
 [data-theme='dark'] {
+  --ray-rosto: #111215;
   --fundo: #111215;
   --sidebar-bg: #15161a;
   --superficie: #1c1e24;
@@ -4505,14 +4508,14 @@ a.sb-eu.ativo {
   right: 22px;
   bottom: 22px;
   z-index: 1040;
-  width: 56px;
-  height: 56px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
   border: 0;
   display: grid;
   place-items: center;
   background: var(--acao);
-  color: var(--acao-texto);
+  color: var(--ray-rosto);
   box-shadow: 0 10px 28px rgba(10, 12, 16, 0.22), 0 2px 6px rgba(10, 12, 16, 0.12);
   cursor: pointer;
   transition: transform 160ms ease, background 160ms ease;
@@ -4566,14 +4569,65 @@ body:has(.ray-botao) .toaster {
 }
 
 .ray-avatar {
-  width: 34px;
-  height: 34px;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--acao);
+  color: var(--ray-rosto);
+  flex: none;
+}
+
+.ray-avatar-p {
+  width: 24px;
+  height: 24px;
+}
+
+/* Bolinha verde de "online" */
+.ray-online {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ok);
+  border: 2px solid var(--superficie);
+}
+
+/* Os olhos piscam de vez em quando */
+.rosto-ray-olhos {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ray-piscar 5.5s infinite;
+}
+
+@keyframes ray-piscar {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+.ray-boas-vindas-avatar {
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--acao);
-  color: var(--acao-texto);
-  flex: none;
+  color: var(--ray-rosto);
+}
+
+.ray-boas-vindas p strong {
+  color: var(--tinta-1);
+  font-size: 15px;
 }
 
 .ray-titulo {
@@ -4727,7 +4781,8 @@ body:has(.ray-botao) .toaster {
 
 @media (prefers-reduced-motion: reduce) {
   .ray-pensando span,
-  .ray-painel {
+  .ray-painel,
+  .rosto-ray-olhos {
     animation: none;
   }
   .ray-botao:hover {

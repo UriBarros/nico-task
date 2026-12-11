@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Bot, Copy, Eye, EyeOff, KeyRound, MessageCircle, Pencil, RefreshCw, Send, Trash2, Unplug, Users } from 'lucide-react';
+import { Copy, Eye, EyeOff, KeyRound, MessageCircle, Pencil, RefreshCw, Send, Trash2, Unplug, Users } from 'lucide-react';
 import type { Lembretes, TokenApi } from '../types';
 import { api, mensagemDeErro } from '../lib/api';
 import { useCarregar } from '../lib/useCarregar';
 import { toast } from '../lib/toast';
 import { quandoFoi } from '../lib/datas';
 import { Carregando, Interruptor, Modal } from '../components/Kit';
+import { RostoRay } from '../components/Ray';
 
 type IdProvedor = 'evolution_go' | 'uazapi' | 'evolution';
 
@@ -361,7 +362,10 @@ function PainelRay({ nico, aoMudar }: { nico: ConfigNico; aoMudar: (n: ConfigNic
     <section className="painel">
       <header className="painel-cabeca">
         <h2>
-          <Bot size={18} /> Ray (assistente com IA)
+          <span className="ray-avatar ray-avatar-p" aria-hidden="true">
+            <RostoRay tamanho={16} />
+          </span>{' '}
+          Ray (assistente com IA)
         </h2>
         {nico.configurado ? <span className="selo selo-ok">Ligado · Claude</span> : <span className="selo selo-alerta">Desligado</span>}
       </header>
