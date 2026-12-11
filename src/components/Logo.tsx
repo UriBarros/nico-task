@@ -1,10 +1,10 @@
 /**
  * Marca do to-do: uma caixinha de tarefa com dois olhinhos em pílula.
  * Forma sólida, inclinada, sem boca: o "rosto" é só o olhar. Animado por CSS (`.logo-*` em styles.css):
- * flutua, balança de leve, pisca, olha para o lado e, de tempos em tempos, fecha os olhos em "^ ^",
- * como quem acabou de concluir uma tarefa. Cores só pelos tokens `--logo-*` (monocromática).
+ * fica no lugar (sem flutuar e sem sombra), balança de leve, pisca, olha para o lado e, de tempos em
+ * tempos, fecha os olhos em "^ ^", como quem acabou de concluir uma tarefa. Cores só pelos tokens `--logo-*` (monocromática).
  */
-export function Logo({ tamanho = 32, animado = true, sombra = true }: { tamanho?: number; animado?: boolean; sombra?: boolean }) {
+export function Logo({ tamanho = 32, animado = true }: { tamanho?: number; animado?: boolean }) {
   return (
     <svg
       width={tamanho}
@@ -13,7 +13,6 @@ export function Logo({ tamanho = 32, animado = true, sombra = true }: { tamanho?
       aria-hidden="true"
       className={`logo ${animado ? 'logo-animado' : ''}`}
     >
-      {sombra && <ellipse className="logo-sombra" cx="50" cy="94" rx="28" ry="3.2" />}
       <g className="logo-corpo">
         <g className="logo-giro">
           {/* A caixinha (o "checkbox" do to-do) */}

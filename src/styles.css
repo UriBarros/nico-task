@@ -287,7 +287,6 @@ svg.texto-suave {
   /* Monocromática: a caixinha na cor da tinta (preta no claro, branca no escuro) e os olhos na cor da superfície */
   --logo-caixa: var(--tinta-1);
   --logo-olho: var(--superficie);
-  --logo-sombra: var(--tinta-1);
 }
 .logo-caixa {
   fill: var(--logo-caixa);
@@ -301,11 +300,6 @@ svg.texto-suave {
   stroke-width: 6;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.logo-sombra {
-  fill: var(--logo-sombra);
-  opacity: 0.12;
-  transform-origin: 50px 94px;
 }
 /* A caixinha fica inclinada, como as figurinhas da referência */
 .logo-giro {
@@ -321,12 +315,6 @@ svg.texto-suave {
 
 /* Movimento ocioso, num ciclo de 8s para o olhar: olha para o lado, pisca e fecha os olhos em "^ ^"
    (tarefa concluída) com um pulinho. Flutuar e balançar têm outras durações para não parecer repetido. */
-.logo-animado .logo-corpo {
-  animation: logo-flutua 3.6s ease-in-out infinite;
-}
-.logo-animado .logo-sombra {
-  animation: logo-sombra 3.6s ease-in-out infinite;
-}
 .logo-animado .logo-giro {
   animation: logo-balanca 6.4s ease-in-out infinite;
 }
@@ -339,7 +327,7 @@ svg.texto-suave {
 .logo-animado .logo-olhos-felizes {
   animation: logo-feliz 8s ease-in-out infinite;
 }
-/* Passar o mouse: fica feliz e dá pulinhos */
+/* Passar o mouse: fica feliz (olhos em "^ ^") */
 .brand-left:hover .logo-animado .logo-olhos-abertos,
 .logo-animado:hover .logo-olhos-abertos {
   animation: none;
@@ -350,31 +338,7 @@ svg.texto-suave {
   animation: none;
   opacity: 1;
 }
-.brand-left:hover .logo-animado .logo-corpo,
-.logo-animado:hover .logo-corpo {
-  animation: logo-pula 0.7s ease-in-out infinite;
-}
 
-@keyframes logo-flutua {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-@keyframes logo-sombra {
-  0%,
-  100% {
-    transform: scaleX(1);
-    opacity: 0.12;
-  }
-  50% {
-    transform: scaleX(0.8);
-    opacity: 0.07;
-  }
-}
 @keyframes logo-balanca {
   0%,
   100% {
@@ -435,19 +399,8 @@ svg.texto-suave {
     opacity: 1;
   }
 }
-@keyframes logo-pula {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  45% {
-    transform: translateY(-6px);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .logo-animado .logo-corpo,
-  .logo-animado .logo-sombra,
   .logo-animado .logo-giro,
   .logo-animado .logo-olhar,
   .logo-animado .logo-olhos-abertos,
@@ -4523,13 +4476,6 @@ a.sb-eu.ativo {
   background: var(--hover);
 }
 
-/* A Ray fica parada no lugar: sem flutuar nem pular (ela só pisca e olha para os lados) */
-.ray-botao .logo-corpo,
-.ray-boas-vindas-avatar .logo-corpo,
-.ray-botao .logo-animado:hover .logo-corpo,
-.ray-boas-vindas-avatar .logo-animado:hover .logo-corpo {
-  animation: none;
-}
 
 .ray-botao:focus-visible {
   outline: 3px solid var(--azul-eletrico);

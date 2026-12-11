@@ -362,7 +362,7 @@ function PainelRay({ nico, aoMudar }: { nico: ConfigNico; aoMudar: (n: ConfigNic
     <section className="painel">
       <header className="painel-cabeca">
         <h2>
-          <Logo tamanho={22} animado={false} sombra={false} /> Ray (assistente com IA)
+          <Logo tamanho={22} animado={false} /> Ray (assistente com IA)
         </h2>
         {nico.configurado ? <span className="selo selo-ok">Ligado · Claude</span> : <span className="selo selo-alerta">Desligado</span>}
       </header>
