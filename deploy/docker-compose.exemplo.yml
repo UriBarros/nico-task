@@ -1,0 +1,27 @@
+# Exemplo para subir o to-do em qualquer servidor com Docker.
+# Copie para fora do repositório, troque os valores e rode:  docker compose -f docker-compose.yml up -d
+#
+# Coloque na frente um proxy com HTTPS (o que você já usa) apontando para a porta 4190,
+# e deixe TRUST_PROXY=1 para o app ler o IP real e o https.
+#
+# Banco: SQLite no volume "dados" (/app/data). Rode sempre 1 contêiner só: dois no mesmo arquivo brigam.
+
+services:
+  app:
+    image: ghcr.io/uribarros/nico-task:latest
+    restart: unless-stopped
+    environment:
+      APP_URL: https://todo.seudominio.com.br # endereço público do painel
+      TRUST_PROXY: "1"
+      TZ_OPERACAO: America/Fortaleza
+      TZ: America/Fortaleza
+      # Google Agenda (opcional): crie no Google Cloud e cadastre {APP_URL}/api/google/callback
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    ports:
+      - "127.0.0.1:4190:4190" # só o proxy da própria máquina enxerga
+    volumes:
+      - dados:/app/data
+
+volumes:
+  dados:
