@@ -81,7 +81,7 @@ export default function App() {
             definirEu(eu);
             setBoot({ fase: 'dentro' });
             void carregarTudo();
-            if (location.pathname === '/' || location.pathname === '/auth') navegar('/todas', { substituir: true });
+            if (location.pathname === '/' || location.pathname === '/auth') navegar('/dashboard', { substituir: true });
           }}
         />
         <Toaster />
@@ -101,7 +101,7 @@ export default function App() {
           limparTudo();
           reiniciarUiDaSessao();
           setBoot({ fase: 'fora', primeiraConta: false });
-          navegar('/todas', { substituir: true });
+          navegar('/dashboard', { substituir: true });
         }}
       />
       </LimiteDeErro>
@@ -125,7 +125,7 @@ function Shell({ aoSair }: { aoSair: () => void }) {
       // /kanban e /calendario viraram visões dentro de Tarefas
       definirUi({ visaoTarefas: antiga.visao });
       navegar(antiga.caminho, { substituir: true });
-    } else if (caminho === '/' || caminho === '/auth' || (rota?.soCeo && eu?.role !== 'ceo')) navegar('/todas', { substituir: true });
+    } else if (caminho === '/' || caminho === '/auth' || (rota?.soCeo && eu?.role !== 'ceo')) navegar('/dashboard', { substituir: true });
   }, [caminho, rota, eu]);
 
   useEffect(() => manterAtualizado(), []);

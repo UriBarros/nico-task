@@ -1,3 +1,7 @@
+import { api, mensagemDeErro } from './api';
+import { recarregarPessoas } from './store';
+import { toast } from './toast';
+
 // Prepara a foto de perfil no navegador: recorta o centro em quadrado e reduz para 320×320 JPEG.
 // Assim o envio fica pequeno (dezenas de KB) e o servidor só guarda o que precisa.
 
@@ -47,4 +51,27 @@ export async function prepararFoto(arquivo: File): Promise<string> {
     if (bytesDe(url) <= LIMITE_BYTES) return url;
   }
   throw new Error('Não deu para reduzir essa foto. Tente outra imagem.');
+}
+
+// ─── Trocar e remover a própria foto (usado no Meu perfil e na barra lateral) ───
+
+export async function trocarMinhaFoto(arquivo: File | undefined): Promise<void> {
+  if (!arquivo) return;
+  try {
+    await api.put('/api/eu/foto', { imagem: await prepararFoto(arquivo) });
+    await recarregarPessoas();
+    toast.ok('Foto atualizada');
+  } catch (e) {
+    toast.erro(mensagemDeErro(e));
+  }
+}
+
+export async function removerMinhaFoto(): Promise<void> {
+  try {
+    await api.delete('/api/eu/foto');
+    await recarregarPessoas();
+    toast.ok('Foto removida');
+  } catch (e) {
+    toast.erro(mensagemDeErro(e));
+  }
 }

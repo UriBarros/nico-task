@@ -6,7 +6,7 @@ import { definirEu, recarregarPessoas, useEstado } from '../lib/store';
 import { toast } from '../lib/toast';
 import { telefoneBonito } from '../lib/rotulos';
 import { useCarregar } from '../lib/useCarregar';
-import { prepararFoto } from '../lib/foto';
+import { removerMinhaFoto, trocarMinhaFoto } from '../lib/foto';
 import { Avatar } from '../components/Kit';
 
 export function PerfilView() {
@@ -139,33 +139,17 @@ function FotoPerfil({ eu }: { eu: Eu }) {
   const [ocupado, setOcupado] = useState(false);
 
   const enviar = async (arquivo: File | undefined) => {
-    if (!arquivo) return;
     setOcupado(true);
-    try {
-      const imagem = await prepararFoto(arquivo);
-      await api.put('/api/eu/foto', { imagem });
-      await recarregarPessoas();
-      toast.ok('Foto atualizada');
-    } catch (e) {
-      toast.erro(mensagemDeErro(e));
-    } finally {
-      setOcupado(false);
-      if (entrada.current) entrada.current.value = '';
-    }
+    await trocarMinhaFoto(arquivo);
+    setOcupado(false);
+    if (entrada.current) entrada.current.value = '';
   };
 
   const remover = async () => {
     if (!confirm('Remover sua foto? No lugar dela voltam as suas iniciais.')) return;
     setOcupado(true);
-    try {
-      await api.delete('/api/eu/foto');
-      await recarregarPessoas();
-      toast.ok('Foto removida');
-    } catch (e) {
-      toast.erro(mensagemDeErro(e));
-    } finally {
-      setOcupado(false);
-    }
+    await removerMinhaFoto();
+    setOcupado(false);
   };
 
   return (

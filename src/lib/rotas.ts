@@ -60,9 +60,9 @@ export interface ItemMenu {
 }
 
 export const MENU: ItemMenu[] = [
+  { id: 'dashboard', titulo: 'Dashboard', icone: BarChart3, destino: '/dashboard', caminhos: ['/dashboard'] },
   { id: 'tarefas', titulo: 'Tarefas', icone: ListChecks, destino: '/hoje', caminhos: ['/hoje', '/inbox', '/proximos', '/todas'] },
   { id: 'prioridades', titulo: 'Prioridades', icone: Target, destino: '/produtividade', caminhos: ['/produtividade', '/triade'] },
-  { id: 'dashboard', titulo: 'Dashboard', icone: BarChart3, destino: '/dashboard', caminhos: ['/dashboard'] },
   { id: 'reuniao', titulo: 'Reunião', icone: ClipboardCheck, destino: '/reuniao', caminhos: ['/reuniao'], soCeo: true },
   { id: 'equipe', titulo: 'Equipe', icone: Users, destino: '/equipe', caminhos: ['/equipe'], soCeo: true },
   { id: 'ajustes', titulo: 'Ajustes', icone: Settings, destino: '/ajustes', caminhos: ['/ajustes'], soCeo: true },

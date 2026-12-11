@@ -1,5 +1,5 @@
-import { useMemo, useSyncExternalStore } from 'react';
-import { ChevronLeft, ChevronRight, LogOut, Plus } from 'lucide-react';
+import { useMemo, useRef, useSyncExternalStore } from 'react';
+import { Camera, ChevronLeft, ChevronRight, LogOut, Plus } from 'lucide-react';
 import { MENU, type ItemMenu } from '../lib/rotas';
 import { aoClicarLink, useCaminho } from '../lib/router';
 import { useEstado } from '../lib/store';
@@ -8,6 +8,7 @@ import { atrasadas, daPessoa, deHoje } from '../lib/filtros';
 import { hoje } from '../lib/datas';
 import { Logo } from './Logo';
 import { Avatar } from './Kit';
+import { trocarMinhaFoto } from '../lib/foto';
 
 const TELA_ESTREITA = '(max-width: 1024px)';
 
@@ -29,7 +30,8 @@ export function Sidebar({ aoSair }: { aoSair: () => void }) {
   // Hook sempre chamado (nunca dentro de && ou if): a ordem dos hooks não pode mudar entre renders
   const telaEstreita = useTelaEstreita();
   const sidebarMini = miniPreferido && !telaEstreita;
-  const { eu, tarefas } = useEstado();
+  const { eu, tarefas, pessoas } = useEstado();
+  const entradaFoto = useRef<HTMLInputElement>(null);
 
   // Selo de Tarefas: atrasadas em vermelho; sem atraso, quantas são para hoje
   const contagens = useMemo(() => {
@@ -79,7 +81,7 @@ export function Sidebar({ aoSair }: { aoSair: () => void }) {
       </button>
       <aside className={`sidebar ${sidebarMini ? 'mini' : ''}`} aria-label="Navegação principal">
         <div className="brand-bar">
-          <a href="/todas" className="brand-left" onClick={(e) => aoClicarLink(e, '/todas', fecharMenu)}>
+          <a href="/dashboard" className="brand-left" onClick={(e) => aoClicarLink(e, '/dashboard', fecharMenu)}>
             <Logo tamanho={sidebarMini ? 36 : 46} />
             {!sidebarMini && (
               <span>
@@ -91,12 +93,12 @@ export function Sidebar({ aoSair }: { aoSair: () => void }) {
         </div>
 
         {sidebarMini ? (
-          <button type="button" className="sb-mini-cta" onClick={() => abrirNovaTarefa()} aria-label="Nova tarefa (N)" title="Nova tarefa (N)">
+          <button type="button" className="sb-mini-cta" onClick={() => abrirNovaTarefa()} aria-label="Nova tarefa" title="Nova tarefa">
             <Plus size={18} />
           </button>
         ) : (
           <button type="button" className="btn btn-acao btn-largo" onClick={() => abrirNovaTarefa()}>
-            <Plus size={16} /> Nova tarefa <kbd>N</kbd>
+            <Plus size={16} /> Nova tarefa
           </button>
         )}
 
@@ -107,6 +109,7 @@ export function Sidebar({ aoSair }: { aoSair: () => void }) {
         </nav>
 
         <div className={`sb-footer ${sidebarMini ? 'mini' : ''}`}>
+          <div className={`sb-eu-linha ${pessoas.find((p) => p.id === eu.id)?.foto ? 'com-foto' : ''}`}>
           <a
             href="/perfil"
             className={`sb-eu ${caminho === '/perfil' ? 'ativo' : ''}`}
@@ -122,6 +125,27 @@ export function Sidebar({ aoSair }: { aoSair: () => void }) {
               </span>
             )}
           </a>
+          {/* Atalho para a foto: sem foto fica sempre à vista; com foto, aparece ao passar o mouse */}
+          <button
+            type="button"
+            className="sb-foto-btn"
+            onClick={() => entradaFoto.current?.click()}
+            aria-label="Trocar foto de perfil"
+            title="Trocar foto de perfil"
+          >
+            <Camera size={11} aria-hidden="true" />
+          </button>
+          <input
+            ref={entradaFoto}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            onChange={(e) => {
+              void trocarMinhaFoto(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+          </div>
           <button type="button" className="sb-footer-btn" onClick={aoSair} title="Sair">
             <LogOut size={15} />
             {!sidebarMini && 'Sair'}

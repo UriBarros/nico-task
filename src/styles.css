@@ -4419,3 +4419,43 @@ a.sb-eu:hover,
 a.sb-eu.ativo {
   background: var(--hover);
 }
+
+/* Câmera sobre o avatar do rodapé: atalho para anexar a foto */
+.sb-eu-linha {
+  position: relative;
+  display: flex;
+}
+.sb-foto-btn {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 2px solid var(--rebaixo);
+  border-radius: 999px;
+  background: var(--acao);
+  color: var(--acao-texto);
+  cursor: pointer;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+.sb-foto-btn:hover {
+  transform: scale(1.12);
+}
+.sb-foto-btn:focus-visible {
+  outline: 2px solid var(--azul-eletrico);
+  outline-offset: 1px;
+}
+.sb-eu-linha.com-foto .sb-foto-btn {
+  opacity: 0;
+}
+.sb-eu-linha.com-foto:hover .sb-foto-btn,
+.sb-eu-linha.com-foto .sb-foto-btn:focus-visible {
+  opacity: 1;
+}
+.sb-footer.mini .sb-foto-btn {
+  left: 16px;
+  top: 16px;
+}
