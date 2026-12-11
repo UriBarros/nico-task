@@ -22,7 +22,8 @@ import { AjustesView } from './views/AjustesView';
 import { PerfilView } from './views/PerfilView';
 import { ReuniaoView } from './views/ReuniaoView';
 
-const TITULO_APP = 'to-do · Task.ia';
+// Título da aba do navegador: fixo, não muda com a tela aberta
+const TITULO_APP = 'to-do | Task.IA';
 
 type Boot = { fase: 'carregando' } | { fase: 'fora'; primeiraConta: boolean } | { fase: 'dentro' } | { fase: 'erro'; msg: string };
 
@@ -72,7 +73,7 @@ export default function App() {
     );
   }
   if (boot.fase === 'fora') {
-    document.title = `Entrar · ${TITULO_APP}`;
+    document.title = TITULO_APP;
     return (
       <>
         <AuthTela
@@ -129,11 +130,6 @@ function Shell({ aoSair }: { aoSair: () => void }) {
   }, [caminho, rota, eu]);
 
   useEffect(() => manterAtualizado(), []);
-
-  // Título da aba por rota
-  useEffect(() => {
-    document.title = rota ? `${rota.titulo} · ${TITULO_APP}` : `Página não encontrada · ${TITULO_APP}`;
-  }, [rota]);
 
   // Filtro de pessoa que sumiu (desativada) volta para "todos"
   useEffect(() => {
