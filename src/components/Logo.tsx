@@ -1,8 +1,8 @@
 /**
  * Marca do to-do: uma caixinha de tarefa com dois olhinhos em pílula.
  * Forma sólida, inclinada, sem boca: o "rosto" é só o olhar. Animado por CSS (`.logo-*` em styles.css):
- * fica no lugar (sem flutuar e sem sombra), balança de leve, pisca, olha para o lado e, de tempos em
- * tempos, fecha os olhos em "^ ^", como quem acabou de concluir uma tarefa. Cores só pelos tokens `--logo-*` (monocromática).
+ * flutua (sem sombra embaixo), balança de leve, pisca, olha para o lado e, de tempos em tempos,
+ * fecha os olhos em "^ ^", como quem acabou de concluir uma tarefa. Cores só pelos tokens `--logo-*` (monocromática).
  */
 export function Logo({ tamanho = 32, animado = true }: { tamanho?: number; animado?: boolean }) {
   return (
