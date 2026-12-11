@@ -247,7 +247,7 @@ export function rotasDoPainel() {
   r.post('/ajustes/whatsapp/teste', exigirCeo, async (req, res) => {
     if (!whatsappConfigurado()) throw new ErroHttp(400, 'Conecte o WhatsApp aqui em Ajustes antes de enviar o teste.');
     if (!req.pessoa.phone) throw new ErroHttp(400, 'Cadastre seu telefone em Meu perfil para receber o teste.');
-    const r2 = await enviarTexto(req.pessoa.phone, '✅ Teste do Nico Task: os avisos de tarefas vão chegar por aqui.');
+    const r2 = await enviarTexto(req.pessoa.phone, '✅ Teste do to-do · Task.ia: os avisos de tarefas vão chegar por aqui.');
     if (!r2.ok) {
       const nome = conexaoPublica().provedorNome || 'O provedor';
       const dica = r2.motivo === 'http_401' || r2.motivo === 'http_403' ? 'Confira o token da instância.' : 'Confira o endereço e se o WhatsApp da instância está conectado.';

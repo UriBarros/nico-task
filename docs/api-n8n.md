@@ -1,6 +1,6 @@
-# API v1 do Nico Task (para o n8n)
+# API v1 do to-do · Task.ia (para o n8n)
 
-Base: `{URL do Nico Task}/api/v1` — ex.: `https://tarefas.suaempresa.com.br/api/v1`
+Base: `{URL do to-do}/api/v1` — ex.: `https://tarefas.suaempresa.com.br/api/v1`
 
 ## Autenticação
 
@@ -92,7 +92,7 @@ Registra o que aconteceu. É o "conseguiu falar?".
 `resultado`: `conseguiu` ou `nao_conseguiu`.
 
 ### `POST /whatsapp/enviar`
-Responde quem escreveu, pelo WhatsApp conectado no Nico Task (Evolution Go, UAZAPI ou Evolution API). O número precisa ser de alguém da equipe; outro número recebe 403.
+Responde quem escreveu, pelo WhatsApp conectado no to-do (Evolution Go, UAZAPI ou Evolution API). O número precisa ser de alguém da equipe; outro número recebe 403.
 ```json
 { "telefone": "5585988887777@s.whatsapp.net", "texto": "Anotei: #12 concluída.", "atraso_ms": 2000 }
 ```
@@ -106,7 +106,7 @@ Baixa o áudio, imagem ou PDF que a pessoa mandou e devolve `{ "base64Data": "..
 - **Evolution Go**: precisa de `mensagem` (o `data.Message` do webhook; só as chaves `audioMessage`, `imageMessage` e `documentMessage` são usadas).
 - **UAZAPI** e **Evolution API**: basta o `id` da mensagem.
 
-## Avisos que o próprio Nico Task manda
+## Avisos que o próprio to-do manda
 
 Com o WhatsApp conectado em **Ajustes → WhatsApp** (ou pelo `.env`), o servidor manda sozinho:
 

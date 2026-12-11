@@ -42,8 +42,8 @@ export function AuthTela({ primeiraConta, aoEntrar }: { primeiraConta: boolean; 
         <div className="auth-marca">
           <Logo tamanho={44} />
           <div>
-            <strong>Central de Tarefas IA</strong>
-            <span>Nico Task</span>
+            <strong>to-do</strong>
+            <span>Task.ia</span>
           </div>
           <span className="auth-selo">
             <ShieldCheck size={12} /> Conexão protegida

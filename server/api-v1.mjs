@@ -81,7 +81,7 @@ function autor(req) {
   const tel = req.body?.telefone ?? req.query?.telefone;
   if (!normalizarTelefone(tel)) throw new ErroHttp(400, 'Informe o telefone de quem está falando.');
   const p = pessoaPorTelefone(tel);
-  if (!p) throw new ErroHttp(403, 'Esse número não está cadastrado na equipe do Nico Task.', { cadastrado: false });
+  if (!p) throw new ErroHttp(403, 'Esse número não está cadastrado na equipe do to-do.', { cadastrado: false });
   return { id: p.id, name: p.name, role: p.role, phone: p.phone };
 }
 
@@ -304,9 +304,9 @@ export function rotasApiV1() {
     res.status(201).json({ ok: true, tarefa: resp, mensagem: `Andamento registrado na tarefa ${resp.codigo}.` });
   });
 
-  // ─── WhatsApp pelo Nico Task ──────────────────────────────────────────────
+  // ─── WhatsApp pelo to-do ──────────────────────────────────────────────
   // O n8n responde e baixa mídia por aqui: quem conhece o provedor (Evolution Go, UAZAPI,
-  // Evolution API) e o token é só o Nico Task. Só fala com quem é da equipe.
+  // Evolution API) e o token é só o to-do. Só fala com quem é da equipe.
 
   /** Responde quem escreveu. O número é o da conversa, conferido contra a equipe. */
   r.post('/whatsapp/enviar', async (req, res) => {
@@ -314,7 +314,7 @@ export function rotasApiV1() {
     const texto = String(req.body?.texto ?? '').trim();
     if (!texto) throw new ErroHttp(400, 'Informe o texto.');
     if (texto.length > 4096) throw new ErroHttp(400, 'Texto grande demais (máximo 4096 caracteres).');
-    if (!whatsappConfigurado()) throw new ErroHttp(503, 'WhatsApp não conectado no Nico Task (Ajustes → WhatsApp).');
+    if (!whatsappConfigurado()) throw new ErroHttp(503, 'WhatsApp não conectado no to-do (Ajustes → WhatsApp).');
     const atrasoMs = Math.min(5000, Math.max(0, Number(req.body?.atraso_ms) || 0));
     const numero = normalizarTelefone(req.body.telefone);
     const r2 = await enviarTexto(numero, texto, { atrasoMs });
@@ -326,7 +326,7 @@ export function rotasApiV1() {
   r.post('/whatsapp/midia', async (req, res) => {
     autor(req);
     const c = conexaoAtual();
-    if (!c) throw new ErroHttp(503, 'WhatsApp não conectado no Nico Task (Ajustes → WhatsApp).');
+    if (!c) throw new ErroHttp(503, 'WhatsApp não conectado no to-do (Ajustes → WhatsApp).');
     const b = req.body || {};
     const tipo = ['audio', 'imagem', 'documento'].includes(b.tipo) ? b.tipo : null;
     const id = b.id ? String(b.id).slice(0, 200) : null;

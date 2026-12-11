@@ -1,13 +1,13 @@
-# Nico Task no WhatsApp (n8n)
+# to-do · Task.ia no WhatsApp (n8n)
 
-O arquivo `nico-task-whatsapp.json` é o fluxo do **Agente Nico**. Ele recebe as mensagens da **Evolution Go**, da **UAZAPI** ou da **Evolution API (v2)** (reconhece sozinho qual é), descobre quem está falando, entende texto, áudio, imagem e PDF, e cria, lista e atualiza tarefas pela API v1 do Nico Task (`docs/api-n8n.md`).
+O arquivo `nico-task-whatsapp.json` é o fluxo do **Agente Nico**. Ele recebe as mensagens da **Evolution Go**, da **UAZAPI** ou da **Evolution API (v2)** (reconhece sozinho qual é), descobre quem está falando, entende texto, áudio, imagem e PDF, e cria, lista e atualiza tarefas pela API v1 do to-do (`docs/api-n8n.md`).
 
-Quem manda os avisos (tarefa nova, resumo da manhã, resumo do fim do dia) é o **próprio Nico Task**. O n8n só responde a quem escreve, e até a resposta e o download de áudio/imagem/PDF passam pelo Nico Task: o token do WhatsApp fica só lá, nunca no n8n.
+Quem manda os avisos (tarefa nova, resumo da manhã, resumo do fim do dia) é o **próprio to-do**. O n8n só responde a quem escreve, e até a resposta e o download de áudio/imagem/PDF passam pelo to-do: o token do WhatsApp fica só lá, nunca no n8n.
 
 ## 1. Importar
 
 1. No n8n: **Workflows → Import from File** → escolha `nico-task-whatsapp.json`.
-2. Abra o nó **Config** e troque `nico_url` pelo endereço do seu Nico Task (ex.: `https://tarefas.suaempresa.com.br`, sem `/api/v1` e sem barra no final).
+2. Abra o nó **Config** e troque `nico_url` pelo endereço do seu to-do (ex.: `https://tarefas.suaempresa.com.br`, sem `/api/v1` e sem barra no final).
 
 ## 2. Credenciais
 
@@ -15,24 +15,24 @@ Nenhuma chave vem no arquivo. Crie ou escolha as credenciais abaixo e selecione 
 
 | Credencial | Tipo no n8n | Como preencher | Nós |
 |---|---|---|---|
-| **Nico Task API** | Header Auth | No Nico Task, como Diretor: **Ajustes → Integração n8n → gerar token** (ele aparece uma vez só). No n8n: Name = `Authorization`, Value = `Bearer ` + o token. | `contexto`, `listar_tarefas`, `ver_tarefa`, `criar_tarefa`, `atualizar_tarefa`, `mudar_status`, `registrar_andamento`, `baixarAudio`, `baixarPdf`, `baixarImagem`, `enviarTexto`, `avisarErro` |
+| **to-do Task.ia API** | Header Auth | No to-do, como Diretor: **Ajustes → Integração n8n → gerar token** (ele aparece uma vez só). No n8n: Name = `Authorization`, Value = `Bearer ` + o token. | `contexto`, `listar_tarefas`, `ver_tarefa`, `criar_tarefa`, `atualizar_tarefa`, `mudar_status`, `registrar_andamento`, `baixarAudio`, `baixarPdf`, `baixarImagem`, `enviarTexto`, `avisarErro` |
 | **OpenAI** | OpenAI | Sua chave da OpenAI, cadastrada só na credencial. | `OpenAI Chat Model`, `transcreverAudio`, `analisarImagem` |
 | **Redis** (no arquivo: "Redis NiA") | Redis | Seu Redis. | `pushRedis`, `getRedis`, `deleteRedis`, `Memória Redis` |
 
-Não existe credencial de WhatsApp no n8n: a conexão (provedor, endereço e token) fica em **Ajustes → WhatsApp** do Nico Task.
+Não existe credencial de WhatsApp no n8n: a conexão (provedor, endereço e token) fica em **Ajustes → WhatsApp** do to-do.
 
 ## 3. Ligar o webhook da instância
 
-Primeiro conecte a instância no Nico Task (**Ajustes → WhatsApp**) e use **Enviar teste** para ver que ela manda. Depois:
+Primeiro conecte a instância no to-do (**Ajustes → WhatsApp**) e use **Enviar teste** para ver que ela manda. Depois:
 
 1. Salve e **ative** o workflow.
 2. Abra o nó **Webhook** e copie a **Production URL**.
-3. Cole essa URL no webhook **da mesma instância** conectada no Nico Task (é ela que manda as respostas):
+3. Cole essa URL no webhook **da mesma instância** conectada no to-do (é ela que manda as respostas):
 
 **Evolution Go**
 - No Manager, abra a instância e configure o webhook com essa URL, assinando o evento **MESSAGE** (`Message`). Pela API é o `POST /instance/connect` com `webhookUrl` e `subscribe: ["MESSAGE"]` (header `apikey` = token da instância).
 - Não use o `WEBHOOK_URL` global do servidor se ele tiver outras instâncias: aí todas mandariam mensagens para este fluxo.
-- Se o servidor estiver com `WEBHOOK_FILES=true` sem MinIO, a mídia vem em base64 dentro do webhook. O fluxo não usa esse base64 (o Nico Task baixa de novo), então pode deixar desligado para o webhook ficar leve.
+- Se o servidor estiver com `WEBHOOK_FILES=true` sem MinIO, a mídia vem em base64 dentro do webhook. O fluxo não usa esse base64 (o to-do baixa de novo), então pode deixar desligado para o webhook ficar leve.
 
 **UAZAPI**
 - No painel, cole a URL no webhook da instância, evento de **mensagens**. Se der, marque para não mandar as mensagens enviadas pela própria API.
@@ -53,7 +53,7 @@ O fluxo reconhece o formato sozinho. Mensagens que não são de conversa (status
 
 ## 5. Checklist de teste
 
-Antes, cadastre no Nico Task (Equipe) os celulares do Diretor e de pelo menos um gestor.
+Antes, cadastre no to-do (Equipe) os celulares do Diretor e de pelo menos um gestor.
 
 - [ ] Do celular de um **gestor**, mande `minhas tarefas` → vem a lista dele, com os códigos (`#12`).
 - [ ] Do celular do **Diretor**, mande `cria tarefa pra Ana ligar pro fornecedor amanhã` → confirma "Tarefa #N criada para a Ana, prazo …", a tarefa aparece no painel na caixa de entrada da Ana, e a Ana recebe o aviso (se os avisos estiverem ligados em Ajustes).
@@ -68,8 +68,8 @@ Antes, cadastre no Nico Task (Equipe) os celulares do Diretor e de pelo menos um
 ## Problemas comuns
 
 - **Nada acontece**: veja em *Executions* se o webhook chegou. Se não chegou, confira a URL de produção no webhook da instância e se o workflow está ativo. Se chegou e parou no `deveResponder?`, abra o `global_var`: `provedor` vazio quer dizer que o formato não foi reconhecido.
-- **Recebe mas não responde (erro em `enviarTexto`)**: 503 = WhatsApp não conectado em Ajustes do Nico Task; 502 = o provedor recusou (confira a conexão em Ajustes → WhatsApp → Verificar conexão).
-- **Áudio/imagem "não consegui entender"**: veja o `baixarAudio`/`baixarImagem`. O webhook precisa vir da mesma instância conectada no Nico Task.
-- **Para no nó `contexto` com erro 401**: token errado ou revogado. Gere outro em Ajustes e atualize a credencial "Nico Task API" (o valor precisa começar com `Bearer `).
-- **Para no `cadastrado?`**: o telefone que chegou não bate com nenhum da equipe. Confira o número cadastrado no Nico Task (com DDD).
+- **Recebe mas não responde (erro em `enviarTexto`)**: 503 = WhatsApp não conectado em Ajustes do to-do; 502 = o provedor recusou (confira a conexão em Ajustes → WhatsApp → Verificar conexão).
+- **Áudio/imagem "não consegui entender"**: veja o `baixarAudio`/`baixarImagem`. O webhook precisa vir da mesma instância conectada no to-do.
+- **Para no nó `contexto` com erro 401**: token errado ou revogado. Gere outro em Ajustes e atualize a credencial "to-do Task.ia API" (o valor precisa começar com `Bearer `).
+- **Para no `cadastrado?`**: o telefone que chegou não bate com nenhum da equipe. Confira o número cadastrado no to-do (com DDD).
 - **Responde "Tive um probleminha"**: o agente falhou (normalmente credencial OpenAI). Abra a execução e veja o nó `Agente Nico`.

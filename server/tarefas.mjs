@@ -387,7 +387,7 @@ export function semearBoasVindas(userId) {
   const dono = { id: userId, role: 'ceo' };
   const base = hoje();
   const boasVindas = criarTarefaSilenciosa(dono, {
-    title: 'Bem-vindo(a) ao Nico Task 👋',
+    title: 'Bem-vindo(a) ao to-do · Task.ia 👋',
     notes:
       'Aqui ficam as demandas da equipe. Clique numa tarefa para ver os detalhes, registrar tentativas ("conseguiu falar?") e acompanhar o andamento.',
     status: 'todo',

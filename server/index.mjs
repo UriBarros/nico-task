@@ -87,7 +87,7 @@ export function iniciar() {
   const host = process.env.HOST || '127.0.0.1';
   const porta = Number(process.env.PORT) || 4190;
   app.listen(porta, host, () => {
-    console.log(`\n  Nico Task — Central de Tarefas IA`);
+    console.log(`\n  to-do · Task.ia`);
     console.log(`  Painel:   http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${porta}`);
     console.log(`  Banco:    ${DB_PATH}`);
     console.log(`  Fuso:     ${FUSO}`);

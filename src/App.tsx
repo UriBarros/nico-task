@@ -22,7 +22,7 @@ import { AjustesView } from './views/AjustesView';
 import { PerfilView } from './views/PerfilView';
 import { ReuniaoView } from './views/ReuniaoView';
 
-const TITULO_APP = 'Central de Tarefas IA';
+const TITULO_APP = 'to-do · Task.ia';
 
 type Boot = { fase: 'carregando' } | { fase: 'fora'; primeiraConta: boolean } | { fase: 'dentro' } | { fase: 'erro'; msg: string };
 
@@ -41,7 +41,7 @@ export default function App() {
         setBoot({ fase: 'fora', primeiraConta: e.precisaPrimeiraConta });
       }
     } catch {
-      setBoot({ fase: 'erro', msg: 'Não consegui falar com o servidor do Nico Task.' });
+      setBoot({ fase: 'erro', msg: 'Não consegui falar com o servidor do to-do.' });
     }
   }, []);
 

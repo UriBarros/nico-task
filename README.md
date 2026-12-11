@@ -1,6 +1,6 @@
-# Nico Task
+# to-do · Task.ia
 
-Central de tarefas do Diretor para os gestores das lojas, com cobrança pelo WhatsApp.
+Tarefas do Diretor para os gestores das lojas, com cobrança pelo WhatsApp.
 
 O Diretor passa a tarefa, o gestor recebe o aviso no WhatsApp e responde por lá ou pelo painel. Nas tarefas de contato fica registrado se ele **conseguiu falar ou não**, com o histórico de cada tentativa.
 

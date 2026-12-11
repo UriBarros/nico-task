@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Central de Tarefas IA (Nico Task). O banco fica no volume /app/data.
+# to-do · Task.ia. O banco fica no volume /app/data.
 
 FROM node:24-bookworm-slim AS build
 WORKDIR /app

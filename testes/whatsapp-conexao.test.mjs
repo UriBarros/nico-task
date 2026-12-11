@@ -175,7 +175,7 @@ test('rotas de Ajustes: só o Diretor mexe e o token nunca aparece', async () =>
   assert.equal(r.status, 400);
 });
 
-test('API v1 do n8n: responde e baixa mídia pela conexão do Nico Task', async () => {
+test('API v1 do n8n: responde e baixa mídia pela conexão do to-do', async () => {
   let cookie = '';
   const painel = async (metodo, rota, corpo) => {
     const r = await fetch(BASE + rota, {

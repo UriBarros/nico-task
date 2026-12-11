@@ -28,11 +28,11 @@ test('estrutura: ligações apontam para nós que existem e nada de segredo no a
   assert.equal(fluxo.active, false);
 });
 
-test('respostas e mídia vão pelo Nico Task, com a credencial do Nico', () => {
+test('respostas e mídia vão pelo to-do, com a credencial do Nico', () => {
   for (const nome of ['enviarTexto', 'avisarErro', 'baixarAudio', 'baixarPdf', 'baixarImagem', 'contexto']) {
     const n = no(nome);
     assert.match(n.parameters.url, /nico_url.*\/api\/v1\//, nome);
-    assert.equal(n.credentials?.httpHeaderAuth?.name, 'Nico Task API', nome);
+    assert.equal(n.credentials?.httpHeaderAuth?.name, 'to-do Task.ia API', nome);
     assert.ok(!/uazapi|apikey|token/i.test(JSON.stringify(n.parameters)), `${nome} não fala direto com o provedor`);
   }
   assert.match(no('enviarTexto').parameters.url, /\/whatsapp\/enviar$/);

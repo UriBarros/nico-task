@@ -111,7 +111,7 @@ function WhatsApp({ wa, aoMudar }: { wa: ConexaoWhatsApp; aoMudar: (wa: ConexaoW
       } else {
         const r = await api.delete<{ whatsapp: ConexaoWhatsApp }>('/api/ajustes/whatsapp');
         aoMudar(r.whatsapp);
-        toast.ok(r.whatsapp.configurado ? 'Conexão do painel removida: voltou a valer a do .env' : 'WhatsApp desconectado do Nico Task');
+        toast.ok(r.whatsapp.configurado ? 'Conexão do painel removida: voltou a valer a do .env' : 'WhatsApp desconectado do to-do');
       }
     } catch (e) {
       toast.erro(mensagemDeErro(e));

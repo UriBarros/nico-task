@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Nico Task — Central de Tarefas IA: demandas do CEO para os gestores, com cobrança pelo WhatsApp.",
+  "description": "to-do · Task.ia: demandas do Diretor para os gestores, com cobrança pelo WhatsApp.",
   "license": "MIT",
   "scripts": {
     "dev": "node scripts/dev.mjs",
