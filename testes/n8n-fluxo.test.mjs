@@ -22,6 +22,7 @@ test('estrutura: ligações apontam para nós que existem e nada de segredo no a
   }
   const texto = JSON.stringify(fluxo);
   assert.ok(!/sk-[A-Za-z0-9_-]{10,}/.test(texto), 'chave OpenAI no arquivo');
+  assert.ok(!/sk-ant-[A-Za-z0-9_-]{10,}/.test(texto), 'chave Anthropic no arquivo');
   assert.ok(!/nt_[A-Za-z0-9_-]{10,}/.test(texto), 'token do Nico no arquivo');
   assert.ok(!/openai_apikey/i.test(texto));
   assert.ok(!/Bearer [A-Za-z0-9]/.test(texto), 'Bearer com valor escrito');
@@ -29,14 +30,14 @@ test('estrutura: ligações apontam para nós que existem e nada de segredo no a
 });
 
 test('respostas e mídia vão pelo to-do, com a credencial do Nico', () => {
-  for (const nome of ['enviarTexto', 'avisarErro', 'baixarAudio', 'baixarPdf', 'baixarImagem', 'contexto']) {
+  for (const nome of ['enviarTexto', 'avisarErro', 'baixarPdf', 'baixarImagem', 'contexto']) {
     const n = no(nome);
     assert.match(n.parameters.url, /nico_url.*\/api\/v1\//, nome);
     assert.equal(n.credentials?.httpHeaderAuth?.name, 'to-do Task.ia API', nome);
     assert.ok(!/uazapi|apikey|token/i.test(JSON.stringify(n.parameters)), `${nome} não fala direto com o provedor`);
   }
   assert.match(no('enviarTexto').parameters.url, /\/whatsapp\/enviar$/);
-  assert.match(no('baixarAudio').parameters.url, /\/whatsapp\/midia$/);
+  assert.match(no('baixarImagem').parameters.url, /\/whatsapp\/midia$/);
   assert.ok(JSON.stringify(no('deveResponder?').parameters).includes('provedor'));
 });
 
@@ -123,4 +124,26 @@ test('Evolution API (v2) e UAZAPI continuam sendo lidas', () => {
   r = lerWebhook({ event: 'Connected', data: {} });
   assert.equal(r.provedor, '');
   assert.equal(r.tipo, '');
+});
+
+test('IA: Claude no agente e na imagem, sem OpenAI e sem parâmetros que o Claude recusa', () => {
+  const texto = JSON.stringify(fluxo);
+  assert.ok(!/openAi|lmChatOpenAi/.test(texto), 'sobrou nó da OpenAI');
+  const chat = no('Claude (Anthropic)');
+  assert.equal(chat.type, '@n8n/n8n-nodes-langchain.lmChatAnthropic');
+  assert.equal(chat.parameters.model.value, 'claude-opus-5');
+  for (const campo of ['temperature', 'topK', 'topP', 'thinking', 'thinkingBudget']) assert.ok(!(campo in chat.parameters.options), campo);
+  assert.deepEqual(fluxo.connections['Claude (Anthropic)'].ai_languageModel[0][0].node, 'Agente Nico');
+  const img = no('analisarImagem');
+  assert.equal(img.type, '@n8n/n8n-nodes-langchain.anthropic');
+  assert.equal(img.parameters.modelId.value, 'claude-opus-5-5');
+  assert.equal(img.credentials.anthropicApi.name, 'Anthropic');
+  // áudio vai direto ao getMessage, que pede para escrever
+  assert.equal(fluxo.connections.routerMessageType.main[1][0].node, 'getMessage');
+  const rodar = (tipo, d) => new Function('$', '$input', no('getMessage').parameters.jsCode)(
+    () => ({ first: () => ({ json: { tipo, mensagem: '' } }) }),
+    { first: () => ({ json: d }) },
+  )[0].json.mensagem;
+  assert.match(rodar('audio', {}), /escrever/);
+  assert.match(rodar('imagem', { content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: 'Uma nota fiscal' }] }), /Uma nota fiscal/);
 });

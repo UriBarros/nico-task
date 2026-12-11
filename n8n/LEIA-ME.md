@@ -15,8 +15,8 @@ Nenhuma chave vem no arquivo. Crie ou escolha as credenciais abaixo e selecione 
 
 | Credencial | Tipo no n8n | Como preencher | Nós |
 |---|---|---|---|
-| **to-do Task.ia API** | Header Auth | No to-do, como Diretor: **Ajustes → Integração n8n → gerar token** (ele aparece uma vez só). No n8n: Name = `Authorization`, Value = `Bearer ` + o token. | `contexto`, `listar_tarefas`, `ver_tarefa`, `criar_tarefa`, `atualizar_tarefa`, `mudar_status`, `registrar_andamento`, `baixarAudio`, `baixarPdf`, `baixarImagem`, `enviarTexto`, `avisarErro` |
-| **OpenAI** | OpenAI | Sua chave da OpenAI, cadastrada só na credencial. | `OpenAI Chat Model`, `transcreverAudio`, `analisarImagem` |
+| **to-do Task.ia API** | Header Auth | No to-do, como Diretor: **Ajustes → Integração n8n → gerar token** (ele aparece uma vez só). No n8n: Name = `Authorization`, Value = `Bearer ` + o token. | `contexto`, `listar_tarefas`, `ver_tarefa`, `criar_tarefa`, `atualizar_tarefa`, `mudar_status`, `registrar_andamento`, `baixarPdf`, `baixarImagem`, `enviarTexto`, `avisarErro` |
+| **Anthropic** | Anthropic | Sua chave da API da Anthropic (console.anthropic.com → API Keys), cadastrada só na credencial. | `Claude (Anthropic)`, `analisarImagem` |
 | **Redis** (no arquivo: "Redis NiA") | Redis | Seu Redis. | `pushRedis`, `getRedis`, `deleteRedis`, `Memória Redis` |
 
 Não existe credencial de WhatsApp no n8n: a conexão (provedor, endereço e token) fica em **Ajustes → WhatsApp** do to-do.
@@ -46,7 +46,8 @@ O fluxo reconhece o formato sozinho. Mensagens que não são de conversa (status
 
 - Ignora mensagens enviadas por nós, grupos e tipos sem conteúdo (figurinha, reação).
 - Chama `GET /api/v1/contexto`. Número fora da equipe (`cadastrado: false`) não recebe resposta.
-- Áudio é transcrito, imagem é descrita e PDF é lido. Tudo vira texto.
+- Imagem é descrita pelo Claude e PDF é lido; tudo vira texto. O Claude não ouve áudio: quando chega um, o Nico pede para a pessoa escrever.
+- Modelos: o agente usa `claude-opus-5` e a imagem usa `claude-opus-5-5`. O nó de chat do n8n 2.7.5 sempre manda o raciocínio desligado, e o Claude Opus 5.5 e o Sonnet 5.5 recusam isso; por isso o agente fica no Opus 5. Para gastar menos, `claude-haiku-5-5` também funciona nesse nó.
 - Mensagens seguidas em até 8 segundos são juntadas (buffer no Redis) e recebem uma resposta só.
 - O agente usa as ferramentas da API. O **telefone** de quem fala vai sempre do webhook: a IA não escolhe o número. Diretor e gestor seguem as mesmas permissões do painel.
 - A resposta é quebrada nas linhas em branco e enviada em mensagens curtas.
@@ -69,7 +70,7 @@ Antes, cadastre no to-do (Equipe) os celulares do Diretor e de pelo menos um ges
 
 - **Nada acontece**: veja em *Executions* se o webhook chegou. Se não chegou, confira a URL de produção no webhook da instância e se o workflow está ativo. Se chegou e parou no `deveResponder?`, abra o `global_var`: `provedor` vazio quer dizer que o formato não foi reconhecido.
 - **Recebe mas não responde (erro em `enviarTexto`)**: 503 = WhatsApp não conectado em Ajustes do to-do; 502 = o provedor recusou (confira a conexão em Ajustes → WhatsApp → Verificar conexão).
-- **Áudio/imagem "não consegui entender"**: veja o `baixarAudio`/`baixarImagem`. O webhook precisa vir da mesma instância conectada no to-do.
+- **Imagem "não consegui ver"**: veja o `baixarImagem` e o `analisarImagem`. O webhook precisa vir da mesma instância conectada no to-do.
 - **Para no nó `contexto` com erro 401**: token errado ou revogado. Gere outro em Ajustes e atualize a credencial "to-do Task.ia API" (o valor precisa começar com `Bearer `).
 - **Para no `cadastrado?`**: o telefone que chegou não bate com nenhum da equipe. Confira o número cadastrado no to-do (com DDD).
-- **Responde "Tive um probleminha"**: o agente falhou (normalmente credencial OpenAI). Abra a execução e veja o nó `Agente Nico`.
+- **Responde "Tive um probleminha"**: o agente falhou (normalmente a credencial Anthropic, ou falta de crédito na conta da Anthropic). Abra a execução e veja o nó `Agente Nico`.
