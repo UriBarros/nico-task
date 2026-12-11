@@ -79,7 +79,7 @@ export function Ray() {
         aria-expanded={aberto}
         title="Ray, sua assistente"
       >
-        {aberto ? <X size={22} /> : <Logo tamanho={42} />}
+        {aberto ? <X size={22} /> : <Logo tamanho={42} sombra={false} />}
       </button>
     </>
   );
@@ -207,7 +207,7 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
         {mensagens.length === 0 && !pensando && (
           <div className="ray-boas-vindas">
             <span className="ray-boas-vindas-avatar" aria-hidden="true">
-              <Logo tamanho={64} />
+              <Logo tamanho={64} sombra={false} />
             </span>
             <p>
               <strong>
@@ -260,7 +260,7 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
     <section className="ray-painel" role="dialog" aria-label="Chat com a Ray">
       <header className="ray-cabeca">
         <span className="ray-avatar" aria-hidden="true">
-          <Logo tamanho={34} animado={false} />
+          <Logo tamanho={34} animado={false} sombra={false} />
           <i className="ray-online" />
         </span>
         <div className="ray-titulo">
