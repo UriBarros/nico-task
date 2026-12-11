@@ -12,6 +12,7 @@ import { ligarAvisos, iniciarAgendador } from './whatsapp.mjs';
 import { conexaoPublica } from './conexao-whatsapp.mjs';
 import { ligarGoogle, googleConfigurado } from './google.mjs';
 import { FUSO } from './datas.mjs';
+import { iniciarCopias } from './copias.mjs';
 
 const DIST = path.join(RAIZ, 'dist');
 
@@ -81,6 +82,7 @@ export function iniciar() {
   ligarAvisos();
   ligarGoogle();
   iniciarAgendador();
+  iniciarCopias();
   const app = criarApp();
   const host = process.env.HOST || '127.0.0.1';
   const porta = Number(process.env.PORT) || 4190;

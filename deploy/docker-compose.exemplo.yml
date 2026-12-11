@@ -22,6 +22,8 @@ services:
       - "127.0.0.1:4190:4190" # só o proxy da própria máquina enxerga
     volumes:
       - dados:/app/data
+      - copias:/app/copias # uma cópia do banco por dia, guarda as 14 últimas
 
 volumes:
   dados:
+  copias:

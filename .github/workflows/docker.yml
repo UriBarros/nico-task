@@ -1,6 +1,8 @@
 name: build-and-push
 
-# A cada push na main: gera a imagem ghcr.io/uribarros/nico-task (tags sha-xxxxxxx e latest).
+# A cada push na main: roda os testes, gera a imagem ghcr.io/uribarros/nico-task (tags sha-xxxxxxx e latest)
+# e, se o segredo DEPLOY_WEBHOOK existir, avisa o servidor para trocar para a versão nova.
+# Teste falhou = nada é gerado nem publicado.
 
 on:
   push:
@@ -17,7 +19,22 @@ env:
   IMAGE: ghcr.io/uribarros/nico-task
 
 jobs:
+  testes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
   build:
+    needs: [testes]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -54,3 +71,21 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy:
+    # Troca a versão em produção pelo gatilho (webhook) do servidor. O endereço fica só no segredo do GitHub.
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Atualizar produção
+        env:
+          DEPLOY_WEBHOOK: ${{ secrets.DEPLOY_WEBHOOK }}
+        run: |
+          if [ -z "$DEPLOY_WEBHOOK" ]; then
+            echo "Sem o segredo DEPLOY_WEBHOOK: a imagem foi gerada, mas a produção não foi atualizada."
+            exit 0
+          fi
+          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          curl -fsS -o /dev/null -X POST "${DEPLOY_WEBHOOK}?tag=sha-${SHORT_SHA}"
+          echo "Produção avisada para usar sha-${SHORT_SHA}."
