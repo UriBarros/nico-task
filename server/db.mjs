@@ -172,6 +172,15 @@ const MIGRACOES = [
     synced_at TEXT NOT NULL
   );
   `,
+  // v4: foto de perfil (fora da tabela users para não carregar a imagem em toda consulta de pessoas)
+  `
+  CREATE TABLE user_photos (
+    user_id    TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    image      BLOB NOT NULL,
+    mime       TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  `,
 ];
 
 function migrar() {

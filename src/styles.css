@@ -1444,6 +1444,21 @@ svg.texto-suave {
   height: 46px;
   font-size: 16px;
 }
+.avatar-xl {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+}
+.avatar-com-foto {
+  overflow: hidden;
+  background: var(--rebaixo);
+}
+.avatar-com-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .av-0 {
   background: var(--pastel-lilas);
   color: var(--pastel-lilas-ink);
@@ -3373,74 +3388,233 @@ svg.texto-suave {
 /* ================= Equipe ================= */
 .pessoas-grade {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
 }
 
+/* Cada cartão puxa o tom pastel do próprio avatar */
 .pessoa-cartao {
+  --tom: var(--pastel-lilas);
+  --tom-suave: var(--pastel-lilas-soft);
+  --tom-tinta: var(--pastel-lilas-ink);
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 18px;
-  border-radius: var(--raio-card);
+  padding: 8px 8px 12px;
+  border-radius: 24px;
   border: 1px solid var(--linha);
   background: var(--superficie);
   box-shadow: var(--sombra-card);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
+.pessoa-cartao:hover {
+  transform: translateY(-2px);
+  border-color: var(--linha-forte);
+  box-shadow: var(--sombra-elevada);
+}
+.pessoa-cartao.tom-1 { --tom: var(--pastel-coral); --tom-suave: var(--pastel-coral-soft); --tom-tinta: var(--pastel-coral-ink); }
+.pessoa-cartao.tom-2 { --tom: var(--pastel-azul); --tom-suave: var(--pastel-azul-soft); --tom-tinta: var(--pastel-azul-ink); }
+.pessoa-cartao.tom-3 { --tom: var(--pastel-menta); --tom-suave: var(--pastel-menta-soft); --tom-tinta: var(--pastel-menta-ink); }
+.pessoa-cartao.tom-4 { --tom: var(--pastel-sol); --tom-suave: var(--pastel-sol-soft); --tom-tinta: var(--pastel-sol-ink); }
 
 .pessoa-cartao.inativa {
-  opacity: 0.6;
+  opacity: 0.62;
+  filter: grayscale(0.5);
 }
 
-.pessoa-cartao header {
+/* Topo: faixa suave com a foto e o nome */
+.pc-topo {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--tom-suave), var(--superficie) 140%);
 }
-
-.pessoa-cartao header > div {
+.pc-topo .avatar {
+  box-shadow: 0 0 0 4px var(--superficie), 0 6px 16px -6px rgba(17, 19, 24, 0.25);
+}
+.pc-quem {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   gap: 6px;
   min-width: 0;
 }
-
-.pessoa-cartao h3 {
-  width: 100%;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.pessoa-cartao h3 small {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--tinta-3);
-}
-
-.pessoa-cartao dl {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 6px 10px;
-  font-size: 13px;
-}
-
-.pessoa-cartao dt {
-  color: var(--tinta-3);
-  font-weight: 600;
-}
-
-.pessoa-cartao dd {
+.pc-quem h3 {
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
-
-.pessoa-cartao footer {
+.pc-selos {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+.pc-papel,
+.pc-selo {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: var(--raio-pilula);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.pc-papel {
+  background: var(--tom);
+  color: var(--tom-tinta);
+}
+.pc-papel-diretor {
+  background: var(--acao);
+  color: var(--acao-texto);
+}
+.pc-selo {
+  background: var(--superficie);
+  color: var(--tinta-2);
+  border: 1px solid var(--linha);
+}
+.pc-selo-off {
+  color: var(--erro);
+}
+
+/* Números da pessoa */
+.pc-numeros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 8px;
+}
+.pc-numeros > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--rebaixo);
+}
+.pc-numeros strong {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pc-numeros span {
+  font-size: 12px;
+  color: var(--tinta-3);
+  font-weight: 600;
+}
+.pc-numeros .pc-perigo {
+  background: var(--erro-suave);
+}
+.pc-numeros .pc-perigo strong,
+.pc-numeros .pc-perigo span {
+  color: var(--erro);
+}
+
+/* Contatos com ícone */
+.pc-contatos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0 12px;
+  list-style: none;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+.pc-contatos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.pc-contatos li svg {
+  flex-shrink: 0;
+  color: var(--tinta-3);
+}
+.pc-contatos li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pc-contatos .pc-alerta,
+.pc-contatos .pc-alerta svg {
+  color: var(--alerta);
+}
+.pc-contatos .pc-ok svg {
+  color: var(--ok);
+}
+.pc-contatos .pc-suave {
+  color: var(--tinta-3);
+}
+
+/* Ações: botões leves lado a lado */
+.pc-acoes {
+  display: flex;
+  gap: 6px;
+  margin: 2px 8px 0;
   padding-top: 12px;
-  border-top: 1px solid var(--linha);
+  border-top: 1px dashed var(--linha);
+}
+.pc-acao {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tinta-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.pc-acao:hover {
+  background: var(--hover);
+  color: var(--tinta-1);
+}
+.pc-acao:focus-visible {
+  outline: 2px solid var(--azul-eletrico);
+  outline-offset: 2px;
+}
+.pc-acao-perigo:hover {
+  background: var(--erro-suave);
+  color: var(--erro);
+}
+
+/* Foto no Meu perfil */
+.foto-perfil {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 18px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--rebaixo);
+}
+.foto-perfil-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.foto-perfil-texto small {
+  color: var(--tinta-3);
+  font-size: 12.5px;
+}
+.foto-perfil-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
 }
 
 /* ================= Ajustes ================= */

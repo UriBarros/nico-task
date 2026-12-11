@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
-import { CalendarDays, RefreshCw, Unplug } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CalendarDays, Camera, RefreshCw, Trash2, Unplug } from 'lucide-react';
 import type { Eu } from '../types';
 import { api, mensagemDeErro } from '../lib/api';
 import { definirEu, recarregarPessoas, useEstado } from '../lib/store';
 import { toast } from '../lib/toast';
 import { telefoneBonito } from '../lib/rotulos';
 import { useCarregar } from '../lib/useCarregar';
+import { prepararFoto } from '../lib/foto';
+import { Avatar } from '../components/Kit';
 
 export function PerfilView() {
   const { eu } = useEstado();
@@ -129,6 +131,71 @@ function GoogleAgenda() {
   );
 }
 
+/** Foto de perfil: aparece na Equipe, nas tarefas e na barra lateral. */
+function FotoPerfil({ eu }: { eu: Eu }) {
+  const { pessoas } = useEstado();
+  const temFoto = Boolean(pessoas.find((p) => p.id === eu.id)?.foto);
+  const entrada = useRef<HTMLInputElement>(null);
+  const [ocupado, setOcupado] = useState(false);
+
+  const enviar = async (arquivo: File | undefined) => {
+    if (!arquivo) return;
+    setOcupado(true);
+    try {
+      const imagem = await prepararFoto(arquivo);
+      await api.put('/api/eu/foto', { imagem });
+      await recarregarPessoas();
+      toast.ok('Foto atualizada');
+    } catch (e) {
+      toast.erro(mensagemDeErro(e));
+    } finally {
+      setOcupado(false);
+      if (entrada.current) entrada.current.value = '';
+    }
+  };
+
+  const remover = async () => {
+    if (!confirm('Remover sua foto? No lugar dela voltam as suas iniciais.')) return;
+    setOcupado(true);
+    try {
+      await api.delete('/api/eu/foto');
+      await recarregarPessoas();
+      toast.ok('Foto removida');
+    } catch (e) {
+      toast.erro(mensagemDeErro(e));
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  return (
+    <div className="foto-perfil">
+      <Avatar id={eu.id} nome={eu.name} tamanho="xl" />
+      <div className="foto-perfil-texto">
+        <strong>Foto de perfil</strong>
+        <small>Aparece para a equipe nas tarefas e na tela Equipe. JPG, PNG ou WebP.</small>
+        <div className="foto-perfil-acoes">
+          <button type="button" className="btn btn-p" disabled={ocupado} onClick={() => entrada.current?.click()}>
+            <Camera size={14} /> {temFoto ? 'Trocar foto' : 'Anexar foto'}
+          </button>
+          {temFoto && (
+            <button type="button" className="btn btn-p btn-quieto" disabled={ocupado} onClick={() => void remover()}>
+              <Trash2 size={14} /> Remover
+            </button>
+          )}
+        </div>
+      </div>
+      <input
+        ref={entrada}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        onChange={(e) => void enviar(e.target.files?.[0])}
+      />
+    </div>
+  );
+}
+
 function Dados({ eu }: { eu: Eu }) {
   const [nome, setNome] = useState(eu.name);
   const [telefone, setTelefone] = useState(eu.phone ? telefoneBonito(eu.phone) : '');
@@ -150,6 +217,7 @@ function Dados({ eu }: { eu: Eu }) {
         <h2>Seus dados</h2>
         <span>{eu.email}</span>
       </header>
+      <FotoPerfil eu={eu} />
       <form
         className="form"
         onSubmit={(e) => {

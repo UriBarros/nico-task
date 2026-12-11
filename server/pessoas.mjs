@@ -3,6 +3,7 @@ import { hashSenha, problemaNaSenha, emailValido, derrubarSessoes } from './auth
 import { ErroHttp, normalizarTelefone, variantesTelefone, semAcento, textoLimpo } from './comum.mjs';
 import { semearBoasVindas } from './tarefas.mjs';
 import { conectadosAoGoogle } from './google.mjs';
+import { versoesDasFotos } from './fotos.mjs';
 
 const PAPEIS = ['ceo', 'gestor'];
 
@@ -25,9 +26,10 @@ export function buscarPessoa(id) {
 export function listarPessoas(quem) {
   const rows = db.prepare('SELECT * FROM users ORDER BY role = \'ceo\' DESC, active DESC, name COLLATE NOCASE').all();
   const google = conectadosAoGoogle();
+  const fotos = versoesDasFotos();
   return rows.map((r) => {
     const completa = quem.role === 'ceo' || r.id === quem.id;
-    const p = publica(r, completa);
+    const p = { ...publica(r, completa), foto: fotos.get(r.id) || null };
     return completa ? { ...p, google: google.has(r.id) } : p;
   });
 }

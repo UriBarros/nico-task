@@ -40,6 +40,7 @@ import {
   textoResumoFimDia,
   textoCobrancaSemanal,
 } from './whatsapp.mjs';
+import { salvarFoto, apagarFoto, fotoDe } from './fotos.mjs';
 import { conexaoAtual, conexaoPublica, salvarConexao, removerConexao, verificarConexao } from './conexao-whatsapp.mjs';
 import {
   googleConfigurado,
@@ -148,6 +149,24 @@ export function rotasDoPainel() {
 
   // ─── Equipe ───────────────────────────────────────────────────────────────
   r.get('/pessoas', (req, res) => res.json({ pessoas: listarPessoas(req.pessoa) }));
+
+  // Foto de perfil: qualquer pessoa logada vê; cada um troca só a sua.
+  r.get('/pessoas/:id/foto', (req, res) => {
+    const f = fotoDe(String(req.params.id));
+    if (!f) return res.status(404).json({ error: 'Sem foto.' });
+    res.setHeader('Content-Type', f.mime);
+    // O endereço leva ?v=<versão>: quando a foto muda, o endereço muda.
+    res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+    res.send(Buffer.from(f.image));
+  });
+  r.put('/eu/foto', (req, res) => {
+    salvarFoto(req.pessoa.id, req.body?.imagem);
+    res.json({ pessoas: listarPessoas(req.pessoa) });
+  });
+  r.delete('/eu/foto', (req, res) => {
+    apagarFoto(req.pessoa.id);
+    res.json({ pessoas: listarPessoas(req.pessoa) });
+  });
   r.post('/pessoas', exigirCeo, (req, res) => res.status(201).json({ pessoa: criarPessoa(req.body || {}) }));
   r.patch('/pessoas/:id', exigirCeo, (req, res) => {
     res.json({ pessoa: atualizarPessoa(req.pessoa, req.params.id, req.body || {}) });

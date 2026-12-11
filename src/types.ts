@@ -67,6 +67,8 @@ export interface Pessoa {
   created_at?: string;
   /** Conectou o Google Agenda (só aparece para o Diretor e para a própria pessoa) */
   google?: boolean;
+  /** Versão da foto de perfil (muda quando a foto muda), ou null sem foto */
+  foto?: string | null;
 }
 
 export interface Eu {

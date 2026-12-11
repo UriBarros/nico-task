@@ -212,3 +212,36 @@ test('evento da tarefa: descrição com prioridade e código', () => {
   assert.match(ev.description, /Prioridade: Alta/);
   assert.match(ev.description, /Código: #7/);
 });
+
+test('foto de perfil: cada um troca a sua, todos veem, e só imagem de verdade entra', async () => {
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 7)]);
+  const dataUrl = (b, tipo = 'image/jpeg') => `data:${tipo};base64,${b.toString('base64')}`;
+
+  // Sem foto: a lista traz foto null e o endereço dá 404
+  let r = await diretor('GET', '/api/pessoas');
+  assert.equal(r.json.pessoas.find((p) => p.id === ids.ana).foto, null);
+  assert.equal((await diretor('GET', `/api/pessoas/${ids.ana}/foto`)).status, 404);
+
+  // Recusa o que não é imagem, mesmo dizendo que é
+  r = await ana('PUT', '/api/eu/foto', { imagem: dataUrl(Buffer.from('<script>alert(1)</script>')) });
+  assert.equal(r.status, 400);
+  r = await ana('PUT', '/api/eu/foto', { imagem: 'https://exemplo.com/foto.jpg' });
+  assert.equal(r.status, 400);
+  r = await ana('PUT', '/api/eu/foto', { imagem: dataUrl(Buffer.concat([jpeg, Buffer.alloc(141 * 1024)])) });
+  assert.equal(r.status, 413);
+
+  // Aceita JPEG, e o Diretor vê a foto da Ana
+  r = await ana('PUT', '/api/eu/foto', { imagem: dataUrl(jpeg) });
+  assert.equal(r.status, 200);
+  const versao = r.json.pessoas.find((p) => p.id === ids.ana).foto;
+  assert.ok(versao);
+  r = await diretor('GET', `/api/pessoas/${ids.ana}/foto?v=${versao}`);
+  assert.equal(r.status, 200);
+
+  // Sem login não vê
+  assert.equal((await cliente()('GET', `/api/pessoas/${ids.ana}/foto`)).status, 401);
+
+  // Remove
+  r = await ana('DELETE', '/api/eu/foto');
+  assert.equal(r.json.pessoas.find((p) => p.id === ids.ana).foto, null);
+});

@@ -4,18 +4,28 @@ import { CalendarDays, Check, Flag, X } from 'lucide-react';
 import type { Prioridade, Tarefa } from '../types';
 import { PRIORIDADES, PRIORITY_LABELS, iniciais } from '../lib/rotulos';
 import { diaDaSemana, hoje, rotuloData, somarDias } from '../lib/datas';
+import { useEstado } from '../lib/store';
 
 // ─── Avatar ─────────────────────────────────────────────────────────────────
-function corDe(id: string) {
+export function corDe(id: string) {
   let h = 0;
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return h % 5;
 }
 
-export function Avatar({ id, nome, tamanho = 'p' }: { id: string; nome: string; tamanho?: 'p' | 'm' | 'g' }) {
+/** Foto de perfil quando a pessoa tem; se não tiver (ou não carregar), as iniciais. */
+export function Avatar({ id, nome, tamanho = 'p' }: { id: string; nome: string; tamanho?: 'p' | 'm' | 'g' | 'xl' }) {
+  const { pessoas } = useEstado();
+  const foto = pessoas.find((p) => p.id === id)?.foto ?? null;
+  const [falhou, setFalhou] = useState<string | null>(null);
+  const comFoto = Boolean(foto) && falhou !== foto;
   return (
-    <span className={`avatar av-${corDe(id)} avatar-${tamanho}`} title={nome} aria-label={nome}>
-      {iniciais(nome)}
+    <span className={`avatar av-${corDe(id)} avatar-${tamanho}${comFoto ? ' avatar-com-foto' : ''}`} title={nome} aria-label={nome}>
+      {comFoto ? (
+        <img src={`/api/pessoas/${encodeURIComponent(id)}/foto?v=${foto}`} alt="" decoding="async" onError={() => setFalhou(foto)} />
+      ) : (
+        iniciais(nome)
+      )}
     </span>
   );
 }

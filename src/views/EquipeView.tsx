@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { KeyRound, Pencil, Phone, Plus, Power, UserPlus } from 'lucide-react';
+import { CalendarDays, KeyRound, Mail, Pencil, Phone, Plus, Power, UserPlus } from 'lucide-react';
 import type { Papel, Pessoa } from '../types';
 import { api, mensagemDeErro } from '../lib/api';
 import { recarregarPessoas, useEstado } from '../lib/store';
 import { toast } from '../lib/toast';
 import { estaAtrasada } from '../lib/filtros';
 import { telefoneBonito } from '../lib/rotulos';
-import { Avatar, Modal, Vazio } from '../components/Kit';
+import { Avatar, Modal, Vazio, corDe } from '../components/Kit';
 
 type Edicao = { modo: 'nova' } | { modo: 'editar'; p: Pessoa } | { modo: 'senha'; p: Pessoa } | null;
 
@@ -48,38 +48,54 @@ export function EquipeView() {
           const dela = tarefas.filter((t) => t.assignee_id === p.id && t.status !== 'done');
           const atrasadas = dela.filter((t) => estaAtrasada(t)).length;
           return (
-            <article key={p.id} className={`pessoa-cartao ${p.active ? '' : 'inativa'}`}>
-              <header>
-                <Avatar id={p.id} nome={p.name} tamanho="g" />
-                <div>
-                  <h3>
-                    {p.name} {p.id === eu.id && <small>(você)</small>}
-                  </h3>
-                  <span className={`selo ${p.role === 'ceo' ? 'selo-escuro' : ''}`}>{p.role === 'ceo' ? 'Diretor' : 'Gestor'}</span>
-                  {!p.active && <span className="selo">Desativado</span>}
+            <article key={p.id} className={`pessoa-cartao tom-${corDe(p.id)} ${p.active ? '' : 'inativa'}`}>
+              <header className="pc-topo">
+                <Avatar id={p.id} nome={p.name} tamanho="xl" />
+                <div className="pc-quem">
+                  <h3>{p.name}</h3>
+                  <div className="pc-selos">
+                    <span className={`pc-papel ${p.role === 'ceo' ? 'pc-papel-diretor' : ''}`}>{p.role === 'ceo' ? 'Diretor' : 'Gestor'}</span>
+                    {p.id === eu.id && <span className="pc-selo">você</span>}
+                    {!p.active && <span className="pc-selo pc-selo-off">desativado</span>}
+                  </div>
                 </div>
               </header>
-              <dl>
-                <dt>E-mail</dt>
-                <dd>{p.email}</dd>
-                <dt>WhatsApp</dt>
-                <dd>{p.phone ? telefoneBonito(p.phone) : <span className="texto-alerta">sem número (não recebe avisos)</span>}</dd>
-                <dt>Google Agenda</dt>
-                <dd>{p.google ? 'conectada' : <span className="texto-suave">não conectada</span>}</dd>
-                <dt>Tarefas</dt>
-                <dd>
-                  {dela.length} em aberto{atrasadas > 0 && <span className="texto-perigo"> · {atrasadas} atrasada{atrasadas > 1 ? 's' : ''}</span>}
-                </dd>
-              </dl>
-              <footer>
-                <button type="button" className="btn btn-p" onClick={() => setEdicao({ modo: 'editar', p })}>
+
+              <div className="pc-numeros">
+                <div>
+                  <strong>{dela.length}</strong>
+                  <span>em aberto</span>
+                </div>
+                <div className={atrasadas > 0 ? 'pc-perigo' : ''}>
+                  <strong>{atrasadas}</strong>
+                  <span>{atrasadas === 1 ? 'atrasada' : 'atrasadas'}</span>
+                </div>
+              </div>
+
+              <ul className="pc-contatos">
+                <li title={p.email}>
+                  <Mail size={15} aria-hidden="true" />
+                  <span>{p.email}</span>
+                </li>
+                <li className={p.phone ? '' : 'pc-alerta'}>
+                  <Phone size={15} aria-hidden="true" />
+                  <span>{p.phone ? telefoneBonito(p.phone) : 'Sem WhatsApp: não recebe avisos'}</span>
+                </li>
+                <li className={p.google ? 'pc-ok' : 'pc-suave'}>
+                  <CalendarDays size={15} aria-hidden="true" />
+                  <span>{p.google ? 'Google Agenda conectada' : 'Google Agenda não conectada'}</span>
+                </li>
+              </ul>
+
+              <footer className="pc-acoes">
+                <button type="button" className="pc-acao" onClick={() => setEdicao({ modo: 'editar', p })}>
                   <Pencil size={14} /> Editar
                 </button>
-                <button type="button" className="btn btn-p btn-quieto" onClick={() => setEdicao({ modo: 'senha', p })}>
+                <button type="button" className="pc-acao" onClick={() => setEdicao({ modo: 'senha', p })}>
                   <KeyRound size={14} /> Senha
                 </button>
                 {p.id !== eu.id && (
-                  <button type="button" className="btn btn-p btn-quieto" onClick={() => void alternarAtivo(p)}>
+                  <button type="button" className={`pc-acao ${p.active ? 'pc-acao-perigo' : ''}`} onClick={() => void alternarAtivo(p)}>
                     <Power size={14} /> {p.active ? 'Desativar' : 'Reativar'}
                   </button>
                 )}
