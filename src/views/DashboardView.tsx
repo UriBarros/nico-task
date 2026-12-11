@@ -61,8 +61,9 @@ export function DashboardView() {
 
   const porPessoa = useMemo(() => {
     const seteDias = somarDias(base, -6);
+    // Desenvolvedor tem acesso de Diretor, mas não é cobrado: fica fora do placar
     return pessoas
-      .filter((p) => p.active)
+      .filter((p) => p.active && p.cargo !== 'desenvolvedor')
       .map((p) => {
         const dela = tarefas.filter((t) => t.assignee_id === p.id);
         const abertas = dela.filter((t) => t.status !== 'done');
