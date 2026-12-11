@@ -39,8 +39,6 @@
 
   --azul-eletrico: #4f6bff;
   --lima: #d8f852;
-  /* Rosto da Ray: lima sobre carvão no claro, carvão sobre lima no escuro */
-  --ray-rosto: var(--lima);
 
   --ok: #059669;
   --ok-suave: #e6f9f0;
@@ -83,7 +81,6 @@
 }
 
 [data-theme='dark'] {
-  --ray-rosto: #111215;
   --fundo: #111215;
   --sidebar-bg: #15161a;
   --superficie: #1c1e24;
@@ -4508,21 +4505,21 @@ a.sb-eu.ativo {
   right: 22px;
   bottom: 22px;
   z-index: 1040;
-  width: 58px;
-  height: 58px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
-  border: 0;
+  border: 1px solid var(--linha);
   display: grid;
   place-items: center;
-  background: var(--acao);
-  color: var(--ray-rosto);
+  padding: 0;
+  background: var(--superficie);
+  color: var(--tinta-1);
   box-shadow: 0 10px 28px rgba(10, 12, 16, 0.22), 0 2px 6px rgba(10, 12, 16, 0.12);
   cursor: pointer;
   transition: transform 160ms ease, background 160ms ease;
 }
 
 .ray-botao:hover {
-  background: var(--acao-hover);
   transform: translateY(-2px);
 }
 
@@ -4570,26 +4567,16 @@ body:has(.ray-botao) .toaster {
 
 .ray-avatar {
   position: relative;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
   display: inline-grid;
   place-items: center;
-  background: var(--acao);
-  color: var(--ray-rosto);
   flex: none;
-}
-
-.ray-avatar-p {
-  width: 24px;
-  height: 24px;
 }
 
 /* Bolinha verde de "online" */
 .ray-online {
   position: absolute;
-  right: -1px;
-  bottom: -1px;
+  right: 0;
+  bottom: 2px;
   width: 11px;
   height: 11px;
   border-radius: 50%;
@@ -4597,32 +4584,9 @@ body:has(.ray-botao) .toaster {
   border: 2px solid var(--superficie);
 }
 
-/* Os olhos piscam de vez em quando */
-.rosto-ray-olhos {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ray-piscar 5.5s infinite;
-}
-
-@keyframes ray-piscar {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.12);
-  }
-}
-
 .ray-boas-vindas-avatar {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--acao);
-  color: var(--ray-rosto);
 }
 
 .ray-boas-vindas p strong {
@@ -4781,8 +4745,7 @@ body:has(.ray-botao) .toaster {
 
 @media (prefers-reduced-motion: reduce) {
   .ray-pensando span,
-  .ray-painel,
-  .rosto-ray-olhos {
+  .ray-painel {
     animation: none;
   }
   .ray-botao:hover {

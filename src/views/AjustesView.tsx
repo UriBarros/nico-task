@@ -6,7 +6,7 @@ import { useCarregar } from '../lib/useCarregar';
 import { toast } from '../lib/toast';
 import { quandoFoi } from '../lib/datas';
 import { Carregando, Interruptor, Modal } from '../components/Kit';
-import { RostoRay } from '../components/Ray';
+import { Logo } from '../components/Logo';
 
 type IdProvedor = 'evolution_go' | 'uazapi' | 'evolution';
 
@@ -362,10 +362,7 @@ function PainelRay({ nico, aoMudar }: { nico: ConfigNico; aoMudar: (n: ConfigNic
     <section className="painel">
       <header className="painel-cabeca">
         <h2>
-          <span className="ray-avatar ray-avatar-p" aria-hidden="true">
-            <RostoRay tamanho={16} />
-          </span>{' '}
-          Ray (assistente com IA)
+          <Logo tamanho={22} animado={false} /> Ray (assistente com IA)
         </h2>
         {nico.configurado ? <span className="selo selo-ok">Ligado · Claude</span> : <span className="selo selo-alerta">Desligado</span>}
       </header>

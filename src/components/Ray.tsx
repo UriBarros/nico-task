@@ -8,22 +8,10 @@ import { primeiroNome } from '../lib/rotulos';
 import { quandoFoi } from '../lib/datas';
 import { toast } from '../lib/toast';
 import { Carregando } from './Kit';
+import { Logo } from './Logo';
 
-// Ray: a assistente com IA. Fica num botão no canto inferior direito de todas as telas;
+// Ray: a assistente com IA. O rosto dela é o mesmo personagem da logo do to-do. Fica num botão no canto inferior direito de todas as telas;
 // o clique abre o chat. A mesma Ray atende no WhatsApp (a conversa é uma só).
-
-/** O rosto da Ray: dois olhos (que piscam de vez em quando) e um sorriso. Usa a cor do texto. */
-export function RostoRay({ tamanho = 24 }: { tamanho?: number }) {
-  return (
-    <svg className="rosto-ray" width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <g className="rosto-ray-olhos" fill="currentColor">
-        <rect x="7" y="7.5" width="2.6" height="4.4" rx="1.3" />
-        <rect x="14.4" y="7.5" width="2.6" height="4.4" rx="1.3" />
-      </g>
-      <path d="M7.4 14.6c1.2 1.6 2.8 2.4 4.6 2.4s3.4-.8 4.6-2.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 interface Mensagem {
   id: string;
@@ -91,7 +79,7 @@ export function Ray() {
         aria-expanded={aberto}
         title="Ray, sua assistente"
       >
-        {aberto ? <X size={22} /> : <RostoRay tamanho={30} />}
+        {aberto ? <X size={22} /> : <Logo tamanho={42} />}
       </button>
     </>
   );
@@ -219,7 +207,7 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
         {mensagens.length === 0 && !pensando && (
           <div className="ray-boas-vindas">
             <span className="ray-boas-vindas-avatar" aria-hidden="true">
-              <RostoRay tamanho={34} />
+              <Logo tamanho={64} />
             </span>
             <p>
               <strong>
@@ -272,7 +260,7 @@ function PainelRay({ aoFechar }: { aoFechar: () => void }) {
     <section className="ray-painel" role="dialog" aria-label="Chat com a Ray">
       <header className="ray-cabeca">
         <span className="ray-avatar" aria-hidden="true">
-          <RostoRay tamanho={22} />
+          <Logo tamanho={34} animado={false} />
           <i className="ray-online" />
         </span>
         <div className="ray-titulo">
