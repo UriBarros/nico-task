@@ -15,7 +15,7 @@ import {
   listarChecklist,
 } from './tarefas.mjs';
 import { whatsappConfigurado } from './whatsapp.mjs';
-import { clientePorNome } from './clientes.mjs';
+import { clientePorNome, ehNomeReservado } from './clientes.mjs';
 
 // Diretor, Desenvolvedor (mesmo acesso do Diretor) ou Gestor
 export function nomeDoPapel(u) {
@@ -161,9 +161,9 @@ function camposDaEntrada(b, { criando }) {
   if (b.responsavel !== undefined && b.responsavel !== null && b.responsavel !== '') {
     c.assignee_id = resolverPessoa(b.responsavel).id;
   }
-  // Cliente / loja pelo nome: acha (ou cria) o cliente. "sem cliente" tira.
+  // Cliente / loja pelo nome: acha (ou cria) o cliente. "sem cliente" ou "todos" tira.
   if (b.cliente !== undefined && b.cliente !== null && b.cliente !== '') {
-    c.client_id = chave(b.cliente) === 'sem_cliente' ? null : clientePorNome(b.cliente).id;
+    c.client_id = ehNomeReservado(b.cliente) ? null : clientePorNome(b.cliente).id;
   }
   return c;
 }

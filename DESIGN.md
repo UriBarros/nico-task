@@ -67,7 +67,7 @@ Use sempre o token, nunca o hex solto.
 - **Mono do sistema** só para código e chaves (`code`).
 - Corpo de 15px. Apoio e ajuda de 13,5–14px. Rótulo de 12px em maiúsculas com +0,06 a +0,08em. Nada abaixo de 12px, exceto as quatro exceções com o porquê escrito no CSS: bolinha de contador, iniciais do avatar pequeno e calendário no celular.
 - Números sempre `tabular-nums` (classe `.num`).
-- Fora da escala, de propósito: o número-herói (96px, 72px no celular) e o instrumento (28px).
+- Fora da escala, de propósito: o número do instrumento (28px).
 
 ## 4. Componentes
 
@@ -75,7 +75,7 @@ Use sempre o token, nunca o hex solto.
 - **Campo:** mesma altura e raio do botão, fundo `--superficie`, borda `--linha`, e o foco pinta a borda e o anel de `--foco`.
 - **Painel:** raio `--raio-card` (20px), borda de 1px **e** sombra quase invisível (`--sombra-card`). Cabeçalho com `h2` à esquerda e nota à direita. Nunca painel dentro de painel.
 - **Chip / selo:** pílula de 12px com fundo suave e tinta do mesmo tom.
-- **Instrumentos** (`<Instrumentos>` em `Kit.tsx`): números de apoio sem caixa e sem ícone. Em linha, separados por fio (Reunião), ou em coluna, como extrato (Dashboard).
+- **Instrumentos** (`<Instrumentos>` em `Kit.tsx`): números de apoio sem caixa e sem ícone, em linha e separados por fio (Reunião).
 - **Tabela:** cabeçalho em rótulo maiúsculo, número alinhado à direita, linha inteira clicável.
 - **Gaveta:** a tarefa abre numa gaveta lateral. Modal só para criar e confirmar.
 - **Estado vazio:** diz o que vai aparecer ali e como fazer aparecer.
@@ -85,7 +85,6 @@ Use sempre o token, nunca o hex solto.
 - Barra lateral de 274px (92px recolhida), que vira gaveta até 1024px.
 - Espaço em base 8, com 4px só dentro de componente pequeno.
 - Ritmo: 16px quando o assunto continua e 32px quando muda (Dashboard).
-- Arranjos com tensão: 5/7 (placar e "Pede atenção") e 7/5 (gráfico e extrato).
 - Camadas numa escala só: `--camada-barra` 10, `-menu` 20, `-flutuante` 30, `-gaveta` 40, `-modal` 50, `-popover` 60, `-aviso` 70.
 - Movimento de 120 a 260ms em propriedades específicas. Toda animação some com `prefers-reduced-motion`. A logo animada é a única animação contínua, por decisão de marca.
 
@@ -100,8 +99,8 @@ Cada tela tem uma estrutura dominante (tabela 6.8). Duas telas com a mesma forma
 ### 6.3 Números
 O número que manda na tela é grande e fica sozinho. Os de apoio viram instrumento: rótulo pequeno em maiúsculas, número `tabular-nums` e um detalhe curto. Comparação cabe em uma linha.
 
-### 6.4 Um bloco cheio na cor de ação por tela
-No Dashboard é o placar de atrasadas. Fora isso, a ação só aparece em botão principal e item ativo.
+### 6.4 Pouca coisa por tela
+O usuário pediu o mais simples possível: cada tela mostra só o que leva a uma ação. Gráfico, número de enfeite e resumo repetido não entram. A cor de ação aparece em botão principal e item ativo.
 
 ### 6.5 Ícones
 Só `lucide-react`, com traço uniforme. Emoji como ícone, nunca; no texto de uma tarefa, o conteúdo é da pessoa.
@@ -119,7 +118,7 @@ Onde cabe um número, um selo ou um botão, não vai parágrafo.
 
 | Tela | Estrutura dominante | Por quê |
 |---|---|---|
-| Dashboard | Placar: o número de atrasadas gigante, ao lado do que pede atenção | Em 5 segundos o Diretor vê quanto e quem cobrar |
+| Dashboard | Lista do que pede atenção, depois a tabela da equipe (só Diretor e Desenvolvedor) e a de clientes | O Diretor abre para saber o que cobrar e de quem; nada além disso |
 | Tarefas (Hoje, Caixa de entrada, 7 dias, Todas) | Lista agrupada por prazo | Tarefa é linha que se marca, não cartão |
 | Kanban | Colunas por status | Arrastar é mudar o status |
 | Calendário | Grade do mês | Prazo é data |
@@ -137,6 +136,6 @@ Obrigatória em toda tarefa que mexe em tela. Só commitar depois de passar.
 2. Subir uma cópia de teste com banco descartável: `NICO_DATA_DIR` apontando para uma pasta fora do projeto e `NICO_WHATSAPP_FALSO=1`. Nunca use o banco real nem crie usuário de teste em produção.
 3. Criar a primeira conta e alguns gestores e tarefas de exemplo. A senha fica fora do git.
 4. Abrir a tela mexida em 360, 390 e 1440px, no claro e no escuro.
-5. Rodar o `scripts/medir-no-navegador.js` da skill no console. A meta é zero contraste ruim, zero rolagem horizontal e toque de 44px no celular.
+5. Rodar o `scripts/medir-no-navegador.js` da skill no console. A meta é zero contraste ruim, zero rolagem horizontal e toque de 44px no celular. A rolagem lateral se confere com `innerWidth === visualViewport.width` no celular: elemento absoluto que escapa de uma área com rolagem estica a página sem aparecer no `scrollWidth` do body.
 6. Comparar com a parte 6 e com a lista anti-IA da skill.
 7. Corrigir e repetir até não sobrar falha. Prints não vão para o repositório.

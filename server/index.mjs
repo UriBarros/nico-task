@@ -14,6 +14,7 @@ import { conexaoPublica } from './conexao-whatsapp.mjs';
 import { ligarGoogle, googleConfigurado } from './google.mjs';
 import { FUSO } from './datas.mjs';
 import { iniciarCopias } from './copias.mjs';
+import { limparClientesReservados } from './clientes.mjs';
 
 const DIST = path.join(RAIZ, 'dist');
 
@@ -93,6 +94,8 @@ export function criarApp() {
 }
 
 export function iniciar() {
+  const soltos = limparClientesReservados();
+  if (soltos) console.log(`[clientes] ${soltos} cliente(s) com nome de filtro (ex.: "Todos os clientes") desativado(s); as demandas deles ficaram sem cliente.`);
   ligarAvisos();
   ligarGoogle();
   iniciarAgendador();

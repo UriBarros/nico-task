@@ -62,10 +62,6 @@
   --esfera-urgente: #d0672f;
   --esfera-circunstancial: #8a76c4;
 
-  /* Gráfico: uma série só */
-  --grafico: #7d8596;
-  --grafico-hoje: #111318;
-
   --fonte-titulo: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --fonte-texto: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --fonte-codigo: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
@@ -144,9 +140,6 @@
   --esfera-importante: #74c493;
   --esfera-urgente: #e59a62;
   --esfera-circunstancial: #ab98dc;
-
-  --grafico: #737a88;
-  --grafico-hoje: #d8f852;
 
   --sombra-card: 0 4px 14px -4px rgba(0, 0, 0, 0.35);
   --sombra-elevada: 0 16px 36px -10px rgba(0, 0, 0, 0.6);
@@ -1379,6 +1372,25 @@ svg.texto-suave {
 .painel-rodape {
   margin: 10px 2px 0;
   font-size: 13px;
+}
+
+.painel-rodape-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tinta-2);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.painel-rodape-link:hover {
+  color: var(--tinta-1);
 }
 
 .chip-prio.prio-low {
@@ -3205,75 +3217,7 @@ svg.texto-suave {
   color: var(--tinta-3);
 }
 
-/* Dashboard: o placar. Um número gigante (o único bloco na cor de ação) ao lado da
-   lista do que pede atenção; o resto vira instrumento, sem caixa nem ícone. */
-.placar {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 16px;
-  align-items: stretch;
-}
-
-.placar-destaque {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 248px;
-  padding: 24px 28px 28px;
-  border-radius: var(--raio-card);
-  background: var(--acao);
-  color: var(--acao-texto);
-}
-
-.sobrelinha {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.placar-numero {
-  margin-top: auto;
-  font-family: var(--fonte-titulo);
-  /* Fora da escala de propósito: é a única coisa gigante da tela. */
-  font-size: 96px;
-  font-weight: 750;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-}
-
-.placar-contexto {
-  font-size: 15px;
-}
-
-.placar-acao {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  margin-top: 12px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--raio-controle);
-  background: var(--acao-texto);
-  color: var(--acao);
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-  transition: transform 160ms ease;
-}
-
-.placar-acao:hover {
-  transform: translateY(-1px);
-}
-
-.placar-acao:focus-visible {
-  outline: 2px solid var(--acao-texto);
-  outline-offset: 2px;
-}
-
-/* Instrumentos: números de apoio. Em linha separados por fio; em coluna, como extrato. */
+/* Instrumentos: números de apoio em linha, separados por fio. */
 .instrumentos {
   display: flex;
   flex-wrap: wrap;
@@ -3312,7 +3256,7 @@ svg.texto-suave {
 
 .instrumento strong {
   font-family: var(--fonte-titulo);
-  font-size: 28px; /* número de apoio: abaixo do número-herói (96px), acima do título de painel */
+  font-size: 28px; /* número de apoio: acima do título de painel, abaixo do título da tela */
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -3327,126 +3271,10 @@ svg.texto-suave {
   color: var(--erro);
 }
 
-.instrumentos-coluna {
-  flex-direction: column;
-}
-
-/* Extrato: rótulo e detalhe à esquerda, número à direita. */
-.instrumentos-coluna .instrumento {
-  display: grid;
-  flex: none;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 16px;
-  row-gap: 2px;
-  align-items: center;
-  padding: 14px 0;
-  border-left: 0;
-  border-top: 1px solid var(--linha);
-}
-
-.instrumentos-coluna .instrumento:first-child {
-  padding-top: 4px;
-  border-top: 0;
-}
-
-.instrumentos-coluna .instrumento dd {
-  display: contents;
-}
-
-.instrumentos-coluna .instrumento strong {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-
-.instrumentos-coluna .instrumento small {
-  grid-column: 1;
-  grid-row: 2;
-}
-
-.dash-grade {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 12px;
-  align-items: start;
-}
-
-.grafico {
-  position: relative;
-}
-
-.grafico svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.grafico-grade {
-  stroke: var(--linha);
-  stroke-width: 1;
-}
-
-.grafico-eixo {
-  fill: var(--tinta-3);
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.grafico-eixo.forte {
-  fill: var(--tinta-1);
-  font-weight: 750;
-}
-
-.grafico-alvo {
-  fill: transparent;
-  cursor: pointer;
-}
-
-.grafico-alvo.on {
-  fill: var(--hover);
-}
-
-.grafico-barra {
-  fill: var(--grafico);
-  pointer-events: none;
-}
-
-.grafico-barra.hoje {
-  fill: var(--grafico-hoje);
-}
-
-.grafico-valor {
-  fill: var(--tinta-1);
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-.grafico-dica {
-  position: absolute;
-  top: 0;
-  transform: translate(-50%, -6px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 6px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--linha);
-  background: var(--superficie);
-  box-shadow: var(--sombra-elevada);
-  font-size: 13px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.grafico-dica small {
-  font-size: 12px;
-  color: var(--tinta-3);
-}
-
 .tabela-rolagem {
+  /* relative: prende o texto de leitor de tela (.sr-only, absoluto) dentro da rolagem;
+     sem isso ele escapa e estica a página no celular */
+  position: relative;
   overflow-x: auto;
   margin: 0 -8px;
 }
@@ -4029,9 +3857,6 @@ svg.texto-suave {
 
 /* ================= Telas médias e estreitas ================= */
 @media (max-width: 1200px) {
-  .dash-grade {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .busca {
     width: 220px;
   }
@@ -4132,17 +3957,6 @@ svg.texto-suave {
   }
   .topbar-theme-pill {
     margin-left: auto;
-  }
-  .placar {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .placar-destaque {
-    min-height: 0;
-    padding: 20px 20px 24px;
-  }
-  .placar-numero {
-    margin-top: 8px;
-    font-size: 72px;
   }
   .instrumento {
     flex-basis: calc(50% - 1px);
@@ -4625,7 +4439,6 @@ a.sb-eu.ativo {
 .ray-botao:hover {
   transform: translateY(-2px);
 }
-
 
 .ray-botao:focus-visible {
   outline: 3px solid var(--foco);

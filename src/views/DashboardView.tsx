@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { ArrowRight, Hourglass, PhoneOff, Store } from 'lucide-react';
-import { nomeDoPapel, type Tarefa } from '../types';
+import { nomeDoPapel } from '../types';
 import { useEstado } from '../lib/store';
 import { definirUi, useUi } from '../lib/ui';
 import { navegar } from '../lib/router';
 import { daPessoa, estaAtrasada } from '../lib/filtros';
-import { SEMANA_CURTA, diaDaSemana, diaDe, dataCurta, hoje, quandoFoi, somarDias } from '../lib/datas';
-import { Avatar, Carregando, Instrumentos, Vazio } from '../components/Kit';
+import { diaDe, hoje, quandoFoi, somarDias } from '../lib/datas';
+import { Avatar, Carregando, Vazio } from '../components/Kit';
 import { TaskRow } from '../components/TaskRow';
 
 export function DashboardView() {
@@ -17,23 +17,10 @@ export function DashboardView() {
   const dados = useMemo(() => {
     const minhas = daPessoa(tarefas, filtroPessoa, eu, filtroCliente);
     const abertas = minhas.filter((t) => t.status !== 'done');
-    const atrasadas = abertas.filter((t) => estaAtrasada(t, base));
-    const diaFeita = (t: Tarefa) => (t.status === 'done' && t.completed_at ? diaDe(t.completed_at) : null);
-    const feitasHoje = minhas.filter((t) => diaFeita(t) === base).length;
-    const inicioSemana = somarDias(base, -6);
-    // Entregas da semana: das tarefas com prazo nos últimos 7 dias, quantas foram concluídas
-    const comPrazoNaSemana = minhas.filter((t) => t.due_date && t.due_date >= inicioSemana && t.due_date <= base);
-    const entregues = comPrazoNaSemana.filter((t) => t.status === 'done').length;
-    const dias = Array.from({ length: 7 }, (_, i) => {
-      const dia = somarDias(inicioSemana, i);
-      return { dia, n: minhas.filter((t) => diaFeita(t) === dia).length };
-    });
-    const atencao = abertas
+    const todasAtencao = abertas
       .filter((t) => estaAtrasada(t, base) || t.last_attempt === 'fail')
-      .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999'))
-      .slice(0, 8);
-    const aguardando = abertas.filter((t) => t.status === 'waiting').length;
-    return { abertas, atrasadas, aguardando, feitasHoje, comPrazoNaSemana, entregues, dias, atencao };
+      .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999'));
+    return { atencao: todasAtencao.slice(0, 8), totalAtencao: todasAtencao.length };
   }, [tarefas, filtroPessoa, filtroCliente, eu, base]);
 
   // Demandas por cliente: respeita o filtro de pessoa, mas mostra todos os clientes
@@ -83,74 +70,31 @@ export function DashboardView() {
   if (!eu) return null;
   if (!carregado) return <Carregando />;
 
-  const pct = dados.comPrazoNaSemana.length ? Math.round((dados.entregues / dados.comPrazoNaSemana.length) * 100) : null;
 
   return (
     <div className="dashboard">
-      <div className="placar">
-        {/* O número que manda na tela: o único bloco na cor de ação. */}
-        <section className="placar-destaque" aria-labelledby="placar-rotulo">
-          <p className="sobrelinha" id="placar-rotulo">
-            Atrasadas
-          </p>
-          <strong className="placar-numero num">{dados.atrasadas.length}</strong>
-          <p className="placar-contexto">
-            {dados.atrasadas.length ? `de ${dados.abertas.length} em aberto` : `Nada atrasado. ${dados.abertas.length} em aberto.`}
-            {dados.aguardando > 0 && ` · ${dados.aguardando} aguardando cliente`}
-          </p>
-          {dados.atrasadas.length > 0 && (
-            <button type="button" className="placar-acao" onClick={() => navegar('/hoje')}>
-              Cobrar as atrasadas <ArrowRight size={16} aria-hidden="true" />
-            </button>
-          )}
-        </section>
-
-        <section className="painel">
-          <header className="painel-cabeca">
-            <h2>Pede atenção</h2>
-            <span>atrasadas ou sem conseguir falar</span>
-          </header>
-          {dados.atencao.length ? (
-            <div className="cartao-lista cartao-lista-plana">
-              {dados.atencao.map((t) => (
-                <TaskRow key={t.id} t={t} eu={eu} pessoas={pessoas} />
-              ))}
-            </div>
-          ) : (
-            <Vazio titulo="Nada travado" texto="Quando uma tarefa atrasar ou alguém não conseguir falar com o contato, ela aparece aqui." />
-          )}
-        </section>
-      </div>
-
-      <div className="dash-grade">
-        <section className="painel">
-          <header className="painel-cabeca">
-            <h2>Tarefas concluídas por dia</h2>
-            <span>últimos 7 dias</span>
-          </header>
-          <GraficoSemana dias={dados.dias} base={base} />
-        </section>
-
-        <section className="painel">
-          <header className="painel-cabeca">
-            <h2>A semana</h2>
-          </header>
-          <Instrumentos
-            coluna
-            rotulo="Números da semana"
-            itens={[
-              {
-                rotulo: 'Entregas no prazo',
-                valor: pct === null ? '—' : `${pct}%`,
-                detalhe: dados.comPrazoNaSemana.length ? `${dados.entregues} de ${dados.comPrazoNaSemana.length} com prazo` : 'nenhuma com prazo',
-              },
-              { rotulo: 'Concluídas hoje', valor: dados.feitasHoje },
-              { rotulo: 'Em aberto', valor: dados.abertas.length },
-              { rotulo: 'Aguardando cliente', valor: dados.aguardando, detalhe: dados.aguardando ? 'fora da cobrança' : undefined },
-            ]}
-          />
-        </section>
-      </div>
+      <section className="painel">
+        <header className="painel-cabeca">
+          <h2>
+            Pede atenção <span className="secao-num">{dados.totalAtencao}</span>
+          </h2>
+          <span>atrasadas ou sem conseguir falar</span>
+        </header>
+        {dados.atencao.length ? (
+          <div className="cartao-lista cartao-lista-plana">
+            {dados.atencao.map((t) => (
+              <TaskRow key={t.id} t={t} eu={eu} pessoas={pessoas} />
+            ))}
+          </div>
+        ) : (
+          <Vazio titulo="Nada travado" texto="Quando uma tarefa atrasar ou alguém não conseguir falar com o contato, ela aparece aqui." />
+        )}
+        {dados.totalAtencao > dados.atencao.length && (
+          <button type="button" className="painel-rodape painel-rodape-link" onClick={() => navegar('/hoje')}>
+            Ver as outras {dados.totalAtencao - dados.atencao.length} em Tarefas <ArrowRight size={14} aria-hidden="true" />
+          </button>
+        )}
+      </section>
 
       {eu.role === 'ceo' && (
         <section className="painel">
@@ -277,91 +221,6 @@ export function DashboardView() {
           )}
         </section>
       )}
-    </div>
-  );
-}
-
-/** Colunas finas (≤24px), topo arredondado, base reta, grade discreta, valor no hover e na tabela. */
-function GraficoSemana({ dias, base }: { dias: { dia: string; n: number }[]; base: string }) {
-  const [foco, setFoco] = useState<number | null>(null);
-  const L = 560;
-  const A = 220;
-  const margem = { t: 22, d: 8, b: 30, e: 30 };
-  const larguraUtil = L - margem.e - margem.d;
-  const alturaUtil = A - margem.t - margem.b;
-  const max = Math.max(...dias.map((d) => d.n), 0);
-  const topo = Math.max(4, Math.ceil(max / 4) * 4);
-  const ticks = [0, topo / 4, topo / 2, (3 * topo) / 4, topo];
-  const faixa = larguraUtil / dias.length;
-  const barra = Math.min(24, faixa * 0.55);
-  const y = (v: number) => margem.t + alturaUtil - (v / topo) * alturaUtil;
-  const idxMax = dias.reduce((m, d, i) => (d.n > dias[m].n ? i : m), 0);
-  const total = dias.reduce((s, d) => s + d.n, 0);
-
-  return (
-    <div className="grafico">
-      <svg viewBox={`0 0 ${L} ${A}`} role="img" aria-label={`Tarefas concluídas por dia nos últimos 7 dias: ${total} no total`}>
-        {ticks.map((v) => (
-          <g key={v}>
-            <line x1={margem.e} x2={L - margem.d} y1={y(v)} y2={y(v)} className="grafico-grade" />
-            <text x={margem.e - 8} y={y(v)} dy="0.32em" textAnchor="end" className="grafico-eixo">
-              {v}
-            </text>
-          </g>
-        ))}
-        {dias.map((d, i) => {
-          const cx = margem.e + faixa * i + faixa / 2;
-          const h = Math.max(0, y(0) - y(d.n));
-          const x = cx - barra / 2;
-          const r = Math.min(4, h, barra / 2);
-          const caminho =
-            h > 0
-              ? `M${x},${y(0)} V${y(d.n) + r} Q${x},${y(d.n)} ${x + r},${y(d.n)} H${x + barra - r} Q${x + barra},${y(d.n)} ${x + barra},${y(d.n) + r} V${y(0)} Z`
-              : '';
-          const rotular = d.n > 0 && (i === idxMax || d.dia === base);
-          return (
-            <g
-              key={d.dia}
-              onMouseEnter={() => setFoco(i)}
-              onMouseLeave={() => setFoco(null)}
-              onFocus={() => setFoco(i)}
-              onBlur={() => setFoco(null)}
-              tabIndex={0}
-              aria-label={`${SEMANA_CURTA[diaDaSemana(d.dia)]} ${dataCurta(d.dia)}: ${d.n} concluída(s)`}
-            >
-              <rect x={cx - faixa / 2} y={margem.t} width={faixa} height={alturaUtil} className={`grafico-alvo ${foco === i ? 'on' : ''}`} />
-              {caminho && <path d={caminho} className={`grafico-barra ${d.dia === base ? 'hoje' : ''}`} />}
-              {rotular && (
-                <text x={cx} y={y(d.n) - 6} textAnchor="middle" className="grafico-valor">
-                  {d.n}
-                </text>
-              )}
-              <text x={cx} y={A - 10} textAnchor="middle" className={`grafico-eixo ${d.dia === base ? 'forte' : ''}`}>
-                {d.dia === base ? 'Hoje' : SEMANA_CURTA[diaDaSemana(d.dia)]}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-      {foco !== null && (
-        <div className="grafico-dica" style={{ left: `${((margem.e + faixa * foco + faixa / 2) / L) * 100}%` }} role="status">
-          <strong>{dias[foco].n}</strong> concluída{dias[foco].n === 1 ? '' : 's'}
-          <small>
-            {SEMANA_CURTA[diaDaSemana(dias[foco].dia)]}, {dataCurta(dias[foco].dia)}
-          </small>
-        </div>
-      )}
-      <table className="sr-only">
-        <caption>Tarefas concluídas por dia</caption>
-        <tbody>
-          {dias.map((d) => (
-            <tr key={d.dia}>
-              <th scope="row">{dataCurta(d.dia)}</th>
-              <td>{d.n}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }

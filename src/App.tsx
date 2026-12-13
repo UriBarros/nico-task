@@ -138,9 +138,9 @@ function Shell({ aoSair }: { aoSair: () => void }) {
     if (filtroPessoa !== 'todos' && pessoas.length && !pessoas.some((p) => p.id === filtroPessoa)) definirUi({ filtroPessoa: 'todos' });
   }, [filtroPessoa, pessoas]);
 
-  // Cliente do filtro foi apagado ou desativado: volta para todos
+  // Cliente do filtro foi apagado ou desativado (ou era o antigo "Sem cliente"): volta para todos
   useEffect(() => {
-    if (carregado && filtroCliente !== 'todos' && filtroCliente !== 'sem' && !clientesAtivos.some((c) => c.id === filtroCliente)) {
+    if (carregado && filtroCliente !== 'todos' && !clientesAtivos.some((c) => c.id === filtroCliente)) {
       definirUi({ filtroCliente: 'todos' });
     }
   }, [carregado, filtroCliente, clientesAtivos]);
@@ -246,7 +246,6 @@ function Shell({ aoSair }: { aoSair: () => void }) {
                     {c.name}
                   </option>
                 ))}
-                <option value="sem">Sem cliente</option>
               </select>
             )}
             <div className="topbar-theme-pill" role="group" aria-label="Tema">

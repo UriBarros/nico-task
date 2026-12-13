@@ -31,13 +31,12 @@ export function Avatar({ id, nome, tamanho = 'p' }: { id: string; nome: string; 
 }
 
 // ─── Instrumentos ───────────────────────────────────────────────────────────
-// Números de apoio sem caixa e sem ícone: rótulo, número e um detalhe. Em linha (Reunião)
-// ou em coluna, como extrato (Dashboard). O número que manda na tela não entra aqui.
+// Números de apoio sem caixa e sem ícone: rótulo, número e um detalhe, em linha (Reunião).
 export type Instrumento = { rotulo: string; valor: number | string; detalhe?: string; alerta?: boolean };
 
-export function Instrumentos({ itens, rotulo, coluna = false }: { itens: Instrumento[]; rotulo: string; coluna?: boolean }) {
+export function Instrumentos({ itens, rotulo }: { itens: Instrumento[]; rotulo: string }) {
   return (
-    <dl className={`instrumentos${coluna ? ' instrumentos-coluna' : ''}`} aria-label={rotulo}>
+    <dl className="instrumentos" aria-label={rotulo}>
       {itens.map((i) => (
         <div key={i.rotulo} className={`instrumento${i.alerta ? ' instrumento-alerta' : ''}`}>
           <dt>{i.rotulo}</dt>

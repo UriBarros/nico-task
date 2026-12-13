@@ -315,3 +315,25 @@ test('cliente / loja: cria pelo nome, liga na tarefa, e só o Diretor renomeia',
   assert.equal(r.json.tarefa.client_id, null);
   assert.ok((await ana('GET', '/api/clientes')).json.clientes.some((c) => c.name === 'Mahalo Burger'));
 });
+
+test('cliente: nome de filtro ("Todos os clientes", "sem cliente") não vira cadastro, e o que já entrou é limpo', async () => {
+  for (const nome of ['Todos os clientes', 'todos', 'Sem cliente', 'TODAS AS LOJAS']) {
+    const r = await diretor('POST', '/api/clientes', { name: nome });
+    assert.equal(r.status, 400, nome);
+  }
+  const loja = (await diretor('POST', '/api/clientes', { name: 'Loja Norte' })).json.cliente;
+  assert.equal((await diretor('PATCH', `/api/clientes/${loja.id}`, { name: 'Todos os clientes' })).status, 400);
+
+  // Um "Todos os clientes" que entrou antes da trava: a limpeza desativa e solta as demandas
+  const { db } = await import('../server/db.mjs');
+  const { limparClientesReservados } = await import('../server/clientes.mjs');
+  db.prepare("INSERT INTO clients (id, name, active, created_at) VALUES ('cli-ruim', 'Todos os clientes', 1, '2026-01-01T00:00:00Z')").run();
+  const t = (await diretor('POST', '/api/tarefas', { title: 'Ligar para o contador', client_id: 'cli-ruim' })).json.tarefa;
+  assert.equal(t.client_id, 'cli-ruim');
+  assert.equal(limparClientesReservados(), 1);
+  assert.equal(limparClientesReservados(), 0);
+  const depois = (await diretor('GET', '/api/tarefas')).json.tarefas.find((x) => x.id === t.id);
+  assert.equal(depois.client_id, null);
+  const ruim = (await diretor('GET', '/api/clientes')).json.clientes.find((c) => c.id === 'cli-ruim');
+  assert.equal(ruim.active, false);
+});

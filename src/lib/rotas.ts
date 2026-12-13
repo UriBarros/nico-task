@@ -32,7 +32,7 @@ export const ROTAS: Rota[] = [
   { caminho: '/todas', titulo: 'Todas', descricao: 'Tudo o que está em aberto.', icone: List },
   { caminho: '/produtividade', titulo: 'Matriz de Eisenhower', descricao: 'Importante × urgente: o que fazer, agendar, delegar ou largar.', icone: Sparkles },
   { caminho: '/triade', titulo: 'Tríade do Tempo', descricao: 'Importante, urgente e circunstancial.', icone: Target },
-  { caminho: '/dashboard', titulo: 'Dashboard', descricao: 'Placar da equipe e da semana.', icone: BarChart3 },
+  { caminho: '/dashboard', titulo: 'Dashboard', descricao: 'O que pede atenção e como está a equipe.', icone: BarChart3 },
   { caminho: '/reuniao', titulo: 'Reunião', descricao: 'Pauta por gestor: atrasadas, entregas e combinados.', icone: ClipboardCheck, soCeo: true },
   { caminho: '/equipe', titulo: 'Equipe', descricao: 'Gestores, telefones e acessos.', icone: Users, soCeo: true },
   { caminho: '/ajustes', titulo: 'Ajustes', descricao: 'WhatsApp, lembretes e integrações.', icone: Settings, soCeo: true },
