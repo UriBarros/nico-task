@@ -164,6 +164,20 @@ test('andamento: tentativa, checklist, etiqueta e conclusão', async () => {
   assert.equal(r.json.tarefa.completed_at, null);
 });
 
+test('andamento: "resolveu" pelo painel conclui a tarefa; "não resolveu" deixa aberta', async () => {
+  let r = await ana('POST', `/api/tarefas/${ids.tarefaAna}/andamento`, { kind: 'attempt', outcome: 'fail', body: 'Gerente não estava', concluir: true });
+  assert.equal(r.status, 201);
+  assert.equal(r.json.tarefa.status, 'todo', 'concluir só vale com resolveu');
+  r = await ana('POST', `/api/tarefas/${ids.tarefaAna}/andamento`, { kind: 'attempt', outcome: 'ok', body: 'Levei nas três lojas', concluir: true });
+  assert.equal(r.json.tarefa.status, 'done');
+  assert.ok(r.json.tarefa.completed_at);
+  assert.equal(r.json.tarefa.last_attempt, 'ok');
+  const tipos = r.json.andamento.map((e) => e.kind);
+  assert.ok(tipos.includes('status'), 'a conclusão entra no histórico');
+  r = await ana('PATCH', `/api/tarefas/${ids.tarefaAna}`, { status: 'todo' });
+  assert.equal(r.json.tarefa.completed_at, null);
+});
+
 test('trava de origem barra POST de outro site', async () => {
   const r = await ceo('POST', '/api/tarefas', { title: 'CSRF' }, { origin: 'https://site-malicioso.com' });
   assert.equal(r.status, 403);
@@ -199,7 +213,15 @@ test('API v1 (n8n): token, telefone e regras do gestor', async () => {
 
   r = await api(token, 'POST', `/tarefas/${encodeURIComponent(codigo)}/andamento`, { telefone: '85977776666', tipo: 'tentativa', resultado: 'não conseguiu', texto: 'Caixa fechado' });
   assert.equal(r.status, 201);
-  assert.equal(r.json.tarefa.ultima_tentativa, 'não conseguiu falar');
+  assert.equal(r.json.tarefa.ultima_tentativa, 'não resolveu');
+  // Nome antigo ("conseguiu") só registra; o novo ("resolveu") registra e conclui
+  r = await api(token, 'POST', `/tarefas/${encodeURIComponent(codigo)}/andamento`, { telefone: '85977776666', tipo: 'tentativa', resultado: 'conseguiu', texto: 'Falei com o caixa' });
+  assert.equal(r.json.tarefa.ultima_tentativa, 'resolveu');
+  assert.notEqual(r.json.tarefa.status, 'Concluída');
+  r = await api(token, 'POST', `/tarefas/${encodeURIComponent(codigo)}/andamento`, { telefone: '85977776666', tipo: 'tentativa', resultado: 'resolveu', texto: 'Caixa conferido' });
+  assert.equal(r.json.tarefa.status, 'Concluída');
+  r = await api(token, 'POST', `/tarefas/${codigo.slice(1)}/status`, { telefone: '85977776666', status: 'a_fazer' });
+  assert.equal(r.json.tarefa.status, 'A fazer');
 
   r = await api(token, 'POST', `/tarefas/${encodeURIComponent(codigo)}/status`, { telefone: '85988887777', status: 'feito' });
   assert.equal(r.status, 404, 'Ana não vê a tarefa do Bruno');

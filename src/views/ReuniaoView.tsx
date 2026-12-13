@@ -22,7 +22,7 @@ const porPrazo = (a: Tarefa, b: Tarefa) => (a.due_date ?? '9999').localeCompare(
 
 /**
  * Pauta da reunião de alinhamento: por gestor, o que foi concluído desde a última reunião,
- * o que está atrasado, o que vence até a próxima e onde não conseguiu falar. Os combinados
+ * o que está atrasado, o que vence até a próxima e o que não foi resolvido. Os combinados
  * viram tarefas na hora, e registrar a reunião marca o início da próxima pauta.
  */
 export function ReuniaoView() {
@@ -96,7 +96,7 @@ export function ReuniaoView() {
           { rotulo: 'Atrasadas', valor: total('atrasadas'), alerta: total('atrasadas') > 0 },
           { rotulo: `Concluídas desde ${dataCurta(desde)}`, valor: total('concluidas') },
           { rotulo: `Vencem até ${dataCurta(ate)}`, valor: total('proximas') },
-          { rotulo: 'Sem conseguir falar', valor: total('semFalar') },
+          { rotulo: 'Não resolvidas', valor: total('semFalar') },
         ]}
       />
 
@@ -198,7 +198,7 @@ function BlocoGestor({
       {nada && <p className="texto-suave">Nada para cobrar: sem atrasos, sem vencimentos na semana e nada concluído no período.</p>}
       <Grupo titulo="Atrasadas" tom="alerta" tarefas={atrasadas} eu={eu} pessoas={pessoas} />
       <Grupo titulo={`Vencem até ${dataCurta(somarDias(base, 7))}`} tarefas={proximas} eu={eu} pessoas={pessoas} />
-      <Grupo titulo="Não conseguiu falar" tom="falha" tarefas={semFalar} eu={eu} pessoas={pessoas} />
+      <Grupo titulo="Não resolvidas" tom="falha" tarefas={semFalar} eu={eu} pessoas={pessoas} />
       <Grupo titulo={`Concluídas desde ${dataCurta(desde)}`} tom="ok" tarefas={concluidas} eu={eu} pessoas={pessoas} />
 
       <NovoCombinado gestor={p} base={base} />

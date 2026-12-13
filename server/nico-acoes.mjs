@@ -89,7 +89,7 @@ function resumida(t, mapa, base) {
     cliente: t.client_name || null,
     criada_por: mapa.get(t.created_by) || null,
     tentativas: t.attempts,
-    ultima_tentativa: t.last_attempt === 'ok' ? 'conseguiu falar' : t.last_attempt === 'fail' ? 'não conseguiu falar' : null,
+    ultima_tentativa: t.last_attempt === 'ok' ? 'resolveu' : t.last_attempt === 'fail' ? 'não resolveu' : null,
     checklist: t.checklist_total ? `${t.checklist_done}/${t.checklist_total}` : null,
   };
 }
@@ -230,7 +230,7 @@ export function verParaIA(quem, ref) {
       quando: e.created_at,
       quem: e.author_name,
       tipo: e.kind,
-      resultado: e.outcome === 'ok' ? 'conseguiu' : e.outcome === 'fail' ? 'não conseguiu' : null,
+      resultado: e.outcome === 'ok' ? 'resolveu' : e.outcome === 'fail' ? 'não resolveu' : null,
       texto: e.body,
     }));
   return {
@@ -273,13 +273,15 @@ export function andamentoParaIA(quem, ref, b = {}, { source = 'whatsapp' } = {})
   let entrada;
   if (tipo === 'tentativa') {
     const r2 = chave(b.resultado);
-    const outcome = ['conseguiu', 'conseguiu_falar', 'ok', 'sim'].includes(r2)
+    // "resolveu" conclui a tarefa. "conseguiu" (nome antigo, ainda usado pelo fluxo do n8n) só registra.
+    const resolveu = ['resolveu', 'resolvido', 'resolvida', 'resolvi'].includes(r2);
+    const outcome = resolveu || ['conseguiu', 'conseguiu_falar', 'ok', 'sim'].includes(r2)
       ? 'ok'
-      : ['nao_conseguiu', 'nao_conseguiu_falar', 'fail', 'nao'].includes(r2)
+      : ['nao_resolveu', 'nao_resolvido', 'nao_resolvida', 'nao_resolvi', 'nao_conseguiu', 'nao_conseguiu_falar', 'fail', 'nao'].includes(r2)
         ? 'fail'
         : null;
-    if (!outcome) throw new ErroHttp(400, 'Na tentativa, diga o resultado: conseguiu ou nao_conseguiu.');
-    entrada = { kind: 'attempt', outcome, body: b.texto };
+    if (!outcome) throw new ErroHttp(400, 'Diga o resultado: resolveu ou nao_resolveu.');
+    entrada = { kind: 'attempt', outcome, body: b.texto, concluir: resolveu };
   } else if (tipo === 'comentario') {
     entrada = { kind: 'comment', body: b.texto };
   } else {

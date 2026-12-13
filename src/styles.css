@@ -1508,80 +1508,6 @@ svg.texto-suave {
 }
 
 /* Etiquetas */
-.etiquetas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.etiqueta {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 4px 0 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 650;
-  background: var(--rebaixo);
-  color: var(--tinta-2);
-}
-
-.etiqueta button {
-  width: 18px;
-  height: 18px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  display: grid;
-  place-items: center;
-  opacity: 0.6;
-}
-
-.etiqueta button:hover {
-  opacity: 1;
-  background: rgba(0, 0, 0, 0.08);
-}
-
-.etiqueta.cor-lilas {
-  background: var(--pastel-lilas-soft);
-  color: var(--pastel-lilas-ink);
-}
-.etiqueta.cor-coral {
-  background: var(--pastel-coral-soft);
-  color: var(--pastel-coral-ink);
-}
-.etiqueta.cor-azul {
-  background: var(--pastel-azul-soft);
-  color: var(--pastel-azul-ink);
-}
-.etiqueta.cor-menta {
-  background: var(--pastel-menta-soft);
-  color: var(--pastel-menta-ink);
-}
-.etiqueta.cor-sol {
-  background: var(--pastel-sol-soft);
-  color: var(--pastel-sol-ink);
-}
-
-.etiqueta-input {
-  height: 26px;
-  min-width: 140px;
-  flex: 1;
-  border: 1px dashed var(--linha-forte);
-  border-radius: 999px;
-  padding: 0 11px;
-  background: transparent;
-  font-size: 13px;
-  outline: none;
-}
-
-.etiqueta-input:focus {
-  border-style: solid;
-  border-color: var(--foco);
-}
 
 /* ================= Interruptor, alternador, segmentado ================= */
 .interruptor-linha {
@@ -2418,30 +2344,16 @@ svg.texto-suave {
 .checklist-novo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 38px;
-  padding: 0 8px;
-  border-radius: 10px;
-  color: var(--tinta-3);
+  gap: 8px;
 }
 
-.checklist-novo:focus-within {
-  background: var(--hover);
-}
-
-.checklist-novo input {
+.checklist-novo .input {
   flex: 1;
   min-width: 0;
-  height: 36px;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-size: 13.5px;
-  color: var(--tinta-1);
 }
 
-.checklist-novo input::placeholder {
-  color: var(--tinta-3);
+.checklist-novo .btn {
+  flex-shrink: 0;
 }
 
 .andamento-form {
@@ -2452,6 +2364,21 @@ svg.texto-suave {
 
 .andamento-form .textarea {
   min-height: 64px;
+}
+
+.andamento-relato {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Resolveu / Não resolveu escolhido: a borda marca a escolha antes de escrever */
+.btn-ok.on {
+  border-color: var(--ok);
+}
+
+.btn-falha.on {
+  border-color: var(--erro);
 }
 
 .andamento-botoes {
@@ -4448,9 +4375,20 @@ body:has(.ray-botao) .toaster {
   .check-circulo {
     position: relative;
   }
-  .check-circulo::before {
+  .check-circulo::before,
+  .check-quadrado::before {
     content: "";
     position: absolute;
     inset: -12px;
+  }
+  /* Mesmo truque no quadrado dos passos (18px de desenho + 13px de cada lado = 44px) */
+  .check-quadrado {
+    position: relative;
+  }
+  .check-quadrado::before {
+    inset: -13px;
+  }
+  .alternador {
+    min-height: 44px;
   }
 }

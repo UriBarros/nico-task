@@ -126,7 +126,7 @@ export function textoNovaTarefa(t, autor) {
   if (t.due_date) linhas.push(`Prazo: ${dataCurta(t.due_date)}`);
   if (ROTULO_PRIORIDADE[t.priority]) linhas.push(`Prioridade: ${ROTULO_PRIORIDADE[t.priority]}`);
   if (t.notes) linhas.push('', t.notes.slice(0, 500));
-  linhas.push('', `Código: #${t.seq}`, `Quando tiver novidade, responda aqui (ex.: "#${t.seq} feito" ou "#${t.seq} não consegui falar").`);
+  linhas.push('', `Código: #${t.seq}`, `Quando tiver novidade, responda aqui (ex.: "#${t.seq} resolvi, ..." ou "#${t.seq} não resolvi, porque ...").`);
   return linhas.join('\n');
 }
 
@@ -177,7 +177,7 @@ export function textoResumoFimDia(base = hoje()) {
     const partes = [`✅ ${feitas} concluída${feitas === 1 ? '' : 's'}`];
     if (pendHoje) partes.push(`⏳ ${pendHoje} de hoje em aberto`);
     if (atrasadas.length) partes.push(`🔴 ${atrasadas.length} atrasada${atrasadas.length === 1 ? '' : 's'}`);
-    if (falhas) partes.push(`📵 ${falhas} sem conseguir falar`);
+    if (falhas) partes.push(`⚠️ ${falhas} não resolvida${falhas === 1 ? '' : 's'}`);
     linhas.push(`*${g.name}*: ${partes.join(' · ')}`);
     for (const t of atrasadas) atrasadasGerais.push({ ...t, quem: primeiroNome(g.name) });
   }
@@ -263,7 +263,7 @@ export function ligarAvisos() {
     const criador = pessoa(tarefa.created_by);
     if (criador?.active && criador.phone && criador.role === 'ceo') {
       const nota = body ? `\n“${body.slice(0, 300)}”` : '';
-      enfileirar(criador.phone, `📵 ${autor.name} não conseguiu falar — #${tarefa.seq} *${tarefa.title}*${nota}`);
+      enfileirar(criador.phone, `⚠️ ${autor.name} não resolveu — #${tarefa.seq} *${tarefa.title}*${nota}`);
     }
   });
 }

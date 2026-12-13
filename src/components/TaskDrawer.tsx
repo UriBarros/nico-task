@@ -1,21 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  ArrowDown,
-  ArrowUp,
   Check,
+  CheckCircle2,
   CircleDot,
   Clock,
   Flame,
   MessageCircle,
-  MessageSquareText,
-  PhoneCall,
-  PhoneOff,
   Plus,
   Sun,
   Trash2,
   UserRound,
   X,
+  XCircle,
   Store,
 } from 'lucide-react';
 import type { Andamento, Eu, ItemChecklist, Pessoa, Status, Tarefa } from '../types';
@@ -223,8 +220,6 @@ function Painel({ t, eu, pessoas }: { t: Tarefa; eu: Eu; pessoas: Pessoa[] }) {
           </dd>
         </dl>
 
-        <Etiquetas t={t} />
-
         <section className="drawer-secao">
           <h3>Notas</h3>
           <textarea
@@ -275,58 +270,7 @@ function Painel({ t, eu, pessoas }: { t: Tarefa; eu: Eu; pessoas: Pessoa[] }) {
   );
 }
 
-// ─── Etiquetas ──────────────────────────────────────────────────────────────
-function Etiquetas({ t }: { t: Tarefa }) {
-  const [nome, setNome] = useState('');
-  const adicionar = async () => {
-    const n = nome.trim();
-    if (!n) return;
-    setNome('');
-    try {
-      const r = await api.post<{ tarefa: Tarefa }>(`/api/tarefas/${t.id}/etiquetas`, { name: n });
-      aplicarTarefaDoServidor(r.tarefa);
-    } catch (e) {
-      toast.erro(mensagemDeErro(e));
-    }
-  };
-  const remover = async (tagId: string) => {
-    try {
-      const r = await api.delete<{ tarefa: Tarefa }>(`/api/tarefas/${t.id}/etiquetas/${tagId}`);
-      aplicarTarefaDoServidor(r.tarefa);
-    } catch (e) {
-      toast.erro(mensagemDeErro(e));
-    }
-  };
-  return (
-    <div className="etiquetas">
-      {t.tags.map((g) => (
-        <span key={g.id} className={`etiqueta cor-${g.color}`}>
-          {g.name}
-          <button type="button" onClick={() => void remover(g.id)} aria-label={`Tirar etiqueta ${g.name}`}>
-            <X size={12} />
-          </button>
-        </span>
-      ))}
-      <input
-        className="etiqueta-input"
-        placeholder="+ etiqueta"
-        value={nome}
-        maxLength={40}
-        onChange={(e) => setNome(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            void adicionar();
-          }
-        }}
-        onBlur={() => void adicionar()}
-        aria-label="Adicionar etiqueta"
-      />
-    </div>
-  );
-}
-
-// ─── Checklist ──────────────────────────────────────────────────────────────
+// ─── Passos (checklist) ─────────────────────────────────────────────────────
 function Checklist({ t, itens, aoMudar }: { t: Tarefa; itens: ItemChecklist[] | null; aoMudar: (l: ItemChecklist[]) => void }) {
   const [novo, setNovo] = useState('');
 
@@ -351,60 +295,35 @@ function Checklist({ t, itens, aoMudar }: { t: Tarefa; itens: ItemChecklist[] | 
     if (itens) aoMudar(itens.map((x) => (x.id === i.id ? { ...x, is_done: !x.is_done } : x)));
     void chamar(api.patch(`/api/checklist/${i.id}`, { is_done: !i.is_done }));
   };
-  const mover = async (idx: number, dir: -1 | 1) => {
-    if (!itens) return;
-    const a = itens[idx];
-    const b = itens[idx + dir];
-    if (!a || !b) return;
-    const trocado = [...itens];
-    trocado[idx] = { ...b, position: a.position };
-    trocado[idx + dir] = { ...a, position: b.position };
-    aoMudar(trocado);
-    try {
-      await api.patch(`/api/checklist/${a.id}`, { position: b.position });
-      const r = await api.patch<{ checklist: ItemChecklist[] }>(`/api/checklist/${b.id}`, { position: a.position });
-      aoMudar(r.checklist);
-    } catch (e) {
-      toast.erro(mensagemDeErro(e));
-    }
-  };
 
   const feitos = itens?.filter((i) => i.is_done).length ?? t.checklist_done;
   const total = itens?.length ?? t.checklist_total;
   return (
     <section className="drawer-secao">
       <h3>
-        Checklist {total > 0 && <span className="contador">{feitos}/{total}</span>}
+        Passos {total > 0 && <span className="contador">{feitos}/{total}</span>}
       </h3>
-      {total > 0 && (
-        <div className="barra" aria-hidden="true">
-          <span style={{ width: `${Math.round((feitos / total) * 100)}%` }} />
-        </div>
-      )}
+      {total === 0 && <p className="campo-ajuda">Se a tarefa tem várias partes, liste aqui e vá marcando.</p>}
       {itens === null ? (
         <div className="esqueleto" />
       ) : (
-        <ul className="checklist">
-          {itens.map((i, idx) => (
-            <li key={i.id} className={i.is_done ? 'feito' : ''}>
-              <button type="button" className={`check-quadrado ${i.is_done ? 'on' : ''}`} onClick={() => marcar(i)} aria-label={i.is_done ? 'Desmarcar' : 'Marcar como feito'}>
-                {i.is_done && <Check size={12} strokeWidth={3} />}
-              </button>
-              <span className="checklist-texto">{i.title}</span>
-              <span className="checklist-acoes">
-                <button type="button" className="icone-btn icone-btn-p" disabled={idx === 0} onClick={() => void mover(idx, -1)} aria-label="Subir">
-                  <ArrowUp size={14} />
+        itens.length > 0 && (
+          <ul className="checklist">
+            {itens.map((i) => (
+              <li key={i.id} className={i.is_done ? 'feito' : ''}>
+                <button type="button" className={`check-quadrado ${i.is_done ? 'on' : ''}`} onClick={() => marcar(i)} aria-label={i.is_done ? 'Desmarcar' : 'Marcar como feito'}>
+                  {i.is_done && <Check size={12} strokeWidth={3} />}
                 </button>
-                <button type="button" className="icone-btn icone-btn-p" disabled={idx === itens.length - 1} onClick={() => void mover(idx, 1)} aria-label="Descer">
-                  <ArrowDown size={14} />
-                </button>
-                <button type="button" className="icone-btn icone-btn-p" onClick={() => void chamar(api.delete(`/api/checklist/${i.id}`))} aria-label="Excluir item">
-                  <Trash2 size={14} />
-                </button>
-              </span>
-            </li>
-          ))}
-        </ul>
+                <span className="checklist-texto">{i.title}</span>
+                <span className="checklist-acoes">
+                  <button type="button" className="icone-btn icone-btn-p" onClick={() => void chamar(api.delete(`/api/checklist/${i.id}`))} aria-label={`Excluir o passo ${i.title}`}>
+                    <Trash2 size={14} />
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )
       )}
       <form
         className="checklist-novo"
@@ -413,14 +332,16 @@ function Checklist({ t, itens, aoMudar }: { t: Tarefa; itens: ItemChecklist[] | 
           adicionar();
         }}
       >
-        <Plus size={14} aria-hidden="true" />
-        <input placeholder="Adicionar item" value={novo} maxLength={300} onChange={(e) => setNovo(e.target.value)} aria-label="Novo item do checklist" />
+        <input className="input" placeholder="Novo passo" value={novo} maxLength={300} onChange={(e) => setNovo(e.target.value)} aria-label="Novo passo" />
+        <button type="submit" className="btn btn-quieto" disabled={!novo.trim()}>
+          <Plus size={15} aria-hidden="true" /> Adicionar
+        </button>
       </form>
     </section>
   );
 }
 
-// ─── Andamento ("conseguiu falar?") ─────────────────────────────────────────
+// ─── Andamento: resolveu ou não, e como foi ─────────────────────────────────
 function AndamentoSecao({
   t,
   itens,
@@ -432,20 +353,26 @@ function AndamentoSecao({
   pessoas: Pessoa[];
   aoMudar: () => void;
 }) {
+  const [escolha, setEscolha] = useState<'ok' | 'fail' | null>(null);
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const resolveu = escolha === 'ok';
 
-  const registrar = async (kind: 'attempt' | 'comment', outcome?: 'ok' | 'fail') => {
-    if (kind === 'comment' && !texto.trim()) {
-      toast.info('Escreva o comentário antes de enviar.');
-      return;
-    }
+  const escolher = (e: 'ok' | 'fail') => setEscolha((atual) => (atual === e ? null : e));
+  const cancelar = () => {
+    setEscolha(null);
+    setTexto('');
+  };
+  const salvar = async () => {
+    const body = texto.trim();
+    if (!escolha || !body) return;
     setEnviando(true);
     try {
-      const r = await api.post<{ tarefa: Tarefa }>(`/api/tarefas/${t.id}/andamento`, { kind, outcome, body: texto.trim() || null });
+      // "Resolveu" já conclui a tarefa
+      const r = await api.post<{ tarefa: Tarefa }>(`/api/tarefas/${t.id}/andamento`, { kind: 'attempt', outcome: escolha, body, concluir: escolha === 'ok' });
       aplicarTarefaDoServidor(r.tarefa);
-      setTexto('');
-      toast.ok(kind === 'comment' ? 'Comentário registrado' : outcome === 'ok' ? 'Registrado: conseguiu falar' : 'Registrado: não conseguiu falar');
+      toast.ok(escolha === 'ok' ? 'Resolvida e concluída' : 'Registrado: não resolveu');
+      cancelar();
       aoMudar();
     } catch (e) {
       toast.erro(mensagemDeErro(e));
@@ -456,27 +383,46 @@ function AndamentoSecao({
 
   return (
     <section className="drawer-secao">
-      <h3>Andamento {t.attempts > 0 && <span className="contador">{t.attempts} tentativa{t.attempts > 1 ? 's' : ''}</span>}</h3>
+      <h3>Andamento</h3>
       <div className="andamento-form">
-        <textarea
-          className="textarea"
-          rows={2}
-          placeholder="O que aconteceu? Ex.: liguei, não atendeu; retorno amanhã às 10h."
-          value={texto}
-          maxLength={4000}
-          onChange={(e) => setTexto(e.target.value)}
-        />
         <div className="andamento-botoes">
-          <button type="button" className="btn btn-p btn-ok" disabled={enviando} onClick={() => void registrar('attempt', 'ok')}>
-            <PhoneCall size={14} /> Conseguiu falar
+          <button type="button" className={`btn btn-p btn-ok ${resolveu ? 'on' : ''}`} aria-pressed={resolveu} onClick={() => escolher('ok')}>
+            <CheckCircle2 size={15} aria-hidden="true" /> Resolveu
           </button>
-          <button type="button" className="btn btn-p btn-falha" disabled={enviando} onClick={() => void registrar('attempt', 'fail')}>
-            <PhoneOff size={14} /> Não conseguiu
-          </button>
-          <button type="button" className="btn btn-p btn-quieto" disabled={enviando || !texto.trim()} onClick={() => void registrar('comment')}>
-            <MessageSquareText size={14} /> Comentar
+          <button type="button" className={`btn btn-p btn-falha ${escolha === 'fail' ? 'on' : ''}`} aria-pressed={escolha === 'fail'} onClick={() => escolher('fail')}>
+            <XCircle size={15} aria-hidden="true" /> Não resolveu
           </button>
         </div>
+        {escolha && (
+          <form
+            className="andamento-relato"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void salvar();
+            }}
+          >
+            <label className="campo">
+              <span className="rotulo">{resolveu ? 'Como resolveu?' : 'Por que não resolveu?'}</span>
+              <textarea
+                className="textarea"
+                rows={3}
+                autoFocus
+                placeholder={resolveu ? 'Ex.: levei a sugestão nas três lojas e os gerentes aprovaram.' : 'Ex.: o gerente não estava; volto amanhã às 10h.'}
+                value={texto}
+                maxLength={4000}
+                onChange={(e) => setTexto(e.target.value)}
+              />
+            </label>
+            <div className="andamento-botoes">
+              <button type="submit" className="btn btn-p btn-acao" disabled={enviando || !texto.trim()}>
+                {enviando ? 'Salvando…' : resolveu ? 'Salvar e concluir' : 'Salvar'}
+              </button>
+              <button type="button" className="btn btn-p btn-quieto" onClick={cancelar}>
+                Cancelar
+              </button>
+            </div>
+          </form>
+        )}
       </div>
 
       {itens === null ? (
@@ -511,7 +457,7 @@ function descreverEvento(e: Andamento, pessoas: Pessoa[]): string {
     case 'comment':
       return `${quem} comentou`;
     case 'attempt':
-      return e.outcome === 'ok' ? `${quem}: conseguiu falar` : `${quem}: não conseguiu falar`;
+      return e.outcome === 'ok' ? `${quem}: resolveu` : `${quem}: não resolveu`;
     case 'status':
       return `${quem} mudou de ${STATUS_LABELS[m.from as Status] ?? m.from} para ${STATUS_LABELS[m.to as Status] ?? m.to}`;
     case 'assigned':

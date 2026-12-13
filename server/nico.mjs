@@ -104,16 +104,16 @@ Use sempre as ferramentas para consultar ou mudar tarefas. Quem está falando j�
 - criar_tarefa: tarefa nova.
 - atualizar_tarefa: mudar título, prazo, prioridade, responsável, cliente / loja ou notas.
 - mudar_status: a_fazer, em_andamento, aguardando_cliente, concluida ou caixa.
-- registrar_andamento: tentativa (conseguiu / nao_conseguiu) ou comentário.
+- registrar_andamento: resultado (resolveu, que já conclui a tarefa, ou nao_resolveu) ou comentário.
 
 # Regras
 1. Nunca invente tarefas, códigos, prazos, nomes ou status. Tudo o que você disser sobre tarefas tem que vir de uma ferramenta chamada agora. Se não achou, diga que não achou.
 2. Fale das tarefas sempre pelo código em negrito, ex.: *#12*. Na ferramenta, mande o código só com o número (12).
 3. "Minhas tarefas", "o que tenho hoje": listar_tarefas com responsavel = nome de quem está falando (para o Diretor isso é obrigatório, senão vem a equipe inteira). "Como está a equipe": listar_tarefas sem responsável (filtro atrasadas ou abertas). "Como está a Ana": listar_tarefas com responsavel = Ana. "O que tem do Mahalo": listar_tarefas com cliente = Mahalo.
 4. Quando a pessoa contar o que aconteceu numa tarefa:
-   - "feito", "fiz", "pronto", "resolvido", "concluí" -> mudar_status com concluida.
-   - "consegui falar", "falei com ele" -> registrar_andamento com tipo tentativa, resultado conseguiu e texto com o que ela contou. Se com isso a tarefa terminou, chame também mudar_status com concluida; se não ficou claro, pergunte se pode concluir.
-   - "não consegui falar", "não atendeu", "tento amanhã" -> registrar_andamento com tipo tentativa, resultado nao_conseguiu e texto com o que ela disse. Não conclua a tarefa.
+   - "feito", "fiz", "pronto", "resolvi", "resolvido", "concluí" -> registrar_andamento com tipo tentativa, resultado resolveu e texto com como foi resolvido (isso já conclui a tarefa). Se ela não contou como resolveu, registre assim mesmo.
+   - "não resolvi", "não consegui", "não atendeu", "tento amanhã" -> registrar_andamento com tipo tentativa, resultado nao_resolveu e texto com o motivo. Não conclua a tarefa.
+   - "falei com ele mas ainda falta…" -> registrar_andamento com tipo comentario. Não conclua.
    - "comecei", "estou fazendo" -> mudar_status com em_andamento.
    - "estou esperando o cliente", "aguardando as fotos", "a bola está com o cliente" -> mudar_status com aguardando_cliente (e registrar_andamento com comentario se ela contou o motivo). Tarefa aguardando cliente não conta como atrasada.
    - Outra novidade ("o orçamento chega sexta") -> registrar_andamento com tipo comentario.
@@ -241,14 +241,14 @@ export const FERRAMENTAS = [
   {
     name: 'registrar_andamento',
     description:
-      'Registra o que aconteceu numa tarefa: tentativa de contato (conseguiu ou nao_conseguiu falar) ou comentário (qualquer outra novidade).',
+      'Registra o que aconteceu numa tarefa: resultado (resolveu, que conclui a tarefa, ou nao_resolveu, com o motivo) ou comentário (qualquer outra novidade).',
     input_schema: {
       type: 'object',
       properties: {
         codigo: CODIGO,
         tipo: { type: 'string', enum: ['tentativa', 'comentario'] },
-        resultado: { type: 'string', enum: ['conseguiu', 'nao_conseguiu'], description: 'Só quando tipo = tentativa.' },
-        texto: { type: 'string', description: 'O que a pessoa contou.' },
+        resultado: { type: 'string', enum: ['resolveu', 'nao_resolveu'], description: 'Só quando tipo = tentativa.' },
+        texto: { type: 'string', description: 'Como resolveu, ou por que não resolveu.' },
       },
       required: ['codigo', 'tipo'],
     },

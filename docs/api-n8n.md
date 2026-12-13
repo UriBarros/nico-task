@@ -52,7 +52,7 @@ Chame **antes** da IA, para montar o prompt. Nunca dá 403: número desconhecido
     "codigo": "#12", "id": "uuid", "titulo": "Ligar para o fornecedor",
     "status": "A fazer", "prioridade": "Alta", "prazo": "10/12", "prazo_iso": "2026-12-10",
     "atrasada": false, "responsavel": "Ana Souza", "criada_por": "Nico",
-    "tentativas": 1, "ultima_tentativa": "não conseguiu falar", "checklist": "1/3"
+    "tentativas": 1, "ultima_tentativa": "não resolveu", "checklist": "1/3"
   }],
   "texto": "#12 Ligar para o fornecedor — Ana Souza · prazo 10/12 · A fazer"
 }
@@ -84,12 +84,12 @@ Corpo com `telefone` e qualquer um de: `titulo`, `notas`, `prazo` (`null` ou `"s
 `concluida` (e sinônimos: `feito`, `feita`, `fazendo`, `pendente`, `reaberta`).
 
 ### `POST /tarefas/{ref}/andamento`
-Registra o que aconteceu. É o "conseguiu falar?".
+Registra o que aconteceu. É o "resolveu?".
 ```json
-{ "telefone": "...", "tipo": "tentativa", "resultado": "nao_conseguiu", "texto": "Não atendeu, ligo amanhã" }
+{ "telefone": "...", "tipo": "tentativa", "resultado": "nao_resolveu", "texto": "O gerente não estava, volto amanhã" }
 { "telefone": "...", "tipo": "comentario", "texto": "Orçamento chega sexta" }
 ```
-`resultado`: `conseguiu` ou `nao_conseguiu`.
+`resultado`: `resolveu` (registra e **conclui** a tarefa) ou `nao_resolveu` (registra; a tarefa continua aberta). Os nomes antigos `conseguiu` e `nao_conseguiu` ainda funcionam e só registram, sem concluir.
 
 ### `POST /whatsapp/enviar`
 Responde quem escreveu, pelo WhatsApp conectado no to-do (Evolution Go, UAZAPI ou Evolution API). O número precisa ser de alguém da equipe; outro número recebe 403.
@@ -112,7 +112,7 @@ Com o WhatsApp conectado em **Ajustes → WhatsApp** (ou pelo `.env`), o servido
 
 - tarefa nova/passada para alguém → aviso para o responsável;
 - gestor concluiu tarefa do Diretor → aviso para o Diretor;
-- (opcional) gestor registrou "não conseguiu falar" → aviso para o Diretor;
+- (opcional) gestor marcou "não resolveu" → aviso para o Diretor;
 - resumo da manhã (cada pessoa, com atrasadas e de hoje) e resumo do fim do dia (Diretor).
 
 Horários e chaves ficam em **Ajustes**. O n8n não precisa cuidar disso: ele só atende as respostas.

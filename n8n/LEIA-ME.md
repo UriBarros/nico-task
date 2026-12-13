@@ -60,8 +60,8 @@ Antes, cadastre no to-do (Equipe) os celulares do Diretor e de pelo menos um ges
 
 - [ ] Do celular de um **gestor**, mande `minhas tarefas` → vem a lista dele, com os códigos (`#12`).
 - [ ] Do celular do **Diretor**, mande `cria tarefa pra Ana ligar pro fornecedor amanhã` → confirma "Tarefa #N criada para a Ana, prazo …", a tarefa aparece no painel na caixa de entrada da Ana, e a Ana recebe o aviso (se os avisos estiverem ligados em Ajustes).
-- [ ] Do celular do **gestor**, mande `#12 não consegui falar` → registra a tentativa "não conseguiu" na tarefa #12 (veja o andamento no painel), e a tarefa continua aberta.
-- [ ] Gestor: `#12 feito` → a tarefa vai para Concluída.
+- [ ] Do celular do **gestor**, mande `#12 não resolvi, o gerente não estava` → registra "não resolveu" na tarefa #12 com o motivo (veja o andamento no painel), e a tarefa continua aberta.
+- [ ] Gestor: `#12 resolvi, levei nas lojas` → registra "resolveu" e a tarefa vai para Concluída.
 - [ ] Gestor: `cria uma tarefa pro Bruno` → o Nico explica que só o Diretor passa tarefa para outra pessoa.
 - [ ] Mande um **áudio** curto ("o que eu tenho pra hoje?") → responde como se fosse texto.
 - [ ] Mande 3 mensagens seguidas rápidas → chega uma resposta só.

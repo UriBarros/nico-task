@@ -493,7 +493,7 @@ function Avisos({ l, aoMudar, fuso }: { l: Lembretes; aoMudar: (p: Partial<Lembr
         <div className="pilha">
           <Interruptor ligado={l.avisar_nova_tarefa} aoMudar={(v) => aoMudar({ avisar_nova_tarefa: v })} rotulo="Avisar o gestor quando receber tarefa" dica="Mensagem com título, prazo e código (#12)." />
           <Interruptor ligado={l.avisar_ceo_conclusao} aoMudar={(v) => aoMudar({ avisar_ceo_conclusao: v })} rotulo="Avisar o Diretor quando um gestor concluir" />
-          <Interruptor ligado={l.avisar_ceo_tentativa_falha} aoMudar={(v) => aoMudar({ avisar_ceo_tentativa_falha: v })} rotulo="Avisar o Diretor quando o gestor não conseguir falar" dica="Pode gerar muitas mensagens." />
+          <Interruptor ligado={l.avisar_ceo_tentativa_falha} aoMudar={(v) => aoMudar({ avisar_ceo_tentativa_falha: v })} rotulo="Avisar o Diretor quando o gestor marcar que não resolveu" dica="Pode gerar muitas mensagens." />
         </div>
         <div className="pilha">
           <div className="linha-horario">

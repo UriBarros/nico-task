@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowRight, Hourglass, PhoneOff, Store } from 'lucide-react';
+import { ArrowRight, Hourglass, Store, XCircle } from 'lucide-react';
 import { nomeDoPapel } from '../types';
 import { useEstado } from '../lib/store';
 import { definirUi, useUi } from '../lib/ui';
@@ -78,7 +78,7 @@ export function DashboardView() {
           <h2>
             Pede atenção <span className="secao-num">{dados.totalAtencao}</span>
           </h2>
-          <span>atrasadas ou sem conseguir falar</span>
+          <span>atrasadas ou não resolvidas</span>
         </header>
         {dados.atencao.length ? (
           <div className="cartao-lista cartao-lista-plana">
@@ -87,7 +87,7 @@ export function DashboardView() {
             ))}
           </div>
         ) : (
-          <Vazio titulo="Nada travado" texto="Quando uma tarefa atrasar ou alguém não conseguir falar com o contato, ela aparece aqui." />
+          <Vazio titulo="Nada travado" texto="Quando uma tarefa atrasar ou alguém marcar que não resolveu, ela aparece aqui." />
         )}
         {dados.totalAtencao > dados.atencao.length && (
           <button type="button" className="painel-rodape painel-rodape-link" onClick={() => navegar('/tarefas')}>
@@ -110,7 +110,7 @@ export function DashboardView() {
                   <th scope="col" className="num">Em aberto</th>
                   <th scope="col" className="num">Atrasadas</th>
                   <th scope="col" className="num">Concluídas (7 dias)</th>
-                  <th scope="col" className="num">Sem conseguir falar</th>
+                  <th scope="col" className="num">Não resolvidas</th>
                   <th scope="col">Último movimento</th>
                   <th scope="col"><span className="sr-only">Ação</span></th>
                 </tr>
@@ -140,7 +140,7 @@ export function DashboardView() {
                     <td className="num">
                       {l.semFalar ? (
                         <span className="selo selo-falha">
-                          <PhoneOff size={12} /> {l.semFalar}
+                          <XCircle size={12} /> {l.semFalar}
                         </span>
                       ) : (
                         0

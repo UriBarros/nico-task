@@ -1,4 +1,4 @@
-import { Check, ListChecks, MessageCircle, PhoneOff, PhoneCall, Tag } from 'lucide-react';
+import { Check, CheckCircle2, ListChecks, MessageCircle, XCircle } from 'lucide-react';
 import type { Pessoa, Tarefa, Eu } from '../types';
 import { alternarConclusao } from '../lib/store';
 import { abrirTarefa } from '../lib/ui';
@@ -23,14 +23,14 @@ export function CheckConclusao({ t }: { t: Tarefa }) {
   );
 }
 
-/** Selo da última tentativa: "conseguiu falar" ou "não conseguiu" (com quantas tentativas). */
+/** Selo do último resultado registrado: "resolveu" ou "não resolveu" (com quantas vezes). */
 export function ChipTentativa({ t }: { t: Tarefa }) {
   if (!t.last_attempt) return null;
   const ok = t.last_attempt === 'ok';
   return (
-    <span className={`chip ${ok ? 'chip-ok' : 'chip-falha'}`} title={`${t.attempts} tentativa(s) registrada(s)`}>
-      {ok ? <PhoneCall size={12} /> : <PhoneOff size={12} />}
-      {ok ? 'Conseguiu falar' : 'Não conseguiu'}
+    <span className={`chip ${ok ? 'chip-ok' : 'chip-falha'}`} title={`${t.attempts} registro(s) de andamento`}>
+      {ok ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
+      {ok ? 'Resolveu' : 'Não resolveu'}
       {t.attempts > 1 && <span className="chip-num">×{t.attempts}</span>}
     </span>
   );
@@ -75,12 +75,6 @@ export function TaskRow({ t, eu, pessoas }: { t: Tarefa; eu: Eu; pessoas: Pessoa
             <span className="chip chip-quieto">
               <ListChecks size={12} />
               {t.checklist_done}/{t.checklist_total}
-            </span>
-          )}
-          {t.tags.length > 0 && (
-            <span className="chip chip-quieto" title={t.tags.map((g) => g.name).join(', ')}>
-              <Tag size={12} />
-              {t.tags.length === 1 ? t.tags[0].name : t.tags.length}
             </span>
           )}
           {eu.role !== 'ceo' && criador && criador.id !== eu.id && (

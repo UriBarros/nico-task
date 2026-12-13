@@ -2,14 +2,14 @@
 
 Tarefas do Diretor para os gestores das lojas, com cobrança pelo WhatsApp.
 
-O Diretor passa a tarefa, o gestor recebe o aviso no WhatsApp e responde por lá ou pelo painel. Nas tarefas de contato fica registrado se ele **conseguiu falar ou não**, com o histórico de cada tentativa.
+O Diretor passa a tarefa, o gestor recebe o aviso no WhatsApp e responde por lá ou pelo painel. Em cada tarefa ele marca se **resolveu ou não** e escreve como foi; tudo fica no histórico.
 
 ## Como funciona
 
 | Quem | O que faz |
 |---|---|
 | **Diretor** | Cria tarefas para qualquer gestor, vê tudo e recebe o resumo do fim do dia. |
-| **Gestor** | Vê só as tarefas dele, atualiza o status e registra cada tentativa de contato. |
+| **Gestor** | Vê só as tarefas dele e marca se resolveu ou não, contando como foi. |
 | **WhatsApp** | Avisa quando chega tarefa nova, quando uma é concluída, e manda o resumo da manhã. |
 | **Ray** (assistente com IA) | Pelo chat do site (botão no canto inferior direito) ou pelo WhatsApp, vê, cria e atualiza tarefas conversando. Usa o Claude, da Anthropic. |
 
@@ -81,8 +81,8 @@ Exemplos do que dá para mandar:
 
 - _cria tarefa pra Ana ligar pro fornecedor amanhã_
 - _minhas tarefas de hoje_
-- _#12 não consegui falar, ligo de tarde_
-- _#12 feito_
+- _#12 não resolvi, o gerente não estava; volto de tarde_
+- _#12 resolvi, levei nas três lojas_
 
 A API para sistemas externos (como o n8n) está documentada em [docs/api-n8n.md](docs/api-n8n.md).
 

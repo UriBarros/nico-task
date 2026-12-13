@@ -273,7 +273,10 @@ export function listarAndamento(pessoa, taskId) {
     .map((e) => ({ ...e, meta: e.meta ? JSON.parse(e.meta) : null }));
 }
 
-/** Comentário ou tentativa ("conseguiu falar" = ok, "não conseguiu" = fail). */
+/**
+ * Comentário ou resultado ("resolveu" = ok, "não resolveu" = fail).
+ * Com concluir: true, o "resolveu" também conclui a tarefa (é o que o painel manda).
+ */
 export function registrarAndamento(pessoa, taskId, entrada, { source = 'painel' } = {}) {
   const tarefa = tarefaVisivel(pessoa, taskId);
   const kind = entrada.kind;
@@ -281,13 +284,14 @@ export function registrarAndamento(pessoa, taskId, entrada, { source = 'painel' 
   const body = textoLimpo(entrada.body, 4000);
   let outcome = null;
   if (kind === 'attempt') {
-    if (!['ok', 'fail'].includes(entrada.outcome)) throw new ErroHttp(400, 'Diga se conseguiu ou não.');
+    if (!['ok', 'fail'].includes(entrada.outcome)) throw new ErroHttp(400, 'Diga se resolveu ou não.');
     outcome = entrada.outcome;
   } else if (!body) {
     throw new ErroHttp(400, 'Escreva o comentário.');
   }
   registrar(taskId, pessoa.id, kind, { outcome, body, source });
   db.prepare('UPDATE tasks SET updated_at = ? WHERE id = ?').run(agoraIso(), taskId);
+  if (outcome === 'ok' && entrada.concluir && tarefa.status !== 'done') atualizarTarefa(pessoa, taskId, { status: 'done' }, { source });
   const depois = buscarTarefa(taskId);
   eventos.emit('tarefa:andamento', { tarefa: depois, autor: pessoa, kind, outcome, body, source });
   return { tarefa: depois, andamento: listarAndamento(pessoa, taskId) };
@@ -399,7 +403,7 @@ export function semearBoasVindas(userId) {
   const boasVindas = criarTarefaSilenciosa(dono, {
     title: 'Bem-vindo(a) ao to-do · Task.ia 👋',
     notes:
-      'Aqui ficam as demandas da equipe. Clique numa tarefa para ver os detalhes, registrar tentativas ("conseguiu falar?") e acompanhar o andamento.',
+      'Aqui ficam as demandas da equipe. Clique numa tarefa para ver os detalhes, marcar se resolveu ou não e acompanhar o andamento.',
     status: 'todo',
     is_focus_today: true,
   });
