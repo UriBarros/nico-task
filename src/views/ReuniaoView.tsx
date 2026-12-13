@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { AlertTriangle, CalendarDays, CheckCircle2, ClipboardCheck, PhoneOff, Plus, Printer, Trash2 } from 'lucide-react';
+import { ClipboardCheck, Plus, Printer, Trash2 } from 'lucide-react';
 import type { Pessoa, Tarefa } from '../types';
 import { criarTarefa, useEstado } from '../lib/store';
 import { api, mensagemDeErro } from '../lib/api';
@@ -7,9 +7,8 @@ import { useCarregar } from '../lib/useCarregar';
 import { toast } from '../lib/toast';
 import { estaAtrasada } from '../lib/filtros';
 import { dataCurta, dataLonga, diaDe, hoje, somarDias } from '../lib/datas';
-import { Avatar, Carregando, Vazio } from '../components/Kit';
+import { Avatar, Carregando, Instrumentos, Vazio } from '../components/Kit';
 import { TaskRow } from '../components/TaskRow';
-import { Kpi } from './DashboardView';
 
 interface Reuniao {
   id: string;
@@ -91,12 +90,15 @@ export function ReuniaoView() {
         </span>
       </div>
 
-      <div className="kpis">
-        <Kpi icone={<AlertTriangle size={16} />} rotulo="Atrasadas" valor={total('atrasadas')} tom={total('atrasadas') ? 'alerta' : undefined} />
-        <Kpi icone={<CheckCircle2 size={16} />} rotulo={`Concluídas desde ${dataCurta(desde)}`} valor={total('concluidas')} tom="ok" />
-        <Kpi icone={<CalendarDays size={16} />} rotulo="Vencem até a próxima" valor={total('proximas')} />
-        <Kpi icone={<PhoneOff size={16} />} rotulo="Sem conseguir falar" valor={total('semFalar')} />
-      </div>
+      <Instrumentos
+        rotulo="Resumo da pauta"
+        itens={[
+          { rotulo: 'Atrasadas', valor: total('atrasadas'), alerta: total('atrasadas') > 0 },
+          { rotulo: `Concluídas desde ${dataCurta(desde)}`, valor: total('concluidas') },
+          { rotulo: `Vencem até ${dataCurta(ate)}`, valor: total('proximas') },
+          { rotulo: 'Sem conseguir falar', valor: total('semFalar') },
+        ]}
+      />
 
       {blocos.length === 0 ? (
         <Vazio titulo="Nenhum gestor cadastrado" texto="Cadastre os gestores em Equipe para montar a pauta." />

@@ -102,12 +102,21 @@ export function CalendarioView({ modo = 'todas' }: { modo?: ModoLista }) {
             .filter(Boolean)
             .join(' ');
           return (
+            // div e não <button>: a célula tem botões dentro (as tarefas do dia), e botão não pode
+            // conter botão. Foco e Enter/Espaço vêm daqui.
             <div
               key={d}
               role="gridcell"
               className={classes}
+              tabIndex={0}
+              aria-label={`${dataLonga(d)}: criar tarefa neste dia`}
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest('.cal-tarefa, .cal-mais')) return;
+                abrirNovaTarefa({ due_date: d });
+              }}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+                e.preventDefault();
                 abrirNovaTarefa({ due_date: d });
               }}
               onDragOver={(e) => {

@@ -22,11 +22,32 @@ export function Avatar({ id, nome, tamanho = 'p' }: { id: string; nome: string; 
   return (
     <span className={`avatar av-${corDe(id)} avatar-${tamanho}${comFoto ? ' avatar-com-foto' : ''}`} title={nome} aria-label={nome}>
       {comFoto ? (
-        <img src={`/api/pessoas/${encodeURIComponent(id)}/foto?v=${foto}`} alt="" decoding="async" onError={() => setFalhou(foto)} />
+        <img src={`/api/pessoas/${encodeURIComponent(id)}/foto?v=${foto}`} alt="" width={96} height={96} decoding="async" onError={() => setFalhou(foto)} />
       ) : (
         iniciais(nome)
       )}
     </span>
+  );
+}
+
+// ─── Instrumentos ───────────────────────────────────────────────────────────
+// Números de apoio sem caixa e sem ícone: rótulo, número e um detalhe. Em linha (Reunião)
+// ou em coluna, como extrato (Dashboard). O número que manda na tela não entra aqui.
+export type Instrumento = { rotulo: string; valor: number | string; detalhe?: string; alerta?: boolean };
+
+export function Instrumentos({ itens, rotulo, coluna = false }: { itens: Instrumento[]; rotulo: string; coluna?: boolean }) {
+  return (
+    <dl className={`instrumentos${coluna ? ' instrumentos-coluna' : ''}`} aria-label={rotulo}>
+      {itens.map((i) => (
+        <div key={i.rotulo} className={`instrumento${i.alerta ? ' instrumento-alerta' : ''}`}>
+          <dt>{i.rotulo}</dt>
+          <dd>
+            <strong className="num">{i.valor}</strong>
+            {i.detalhe && <small>{i.detalhe}</small>}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

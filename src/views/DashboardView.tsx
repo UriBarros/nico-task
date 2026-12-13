@@ -1,12 +1,12 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { AlertTriangle, ArrowRight, CheckCircle2, CircleDot, Hourglass, PhoneOff, Store, Target } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowRight, Hourglass, PhoneOff, Store } from 'lucide-react';
 import { nomeDoPapel, type Tarefa } from '../types';
 import { useEstado } from '../lib/store';
 import { definirUi, useUi } from '../lib/ui';
 import { navegar } from '../lib/router';
 import { daPessoa, estaAtrasada } from '../lib/filtros';
 import { SEMANA_CURTA, diaDaSemana, diaDe, dataCurta, hoje, quandoFoi, somarDias } from '../lib/datas';
-import { Avatar, Carregando, Vazio } from '../components/Kit';
+import { Avatar, Carregando, Instrumentos, Vazio } from '../components/Kit';
 import { TaskRow } from '../components/TaskRow';
 
 export function DashboardView() {
@@ -87,30 +87,22 @@ export function DashboardView() {
 
   return (
     <div className="dashboard">
-      <div className="kpis">
-        <Kpi
-          icone={<CircleDot size={16} />}
-          rotulo="Em aberto"
-          valor={dados.abertas.length}
-          dica={dados.aguardando ? `${dados.aguardando} aguardando cliente (fora da cobrança)` : undefined}
-        />
-        <Kpi icone={<CheckCircle2 size={16} />} rotulo="Concluídas hoje" valor={dados.feitasHoje} tom="ok" />
-        <Kpi icone={<AlertTriangle size={16} />} rotulo="Atrasadas" valor={dados.atrasadas.length} tom={dados.atrasadas.length ? 'alerta' : undefined} />
-        <Kpi
-          icone={<Target size={16} />}
-          rotulo="Entregas da semana"
-          valor={pct === null ? '—' : `${pct}%`}
-          dica={dados.comPrazoNaSemana.length ? `${dados.entregues} de ${dados.comPrazoNaSemana.length} com prazo nos últimos 7 dias` : 'Nenhuma tarefa com prazo nos últimos 7 dias'}
-        />
-      </div>
-
-      <div className="dash-grade">
-        <section className="painel">
-          <header className="painel-cabeca">
-            <h2>Tarefas concluídas por dia</h2>
-            <span>últimos 7 dias</span>
-          </header>
-          <GraficoSemana dias={dados.dias} base={base} />
+      <div className="placar">
+        {/* O número que manda na tela: o único bloco na cor de ação. */}
+        <section className="placar-destaque" aria-labelledby="placar-rotulo">
+          <p className="sobrelinha" id="placar-rotulo">
+            Atrasadas
+          </p>
+          <strong className="placar-numero num">{dados.atrasadas.length}</strong>
+          <p className="placar-contexto">
+            {dados.atrasadas.length ? `de ${dados.abertas.length} em aberto` : `Nada atrasado. ${dados.abertas.length} em aberto.`}
+            {dados.aguardando > 0 && ` · ${dados.aguardando} aguardando cliente`}
+          </p>
+          {dados.atrasadas.length > 0 && (
+            <button type="button" className="placar-acao" onClick={() => navegar('/hoje')}>
+              Cobrar as atrasadas <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          )}
         </section>
 
         <section className="painel">
@@ -125,8 +117,38 @@ export function DashboardView() {
               ))}
             </div>
           ) : (
-            <Vazio titulo="Nada travado" texto="Nenhuma tarefa atrasada nem tentativa sem sucesso." />
+            <Vazio titulo="Nada travado" texto="Quando uma tarefa atrasar ou alguém não conseguir falar com o contato, ela aparece aqui." />
           )}
+        </section>
+      </div>
+
+      <div className="dash-grade">
+        <section className="painel">
+          <header className="painel-cabeca">
+            <h2>Tarefas concluídas por dia</h2>
+            <span>últimos 7 dias</span>
+          </header>
+          <GraficoSemana dias={dados.dias} base={base} />
+        </section>
+
+        <section className="painel">
+          <header className="painel-cabeca">
+            <h2>A semana</h2>
+          </header>
+          <Instrumentos
+            coluna
+            rotulo="Números da semana"
+            itens={[
+              {
+                rotulo: 'Entregas no prazo',
+                valor: pct === null ? '—' : `${pct}%`,
+                detalhe: dados.comPrazoNaSemana.length ? `${dados.entregues} de ${dados.comPrazoNaSemana.length} com prazo` : 'nenhuma com prazo',
+              },
+              { rotulo: 'Concluídas hoje', valor: dados.feitasHoje },
+              { rotulo: 'Em aberto', valor: dados.abertas.length },
+              { rotulo: 'Aguardando cliente', valor: dados.aguardando, detalhe: dados.aguardando ? 'fora da cobrança' : undefined },
+            ]}
+          />
         </section>
       </div>
 
@@ -255,33 +277,6 @@ export function DashboardView() {
           )}
         </section>
       )}
-    </div>
-  );
-}
-
-export function Kpi({
-  icone,
-  rotulo,
-  valor,
-  dica,
-  tom,
-}: {
-  icone: ReactNode;
-  rotulo: string;
-  valor: number | string;
-  dica?: string;
-  tom?: 'ok' | 'alerta';
-}) {
-  return (
-    <div className={`kpi ${tom ? `kpi-${tom}` : ''}`}>
-      <span className="kpi-rotulo">
-        <span className="kpi-icone" aria-hidden="true">
-          {icone}
-        </span>
-        {rotulo}
-      </span>
-      <strong className="kpi-valor num">{valor}</strong>
-      {dica && <small className="kpi-dica">{dica}</small>}
     </div>
   );
 }

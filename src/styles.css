@@ -11,7 +11,7 @@
 
   --tinta-1: #111318;
   --tinta-2: #525866;
-  --tinta-3: #868c98;
+  --tinta-3: #666c7a; /* 4,6:1 sobre o rebaixo; antes #868c98 (3:1) */
 
   --linha: #e6e8ee;
   --linha-forte: #d5d9e2;
@@ -37,37 +37,47 @@
   --pastel-sol-soft: #fef9d7;
   --pastel-sol-ink: #854d0e;
 
-  --azul-eletrico: #4f6bff;
+  /* Foco: anel na tinta, não um azul-violeta solto */
+  --foco: #111318;
   --lima: #d8f852;
 
-  --ok: #059669;
+  --ok: #2f7d4f;
   --ok-suave: #e6f9f0;
-  --alerta: #c2410c;
+  --alerta: #a8501b;
   --alerta-suave: #fff1e8;
-  --erro: #dc2626;
+  --erro: #b0302a;
   --erro-suave: #fef2f2;
-  --info: #2563eb;
+  --info: #2f5fa8;
   --info-suave: #ebf3ff;
 
   /* Prioridade (marcas: pontos, bordas; texto usa as tintas) */
   --prio-none: #a3a9b5;
-  --prio-low: #3b82f6;
-  --prio-medium: #d4a106;
-  --prio-high: #f97316;
-  --prio-urgent: #dc2626;
+  --prio-low: #4f74b3;
+  --prio-medium: #b8901a;
+  --prio-high: #c9682c;
+  --prio-urgent: #b0302a;
 
   /* Tríade do Tempo */
-  --esfera-importante: #22a06b;
-  --esfera-urgente: #f5743f;
-  --esfera-circunstancial: #9b7cf0;
+  --esfera-importante: #2f8a5f;
+  --esfera-urgente: #d0672f;
+  --esfera-circunstancial: #8a76c4;
 
   /* Gráfico: uma série só */
-  --grafico: #4f6bff;
+  --grafico: #7d8596;
   --grafico-hoje: #111318;
 
   --fonte-titulo: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --fonte-texto: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --fonte-codigo: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+
+  /* Camadas: uma escala só (nada de 999/1300) */
+  --camada-barra: 10;
+  --camada-menu: 20;
+  --camada-flutuante: 30;
+  --camada-gaveta: 40;
+  --camada-modal: 50;
+  --camada-popover: 60;
+  --camada-aviso: 70;
 
   --raio-controle: 12px;
   --raio-card: 20px;
@@ -89,7 +99,7 @@
 
   --tinta-1: #f5f6f8;
   --tinta-2: #a1a7b3;
-  --tinta-3: #6f7685;
+  --tinta-3: #8a909c; /* 4,6:1 sobre o rebaixo escuro */
 
   --linha: #2a2d37;
   --linha-forte: #3a3f4d;
@@ -98,6 +108,7 @@
   --acao-hover: #e5ff75;
   --acao-suave: #252b1a;
   --acao-texto: #111215;
+  --foco: #d8f852;
 
   --pastel-lilas: #32284a;
   --pastel-lilas-soft: #262038;
@@ -115,26 +126,26 @@
   --pastel-sol-soft: #2e2814;
   --pastel-sol-ink: #fde047;
 
-  --ok: #4ade80;
+  --ok: #74c493;
   --ok-suave: #162e22;
-  --alerta: #fb923c;
+  --alerta: #e59a62;
   --alerta-suave: #332016;
-  --erro: #f87171;
+  --erro: #e8807a;
   --erro-suave: #331919;
-  --info: #7aa2ff;
+  --info: #8aa8dc;
   --info-suave: #1b2742;
 
   --prio-none: #5c6270;
-  --prio-low: #7aa2ff;
-  --prio-medium: #facc15;
-  --prio-high: #fb923c;
-  --prio-urgent: #f87171;
+  --prio-low: #8aa8dc;
+  --prio-medium: #d9b44a;
+  --prio-high: #e59a62;
+  --prio-urgent: #e8807a;
 
-  --esfera-importante: #4ade80;
-  --esfera-urgente: #fb923c;
-  --esfera-circunstancial: #b9a2ff;
+  --esfera-importante: #74c493;
+  --esfera-urgente: #e59a62;
+  --esfera-circunstancial: #ab98dc;
 
-  --grafico: #7aa2ff;
+  --grafico: #737a88;
   --grafico-hoje: #d8f852;
 
   --sombra-card: 0 4px 14px -4px rgba(0, 0, 0, 0.35);
@@ -172,7 +183,7 @@ body,
   background: var(--fundo);
   color: var(--tinta-1);
   font-family: var(--fonte-texto);
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -200,13 +211,13 @@ ol {
 }
 
 :focus-visible {
-  outline: 2px solid var(--azul-eletrico);
+  outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
 
 code {
   font-family: var(--fonte-codigo);
-  font-size: 0.88em;
+  font-size: max(0.88em, 12px);
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--rebaixo);
@@ -222,7 +233,7 @@ kbd {
   border-radius: 6px;
   border: 1px solid currentColor;
   font-family: var(--fonte-texto);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
   opacity: 0.55;
@@ -453,7 +464,7 @@ svg.texto-suave {
   position: sticky;
   top: 0;
   height: 100vh;
-  z-index: 30;
+  z-index: var(--camada-barra);
 }
 
 .sidebar {
@@ -482,7 +493,7 @@ svg.texto-suave {
   right: -12px;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 35;
+  z-index: calc(var(--camada-barra) + 1);
   width: 24px;
   height: 48px;
   border-radius: 999px;
@@ -556,7 +567,7 @@ svg.texto-suave {
 }
 
 .sb-secao {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -588,7 +599,7 @@ svg.texto-suave {
   padding: 8px 11px;
   border-radius: 11px;
   color: var(--tinta-2);
-  font-size: 13.25px;
+  font-size: 13px;
   font-weight: 550;
   width: 100%;
   position: relative;
@@ -629,7 +640,7 @@ svg.texto-suave {
 }
 
 .nav-count {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   padding: 2px 7px;
@@ -650,7 +661,7 @@ svg.texto-suave {
   border-radius: 999px;
   background: #dc2626;
   color: #ffffff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   display: inline-grid;
@@ -677,7 +688,7 @@ svg.texto-suave {
   border-radius: 999px;
   background: #dc2626;
   color: #ffffff;
-  font-size: 9px;
+  font-size: 11px; /* contador dentro da bolinha de 16px: maior não cabe */
   font-weight: 750;
   display: grid;
   place-items: center;
@@ -723,7 +734,7 @@ svg.texto-suave {
 }
 
 .sb-eu-texto small {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--tinta-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -742,7 +753,7 @@ svg.texto-suave {
   border: 1px solid var(--linha);
   background: var(--superficie);
   color: var(--tinta-1);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   transition: border-color 140ms ease;
 }
@@ -822,7 +833,7 @@ svg.texto-suave {
 }
 
 .subtitulo-tela {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--tinta-3);
   margin-top: 2px;
 }
@@ -855,7 +866,7 @@ svg.texto-suave {
 }
 
 .busca:focus-within {
-  border-color: var(--azul-eletrico);
+  border-color: var(--foco);
   box-shadow: 0 0 0 3px rgba(79, 107, 255, 0.14);
 }
 
@@ -1035,7 +1046,7 @@ svg.texto-suave {
 .btn-p {
   min-height: 34px;
   padding: 6px 12px;
-  font-size: 12.5px;
+  font-size: 13px;
   border-radius: 10px;
 }
 
@@ -1082,7 +1093,7 @@ svg.texto-suave {
   background: none;
   color: var(--info);
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 13px;
   text-transform: none;
   letter-spacing: 0;
   padding: 0;
@@ -1109,7 +1120,7 @@ svg.texto-suave {
 .input:focus,
 .select:focus,
 .textarea:focus {
-  border-color: var(--azul-eletrico);
+  border-color: var(--foco);
   box-shadow: 0 0 0 3px rgba(79, 107, 255, 0.14);
   outline: none;
 }
@@ -1150,7 +1161,7 @@ svg.texto-suave {
 
 .rotulo {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1183,7 +1194,7 @@ svg.texto-suave {
 
 .campo-ajuda {
   margin-top: 5px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--tinta-3);
 }
 
@@ -1324,7 +1335,7 @@ svg.texto-suave {
   height: 22px;
   padding: 0 8px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   background: var(--rebaixo);
   color: var(--tinta-2);
@@ -1367,7 +1378,7 @@ svg.texto-suave {
 }
 .painel-rodape {
   margin: 10px 2px 0;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .chip-prio.prio-low {
@@ -1445,7 +1456,7 @@ svg.texto-suave {
 .avatar-p {
   width: 22px;
   height: 22px;
-  font-size: 9.5px;
+  font-size: 11px; /* iniciais no avatar de 20px; o nome está sempre ao lado */
 }
 .avatar-m {
   width: 32px;
@@ -1460,7 +1471,7 @@ svg.texto-suave {
 .avatar-xl {
   width: 64px;
   height: 64px;
-  font-size: 22px;
+  font-size: 22px; /* iniciais no avatar grande do perfil: metade da altura dele */
 }
 .avatar-com-foto {
   overflow: hidden;
@@ -1560,13 +1571,13 @@ svg.texto-suave {
   border-radius: 999px;
   padding: 0 11px;
   background: transparent;
-  font-size: 12.5px;
+  font-size: 13px;
   outline: none;
 }
 
 .etiqueta-input:focus {
   border-style: solid;
-  border-color: var(--azul-eletrico);
+  border-color: var(--foco);
 }
 
 /* ================= Interruptor, alternador, segmentado ================= */
@@ -1641,7 +1652,7 @@ svg.texto-suave {
   border: 1px solid var(--linha-forte);
   background: var(--superficie);
   color: var(--tinta-2);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
@@ -1673,7 +1684,7 @@ svg.texto-suave {
   min-height: 30px;
   padding: 4px 11px;
   border-radius: 9px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -1714,6 +1725,11 @@ svg.texto-suave {
   gap: 16px;
 }
 
+/* Ritmo: entre blocos de assunto diferente o espaço dobra. */
+.dashboard {
+  gap: 32px;
+}
+
 .add-inline {
   display: flex;
   align-items: center;
@@ -1727,7 +1743,7 @@ svg.texto-suave {
 }
 
 .add-inline:focus-within {
-  border-color: var(--azul-eletrico);
+  border-color: var(--foco);
   box-shadow: 0 0 0 3px rgba(79, 107, 255, 0.14);
 }
 
@@ -1761,7 +1777,7 @@ svg.texto-suave {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23868c98' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
     no-repeat right 9px center;
   appearance: none;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
   color: var(--tinta-1);
 }
@@ -1776,7 +1792,7 @@ svg.texto-suave {
 }
 
 .contagem {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--tinta-3);
 }
@@ -1802,7 +1818,7 @@ svg.texto-suave {
 }
 
 .secao-cabeca > span:not(.secao-num) {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--tinta-3);
 }
 
@@ -1823,7 +1839,7 @@ svg.texto-suave {
   border-radius: 999px;
   background: var(--rebaixo);
   color: var(--tinta-2);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1916,7 +1932,7 @@ svg.texto-suave {
 }
 
 .task-seq {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   color: var(--tinta-3);
   font-variant-numeric: tabular-nums;
@@ -2051,7 +2067,7 @@ svg.texto-suave {
 /* ================= Popover e menus ================= */
 .popover {
   position: fixed;
-  z-index: 1200;
+  z-index: var(--camada-popover);
   border-radius: 14px;
   border: 1px solid var(--linha);
   background: var(--superficie);
@@ -2098,7 +2114,7 @@ svg.texto-suave {
 }
 
 .menu-item-dica {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--tinta-3);
 }
 
@@ -2109,7 +2125,7 @@ svg.texto-suave {
   padding: 8px 10px 6px;
   margin-top: 4px;
   border-top: 1px solid var(--linha);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   color: var(--tinta-3);
 }
@@ -2118,7 +2134,7 @@ svg.texto-suave {
 .modal-fundo {
   position: fixed;
   inset: 0;
-  z-index: 1100;
+  z-index: var(--camada-modal);
   display: grid;
   place-items: center;
   padding: 20px;
@@ -2169,7 +2185,7 @@ svg.texto-suave {
 .drawer-fundo {
   position: fixed;
   inset: 0;
-  z-index: 1050;
+  z-index: var(--camada-gaveta);
   background: rgba(10, 12, 16, 0.32);
   display: flex;
   justify-content: flex-end;
@@ -2247,7 +2263,7 @@ svg.texto-suave {
 
 .drawer-titulo:focus {
   outline: none;
-  border-color: var(--azul-eletrico);
+  border-color: var(--foco);
   background: var(--superficie);
 }
 
@@ -2267,7 +2283,7 @@ svg.texto-suave {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--tinta-2);
 }
@@ -2306,7 +2322,7 @@ svg.texto-suave {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -2314,7 +2330,7 @@ svg.texto-suave {
 }
 
 .contador {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   text-transform: none;
   letter-spacing: 0;
@@ -2548,7 +2564,7 @@ svg.texto-suave {
 }
 
 .evento-corpo small {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--tinta-3);
 }
 
@@ -2663,7 +2679,7 @@ svg.texto-suave {
 .triade-coluna.sobre,
 .quadrante.sobre,
 .bandeja.sobre {
-  border-color: var(--azul-eletrico);
+  border-color: var(--foco);
   border-style: dashed;
 }
 
@@ -2722,7 +2738,7 @@ svg.texto-suave {
   top: -6px;
   height: 3px;
   border-radius: 999px;
-  background: var(--azul-eletrico);
+  background: var(--foco);
 }
 
 .kanban-vazio {
@@ -2730,13 +2746,13 @@ svg.texto-suave {
   border-radius: 12px;
   border: 1px dashed var(--linha-forte);
   text-align: center;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--tinta-3);
 }
 
 .kanban-nota {
   text-align: center;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--tinta-3);
 }
 
@@ -2775,7 +2791,7 @@ svg.texto-suave {
 
 .calendario-semana {
   padding: 0 8px 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -2815,7 +2831,7 @@ svg.texto-suave {
 }
 
 .calendario-dia.sobre {
-  border-color: var(--azul-eletrico);
+  border-color: var(--foco);
   border-style: dashed;
   background: var(--info-suave);
 }
@@ -2826,7 +2842,7 @@ svg.texto-suave {
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--tinta-1);
@@ -2902,7 +2918,7 @@ svg.texto-suave {
   background: none;
   text-align: left;
   padding: 1px 7px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   color: var(--tinta-2);
 }
@@ -3046,7 +3062,7 @@ svg.texto-suave {
 
 .triade-coluna header p {
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--tinta-2);
 }
 
@@ -3060,7 +3076,7 @@ svg.texto-suave {
 
 .matriz-eixos span {
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -3103,7 +3119,7 @@ svg.texto-suave {
 }
 
 .quadrante header p {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--tinta-2);
 }
 
@@ -3185,77 +3201,171 @@ svg.texto-suave {
 }
 
 .painel-cabeca > span:not(.selo) {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--tinta-3);
 }
 
-.kpis {
+/* Dashboard: o placar. Um número gigante (o único bloco na cor de ação) ao lado da
+   lista do que pede atenção; o resto vira instrumento, sem caixa nem ícone. */
+.placar {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px;
+  align-items: stretch;
 }
 
-.kpi {
+.placar-destaque {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 16px 18px;
+  gap: 8px;
+  min-height: 248px;
+  padding: 24px 28px 28px;
   border-radius: var(--raio-card);
-  border: 1px solid var(--linha);
-  background: var(--superficie);
-  box-shadow: var(--sombra-card);
-  min-width: 0;
+  background: var(--acao);
+  color: var(--acao-texto);
 }
 
-.kpi-rotulo {
-  display: flex;
+.sobrelinha {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.placar-numero {
+  margin-top: auto;
+  font-family: var(--fonte-titulo);
+  /* Fora da escala de propósito: é a única coisa gigante da tela. */
+  font-size: 96px;
+  font-weight: 750;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.placar-contexto {
+  font-size: 15px;
+}
+
+.placar-acao {
+  align-self: flex-start;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  height: 44px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--raio-controle);
+  background: var(--acao-texto);
+  color: var(--acao);
+  font: inherit;
   font-weight: 650;
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.placar-acao:hover {
+  transform: translateY(-1px);
+}
+
+.placar-acao:focus-visible {
+  outline: 2px solid var(--acao-texto);
+  outline-offset: 2px;
+}
+
+/* Instrumentos: números de apoio. Em linha separados por fio; em coluna, como extrato. */
+.instrumentos {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.instrumento {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 20px;
+  border-left: 1px solid var(--linha-forte);
+}
+
+.instrumento:first-child {
+  padding-left: 4px;
+  border-left: 0;
+}
+
+.instrumento dt {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--tinta-2);
 }
 
-.kpi-icone {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  background: var(--rebaixo);
-  color: var(--tinta-2);
+.instrumento dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
 }
 
-.kpi-ok .kpi-icone {
-  background: var(--pastel-menta-soft);
-  color: var(--pastel-menta-ink);
-}
-
-.kpi-alerta .kpi-icone {
-  background: var(--erro-suave);
-  color: var(--erro);
-}
-
-.kpi-alerta .kpi-valor {
-  color: var(--erro);
-}
-
-.kpi-valor {
+.instrumento strong {
   font-family: var(--fonte-titulo);
-  font-size: 30px;
+  font-size: 28px; /* número de apoio: abaixo do número-herói (96px), acima do título de painel */
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
-.kpi-dica {
-  font-size: 12px;
+.instrumento small {
+  font-size: 13px;
   color: var(--tinta-3);
+}
+
+.instrumento-alerta strong {
+  color: var(--erro);
+}
+
+.instrumentos-coluna {
+  flex-direction: column;
+}
+
+/* Extrato: rótulo e detalhe à esquerda, número à direita. */
+.instrumentos-coluna .instrumento {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 2px;
+  align-items: center;
+  padding: 14px 0;
+  border-left: 0;
+  border-top: 1px solid var(--linha);
+}
+
+.instrumentos-coluna .instrumento:first-child {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.instrumentos-coluna .instrumento dd {
+  display: contents;
+}
+
+.instrumentos-coluna .instrumento strong {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.instrumentos-coluna .instrumento small {
+  grid-column: 1;
+  grid-row: 2;
 }
 
 .dash-grade {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 12px;
   align-items: start;
 }
@@ -3278,7 +3388,7 @@ svg.texto-suave {
 
 .grafico-eixo {
   fill: var(--tinta-3);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -3308,7 +3418,7 @@ svg.texto-suave {
 
 .grafico-valor {
   fill: var(--tinta-1);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -3326,13 +3436,13 @@ svg.texto-suave {
   border: 1px solid var(--linha);
   background: var(--superficie);
   box-shadow: var(--sombra-elevada);
-  font-size: 12.5px;
+  font-size: 13px;
   white-space: nowrap;
   pointer-events: none;
 }
 
 .grafico-dica small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--tinta-3);
 }
 
@@ -3350,7 +3460,7 @@ svg.texto-suave {
 .tabela th {
   padding: 8px 10px;
   text-align: left;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -3396,7 +3506,7 @@ svg.texto-suave {
 }
 
 .pessoa-cel small {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--tinta-3);
 }
@@ -3476,7 +3586,7 @@ svg.texto-suave {
   height: 22px;
   padding: 0 10px;
   border-radius: var(--raio-pilula);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
 }
 .pc-papel {
@@ -3588,7 +3698,7 @@ svg.texto-suave {
   background: transparent;
   color: var(--tinta-2);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
   cursor: pointer;
   transition: background 140ms ease, color 140ms ease;
@@ -3598,7 +3708,7 @@ svg.texto-suave {
   color: var(--tinta-1);
 }
 .pc-acao:focus-visible {
-  outline: 2px solid var(--azul-eletrico);
+  outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
 .pc-acao-perigo:hover {
@@ -3624,7 +3734,7 @@ svg.texto-suave {
 }
 .foto-perfil-texto small {
   color: var(--tinta-3);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .foto-perfil-acoes {
   display: flex;
@@ -3805,7 +3915,7 @@ svg.texto-suave {
 }
 
 .auth-marca span {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--tinta-3);
 }
 
@@ -3818,7 +3928,7 @@ svg.texto-suave {
   border-radius: 999px;
   background: var(--pastel-menta-soft);
   color: var(--pastel-menta-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -3852,7 +3962,7 @@ svg.texto-suave {
   position: fixed;
   right: 18px;
   bottom: 18px;
-  z-index: 1300;
+  z-index: var(--camada-aviso);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -3935,7 +4045,7 @@ svg.texto-suave {
   .sidebar-wrap {
     position: fixed;
     inset: 0 auto 0 0;
-    z-index: 1000;
+    z-index: calc(var(--camada-menu) + 1);
     width: min(300px, 86vw);
     height: 100dvh;
     padding: 8px;
@@ -3957,7 +4067,7 @@ svg.texto-suave {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 999;
+    z-index: var(--camada-menu);
     border: 0;
     padding: 0;
     background: rgba(10, 12, 16, 0.38);
@@ -4023,11 +4133,24 @@ svg.texto-suave {
   .topbar-theme-pill {
     margin-left: auto;
   }
-  .kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .placar {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .kpi-valor {
-    font-size: 26px;
+  .placar-destaque {
+    min-height: 0;
+    padding: 20px 20px 24px;
+  }
+  .placar-numero {
+    margin-top: 8px;
+    font-size: 72px;
+  }
+  .instrumento {
+    flex-basis: calc(50% - 1px);
+    padding: 10px 12px;
+  }
+  .instrumento:nth-child(odd) {
+    padding-left: 4px;
+    border-left: 0;
   }
   .triade-colunas,
   .matriz,
@@ -4070,16 +4193,16 @@ svg.texto-suave {
   .calendario-num {
     width: 22px;
     height: 22px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .cal-tarefa {
     padding: 1px 4px;
-    font-size: 10.5px;
+    font-size: 11px; /* célula de 50px no celular: o título completo abre na gaveta */
     border-left-width: 2px;
   }
   .calendario-semana {
     padding: 0 2px;
-    font-size: 10px;
+    font-size: 11px; /* DOM SEG TER: três letras em maiúsculas, coluna de 50px */
     text-align: center;
   }
   .calendario-nav h2 {
@@ -4142,7 +4265,7 @@ svg.texto-suave {
 }
 
 .conexao-dados dt {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -4159,7 +4282,7 @@ svg.texto-suave {
 }
 
 .conexao-dados code {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .conexao-status {
@@ -4333,7 +4456,7 @@ svg.texto-suave {
     display: block;
   }
   .painel,
-  .kpi {
+  .instrumentos {
     box-shadow: none;
     break-inside: avoid;
   }
@@ -4396,7 +4519,7 @@ svg.texto-suave {
   border-radius: var(--raio-pilula);
   background: var(--rebaixo);
   color: var(--tinta-2);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-align: center;
 }
@@ -4464,7 +4587,7 @@ a.sb-eu.ativo {
   transform: scale(1.12);
 }
 .sb-foto-btn:focus-visible {
-  outline: 2px solid var(--azul-eletrico);
+  outline: 2px solid var(--foco);
   outline-offset: 1px;
 }
 .sb-eu-linha.com-foto .sb-foto-btn {
@@ -4484,7 +4607,7 @@ a.sb-eu.ativo {
   position: fixed;
   right: 22px;
   bottom: 22px;
-  z-index: 1040;
+  z-index: var(--camada-flutuante);
   width: 62px;
   height: 62px;
   border-radius: 50%;
@@ -4505,7 +4628,7 @@ a.sb-eu.ativo {
 
 
 .ray-botao:focus-visible {
-  outline: 3px solid var(--azul-eletrico);
+  outline: 3px solid var(--foco);
   outline-offset: 3px;
 }
 
@@ -4518,7 +4641,7 @@ body:has(.ray-botao) .toaster {
   position: fixed;
   right: 22px;
   bottom: 90px;
-  z-index: 1040;
+  z-index: var(--camada-flutuante);
   width: min(400px, calc(100vw - 32px));
   height: min(620px, calc(100dvh - 120px));
   display: flex;
@@ -4645,7 +4768,7 @@ body:has(.ray-botao) .toaster {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--tinta-3);
   padding-inline: 4px;
 }
@@ -4674,7 +4797,7 @@ body:has(.ray-botao) .toaster {
 .ray-codigo {
   font: inherit;
   font-weight: 700;
-  color: var(--azul-eletrico);
+  color: var(--foco);
   background: none;
   border: 0;
   padding: 0;
@@ -4775,5 +4898,67 @@ body:has(.ray-botao) .toaster {
 
   .ray-botao.aberto {
     display: none;
+  }
+}
+
+/* ================= Celular: alvos de toque e cabeçalho ================= */
+/* Todo alvo de toque com 44px. O cabeçalho cabe em duas linhas: filtros lado a lado,
+   depois busca + tema (o tema não fica mais sozinho numa linha). */
+@media (max-width: 760px) {
+  .topbar-menu-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .filtro-pessoa {
+    height: 44px;
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+  }
+  .busca {
+    order: 3;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 44px;
+  }
+  .topbar-theme-pill {
+    order: 4;
+    margin-left: 0;
+    padding: 0;
+    gap: 0;
+  }
+  .topbar-theme-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 760px) {
+  .btn,
+  .input,
+  .aba,
+  .segmento,
+  .pc-acao,
+  .interruptor-linha {
+    min-height: 44px;
+  }
+  .segmento-icone {
+    min-width: 44px;
+  }
+}
+
+@media (pointer: coarse) {
+  .icone-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* O círculo de concluir fica com 20px para não empurrar a linha, mas o dedo acerta
+     uma área de 44px em volta dele. */
+  .check-circulo {
+    position: relative;
+  }
+  .check-circulo::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
   }
 }
