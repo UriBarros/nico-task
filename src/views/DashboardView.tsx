@@ -90,7 +90,7 @@ export function DashboardView() {
           <Vazio titulo="Nada travado" texto="Quando uma tarefa atrasar ou alguém não conseguir falar com o contato, ela aparece aqui." />
         )}
         {dados.totalAtencao > dados.atencao.length && (
-          <button type="button" className="painel-rodape painel-rodape-link" onClick={() => navegar('/hoje')}>
+          <button type="button" className="painel-rodape painel-rodape-link" onClick={() => navegar('/tarefas')}>
             Ver as outras {dados.totalAtencao - dados.atencao.length} em Tarefas <ArrowRight size={14} aria-hidden="true" />
           </button>
         )}
@@ -122,7 +122,7 @@ export function DashboardView() {
                     className="linha-clicavel"
                     onClick={() => {
                       definirUi({ filtroPessoa: l.p.id });
-                      navegar('/todas');
+                      navegar('/tarefas');
                     }}
                   >
                     <td>
@@ -183,7 +183,7 @@ export function DashboardView() {
                     className="linha-clicavel"
                     onClick={() => {
                       definirUi({ filtroCliente: l.c.id });
-                      navegar('/todas');
+                      navegar('/tarefas');
                     }}
                   >
                     <td>

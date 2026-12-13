@@ -1,4 +1,4 @@
-import type { Esfera, Prioridade, Status } from '../types';
+import type { Prioridade, Status } from '../types';
 
 export const PRIORITY_LABELS: Record<Prioridade, string> = {
   none: 'Sem prioridade',
@@ -16,21 +16,8 @@ export const STATUS_LABELS: Record<Status, string> = {
   done: 'Concluído',
 };
 
-export const SPHERE_LABELS: Record<Esfera, string> = {
-  importante: 'Importante',
-  urgente: 'Urgente',
-  circunstancial: 'Circunstancial',
-};
-
-export const SPHERE_DESCRICOES: Record<Esfera, string> = {
-  importante: 'Leva às suas metas. Planeje e faça antes que vire urgência.',
-  urgente: 'Prazo estourando ou alguém cobrando. Resolva logo ou delegue.',
-  circunstancial: 'Ruído e distração do dia. Corte, adie ou faça rápido.',
-};
-
 export const PRIORIDADES: Prioridade[] = ['urgent', 'high', 'medium', 'low', 'none'];
 export const STATUS_ORDEM: Status[] = ['inbox', 'todo', 'in_progress', 'waiting', 'done'];
-export const ESFERAS: Esfera[] = ['importante', 'urgente', 'circunstancial'];
 
 /** Peso para ordenar por prioridade (maior primeiro). */
 export const PESO_PRIORIDADE: Record<Prioridade, number> = { urgent: 4, high: 3, medium: 2, low: 1, none: 0 };

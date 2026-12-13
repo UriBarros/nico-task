@@ -55,7 +55,6 @@ Use sempre o token, nunca o hex solto.
 | `--foco` | `#111318` | `#d8f852` | anel de foco |
 | `--ok` / `--alerta` / `--erro` / `--info` | `#2f7d4f` / `#a8501b` / `#b0302a` / `#2f5fa8` | `#74c493` / `#e59a62` / `#e8807a` / `#8aa8dc` | só estado |
 | `--prio-*` | baixa, média, alta e urgente em azul, mostarda, laranja e tijolo, todos sujos | | só prioridade |
-| `--esfera-*` | importante, urgente e circunstancial | | só Tríade |
 
 `--tinta-3` dá pelo menos 4,5:1 sobre o `--rebaixo` nos dois temas. Não clareie.
 
@@ -75,7 +74,7 @@ Use sempre o token, nunca o hex solto.
 - **Campo:** mesma altura e raio do botão, fundo `--superficie`, borda `--linha`, e o foco pinta a borda e o anel de `--foco`.
 - **Painel:** raio `--raio-card` (20px), borda de 1px **e** sombra quase invisível (`--sombra-card`). Cabeçalho com `h2` à esquerda e nota à direita. Nunca painel dentro de painel.
 - **Chip / selo:** pílula de 12px com fundo suave e tinta do mesmo tom.
-- **Instrumentos** (`<Instrumentos>` em `Kit.tsx`): números de apoio sem caixa e sem ícone, em linha e separados por fio (Reunião).
+- **Instrumentos** (`<Instrumentos>` em `Kit.tsx`): números de apoio sem caixa e sem ícone, em linha e separados por fio (Pauta da reunião).
 - **Tabela:** cabeçalho em rótulo maiúsculo, número alinhado à direita, linha inteira clicável.
 - **Gaveta:** a tarefa abre numa gaveta lateral. Modal só para criar e confirmar.
 - **Estado vazio:** diz o que vai aparecer ali e como fazer aparecer.
@@ -100,7 +99,7 @@ Cada tela tem uma estrutura dominante (tabela 6.8). Duas telas com a mesma forma
 O número que manda na tela é grande e fica sozinho. Os de apoio viram instrumento: rótulo pequeno em maiúsculas, número `tabular-nums` e um detalhe curto. Comparação cabe em uma linha.
 
 ### 6.4 Pouca coisa por tela
-O usuário pediu o mais simples possível: cada tela mostra só o que leva a uma ação. Gráfico, número de enfeite e resumo repetido não entram. A cor de ação aparece em botão principal e item ativo.
+O usuário pediu o mais simples possível: cada tela mostra só o que leva a uma ação. Gráfico, número de enfeite, resumo repetido e aba que mostra a mesma tarefa de novo não entram. Classificação que ninguém preenche (como foram a Matriz de Eisenhower e a Tríade do Tempo) também não. A cor de ação aparece em botão principal e item ativo.
 
 ### 6.5 Ícones
 Só `lucide-react`, com traço uniforme. Emoji como ícone, nunca; no texto de uma tarefa, o conteúdo é da pessoa.
@@ -119,12 +118,10 @@ Onde cabe um número, um selo ou um botão, não vai parágrafo.
 | Tela | Estrutura dominante | Por quê |
 |---|---|---|
 | Dashboard | Lista do que pede atenção, depois a tabela da equipe (só Diretor e Desenvolvedor) e a de clientes | O Diretor abre para saber o que cobrar e de quem; nada além disso |
-| Tarefas (Hoje, Caixa de entrada, 7 dias, Todas) | Lista agrupada por prazo | Tarefa é linha que se marca, não cartão |
+| Tarefas | Uma lista só, separada por prazo: Atrasadas, Hoje, Próximos 7 dias, Depois, Sem prazo, Aguardando cliente | Cada tarefa aparece num lugar só; tarefa é linha que se marca, não cartão |
 | Kanban | Colunas por status | Arrastar é mudar o status |
 | Calendário | Grade do mês | Prazo é data |
-| Matriz de Eisenhower | Quatro quadrantes | A decisão é fazer, agendar, delegar ou largar |
-| Tríade do Tempo | Barra de proporção e três colunas | O que importa é o equilíbrio do tempo |
-| Reunião | Pauta por gestor (prontuário) | A reunião anda pessoa por pessoa |
+| Pauta da reunião | Pauta por gestor (prontuário) | A reunião anda pessoa por pessoa; a tela não marca reunião nem mexe na agenda |
 | Equipe | Cartões de pessoa | Pessoa é coisa que se move junto (contato, números, ações) |
 | Ajustes e Meu perfil | Formulário em seções | É configuração, não leitura |
 

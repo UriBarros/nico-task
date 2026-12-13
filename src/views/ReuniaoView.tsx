@@ -291,8 +291,8 @@ function RegistrarReuniao({ base, aoRegistrar }: { base: string; aoRegistrar: (r
   return (
     <form className="painel nao-imprimir" onSubmit={enviar}>
       <header className="painel-cabeca">
-        <h2>Registrar a reunião</h2>
-        <span>a próxima pauta começa a contar desta data</span>
+        <h2>Registrar a reunião feita</h2>
+        <span>guarda os combinados; a próxima pauta começa desta data</span>
       </header>
       <label className="campo">
         <span className="rotulo">Anotações e combinados gerais</span>

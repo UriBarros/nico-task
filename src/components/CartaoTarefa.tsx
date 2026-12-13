@@ -17,7 +17,7 @@ export function idArrastado(e: DragEvent): string | null {
   return e.dataTransfer.getData(TIPO_ARRASTE) || e.dataTransfer.getData('text/plain') || null;
 }
 
-/** Cartão compacto e arrastável (Kanban, Tríade, Matriz). */
+/** Cartão compacto e arrastável (Kanban). */
 export function CartaoTarefa({
   t,
   pessoas,

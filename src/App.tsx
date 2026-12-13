@@ -5,8 +5,8 @@ import { api, quandoPerderSessao } from './lib/api';
 import { carregarTudo, definirEu, limparTudo, manterAtualizado, useEstado } from './lib/store';
 import { abrirNovaTarefa, definirUi, fecharNovaTarefa, fecharTarefa, lerUi, reiniciarUiDaSessao, useUi } from './lib/ui';
 import { navegar, useCaminho } from './lib/router';
-import { ROTAS_ANTIGAS, grupoDe, rotaDe } from './lib/rotas';
-import { dataLonga, definirFuso, hoje } from './lib/datas';
+import { ROTAS_ANTIGAS, rotaDe } from './lib/rotas';
+import { definirFuso } from './lib/datas';
 import { primeiroNome } from './lib/rotulos';
 import { AuthTela } from './components/AuthTela';
 import { Sidebar } from './components/Sidebar';
@@ -15,7 +15,7 @@ import { NovaTarefa } from './components/NovaTarefa';
 import { Toaster } from './components/Toaster';
 import { ID_NOVA_TAREFA } from './components/AddTaskInline';
 import { Logo } from './components/Logo';
-import { PaginaPrioridades, PaginaTarefas } from './components/AbasDaPagina';
+import { PaginaTarefas } from './components/PaginaTarefas';
 import { DashboardView } from './views/DashboardView';
 import { EquipeView } from './views/EquipeView';
 import { AjustesView } from './views/AjustesView';
@@ -121,12 +121,11 @@ function Shell({ aoSair }: { aoSair: () => void }) {
 
   // "/" vai para "Todas"; rota de Diretor aberta por gestor volta para "Todas"
   const rota = rotaDe(caminho);
-  const grupo = grupoDe(caminho);
   useEffect(() => {
     const antiga = ROTAS_ANTIGAS[caminho];
     if (antiga) {
-      // /kanban e /calendario viraram visões dentro de Tarefas
-      definirUi({ visaoTarefas: antiga.visao });
+      // Endereço antigo: vai para Tarefas (Kanban e Calendário abrem na visão certa)
+      if (antiga.visao) definirUi({ visaoTarefas: antiga.visao });
       navegar(antiga.caminho, { substituir: true });
     } else if (caminho === '/' || caminho === '/auth' || (rota?.soCeo && eu?.role !== 'ceo')) navegar('/dashboard', { substituir: true });
   }, [caminho, rota, eu]);
@@ -188,8 +187,8 @@ function Shell({ aoSair }: { aoSair: () => void }) {
               <Menu size={18} />
             </button>
             <div className="titulo-bloco">
-              <h1 className="titulo-tela">{grupo?.titulo ?? rota?.titulo ?? (ROTAS_ANTIGAS[caminho] ? '' : 'Página não encontrada')}</h1>
-              <p className="subtitulo-tela">{caminho === '/hoje' ? dataLonga(hoje()) : rota?.descricao}</p>
+              <h1 className="titulo-tela">{rota?.titulo ?? (ROTAS_ANTIGAS[caminho] ? '' : 'Página não encontrada')}</h1>
+              <p className="subtitulo-tela">{rota?.descricao}</p>
             </div>
           </div>
           <div className="moldura-acoes">
@@ -273,22 +272,10 @@ function Shell({ aoSair }: { aoSair: () => void }) {
 
 /** Coluna central de cada tela: listas e formulários mais estreitos (leitura), quadros mais largos. */
 function Tela({ caminho }: { caminho: string }) {
+  if (caminho === '/' || ROTAS_ANTIGAS[caminho]) return null; // redireciona (efeito no App)
   switch (caminho) {
-    case '/hoje':
-      return <PaginaTarefas modo="hoje" />;
-    case '/inbox':
-      return <PaginaTarefas modo="inbox" />;
-    case '/proximos':
-      return <PaginaTarefas modo="proximos" />;
-    case '/todas':
-    case '/':
-      return <PaginaTarefas modo="todas" />;
-    case '/kanban':
-    case '/calendario':
-      return null; // redireciona para Tarefas com a visão certa
-    case '/produtividade':
-    case '/triade':
-      return <PaginaPrioridades />;
+    case '/tarefas':
+      return <PaginaTarefas />;
     case '/dashboard':
       return <DashboardView />;
     case '/reuniao':
@@ -304,8 +291,8 @@ function Tela({ caminho }: { caminho: string }) {
         <div className="vazio">
           <strong>Página não encontrada</strong>
           <p>O endereço {caminho} não existe.</p>
-          <button type="button" className="btn" onClick={() => navegar('/todas')}>
-            Ir para Todas as tarefas
+          <button type="button" className="btn" onClick={() => navegar('/tarefas')}>
+            Ir para Tarefas
           </button>
         </div>
       );

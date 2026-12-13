@@ -31,7 +31,7 @@ export function Avatar({ id, nome, tamanho = 'p' }: { id: string; nome: string; 
 }
 
 // ─── Instrumentos ───────────────────────────────────────────────────────────
-// Números de apoio sem caixa e sem ícone: rótulo, número e um detalhe, em linha (Reunião).
+// Números de apoio sem caixa e sem ícone: rótulo, número e um detalhe, em linha (Pauta da reunião).
 export type Instrumento = { rotulo: string; valor: number | string; detalhe?: string; alerta?: boolean };
 
 export function Instrumentos({ itens, rotulo }: { itens: Instrumento[]; rotulo: string }) {

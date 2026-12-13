@@ -13,7 +13,7 @@ O Diretor passa a tarefa, o gestor recebe o aviso no WhatsApp e responde por lá
 | **WhatsApp** | Avisa quando chega tarefa nova, quando uma é concluída, e manda o resumo da manhã. |
 | **Ray** (assistente com IA) | Pelo chat do site (botão no canto inferior direito) ou pelo WhatsApp, vê, cria e atualiza tarefas conversando. Usa o Claude, da Anthropic. |
 
-Telas: Hoje, Caixa de entrada, Próximos 7 dias, Kanban, Calendário, Matriz de Eisenhower, Tríade do Tempo, Dashboard e Equipe. Tema claro e escuro, funciona no celular.
+Telas: Dashboard, Tarefas (uma lista separada por prazo, com visão em Kanban e Calendário), Pauta da reunião, Equipe e Ajustes. Tema claro e escuro, funciona no celular.
 
 ## Começar
 

@@ -12,8 +12,7 @@ import {
   PhoneCall,
   PhoneOff,
   Plus,
-  Star,
-  Target,
+  Sun,
   Trash2,
   UserRound,
   X,
@@ -24,7 +23,7 @@ import { api, mensagemDeErro } from '../lib/api';
 import { aplicarTarefaDoServidor, atualizarTarefa, excluirTarefa, nomeDe, podeExcluir, useEstado } from '../lib/store';
 import { fecharTarefa, useUi } from '../lib/ui';
 import { toast } from '../lib/toast';
-import { ESFERAS, SPHERE_LABELS, STATUS_LABELS, STATUS_ORDEM, primeiroNome } from '../lib/rotulos';
+import { STATUS_LABELS, STATUS_ORDEM, primeiroNome } from '../lib/rotulos';
 import { dataCurta, quandoFoi } from '../lib/datas';
 import { Avatar, CampoCliente, PopoverData, PopoverPrioridade } from './Kit';
 import { CheckConclusao } from './TaskRow';
@@ -209,25 +208,9 @@ function Painel({ t, eu, pessoas }: { t: Tarefa; eu: Eu; pessoas: Pessoa[] }) {
           </dd>
 
           <dt>
-            <Star size={14} /> Matriz
+            <Sun size={14} /> Hoje
           </dt>
-          <dd className="campos-linha">
-            <button
-              type="button"
-              className={`alternador ${t.is_important ? 'on' : ''}`}
-              aria-pressed={t.is_important}
-              onClick={() => void atualizarTarefa(t.id, { is_important: !t.is_important })}
-            >
-              Importante
-            </button>
-            <button
-              type="button"
-              className={`alternador ${t.is_urgent ? 'on' : ''}`}
-              aria-pressed={t.is_urgent}
-              onClick={() => void atualizarTarefa(t.id, { is_urgent: !t.is_urgent })}
-            >
-              Urgente
-            </button>
+          <dd>
             <button
               type="button"
               className={`alternador ${t.is_focus_today ? 'on' : ''}`}
@@ -237,26 +220,6 @@ function Painel({ t, eu, pessoas }: { t: Tarefa; eu: Eu; pessoas: Pessoa[] }) {
             >
               Foco de hoje
             </button>
-          </dd>
-
-          <dt>
-            <Target size={14} /> Esfera
-          </dt>
-          <dd>
-            <div className="segmentado" role="radiogroup" aria-label="Esfera do tempo">
-              {ESFERAS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  role="radio"
-                  aria-checked={t.time_sphere === s}
-                  className={`segmento esfera-${s} ${t.time_sphere === s ? 'on' : ''}`}
-                  onClick={() => void atualizarTarefa(t.id, { time_sphere: t.time_sphere === s ? null : s })}
-                >
-                  {SPHERE_LABELS[s]}
-                </button>
-              ))}
-            </div>
           </dd>
         </dl>
 

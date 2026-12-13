@@ -166,7 +166,7 @@ export function eventoDaTarefa(t) {
   const linhas = [];
   if (t.notes) linhas.push(String(t.notes).slice(0, 2000), '');
   if (ROTULO_PRIORIDADE[t.priority]) linhas.push(`Prioridade: ${ROTULO_PRIORIDADE[t.priority]}`);
-  linhas.push(`Código: #${t.seq}`, `Abrir no to-do: ${urlDoApp()}/todas`);
+  linhas.push(`Código: #${t.seq}`, `Abrir no to-do: ${urlDoApp()}/tarefas`);
   return {
     summary: `${t.status === 'done' ? '✔ ' : ''}#${t.seq} ${t.title}`,
     description: linhas.join('\n'),
