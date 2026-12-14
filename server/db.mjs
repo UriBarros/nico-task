@@ -210,6 +210,46 @@ const MIGRACOES = [
   );
   CREATE INDEX idx_nico_mensagens_user ON nico_mensagens(user_id, created_at);
   `,
+  // v9: agenda de visitas presenciais (dia + turno + cliente), com repetição. As visitas de uma
+  // repetição são gravadas uma a uma até um horizonte, e cada uma pode ser mudada sozinha.
+  // google_visit_events sem chave estrangeira pelo mesmo motivo de google_events.
+  `
+  CREATE TABLE visit_series (
+    id              TEXT PRIMARY KEY,
+    user_id         TEXT NOT NULL REFERENCES users(id),
+    client_id       TEXT REFERENCES clients(id) ON DELETE SET NULL,
+    shift           TEXT NOT NULL CHECK (shift IN ('manha', 'tarde', 'noite')),
+    notes           TEXT,
+    rule            TEXT NOT NULL CHECK (rule IN ('semanal', 'quinzenal', 'mensal')),
+    start_date      TEXT NOT NULL,
+    end_date        TEXT,
+    generated_until TEXT NOT NULL,
+    created_by      TEXT NOT NULL REFERENCES users(id),
+    created_at      TEXT NOT NULL
+  );
+  CREATE TABLE visits (
+    id         TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL REFERENCES users(id),
+    client_id  TEXT REFERENCES clients(id) ON DELETE SET NULL,
+    day        TEXT NOT NULL,
+    shift      TEXT NOT NULL CHECK (shift IN ('manha', 'tarde', 'noite')),
+    notes      TEXT,
+    status     TEXT NOT NULL DEFAULT 'planned' CHECK (status IN ('planned', 'done', 'missed')),
+    series_id  TEXT REFERENCES visit_series(id) ON DELETE SET NULL,
+    created_by TEXT NOT NULL REFERENCES users(id),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE INDEX idx_visits_day ON visits(day);
+  CREATE INDEX idx_visits_user_day ON visits(user_id, day);
+  CREATE INDEX idx_visits_series ON visits(series_id);
+  CREATE TABLE google_visit_events (
+    visit_id  TEXT PRIMARY KEY,
+    user_id   TEXT NOT NULL,
+    event_id  TEXT NOT NULL,
+    synced_at TEXT NOT NULL
+  );
+  `,
 ];
 
 /** Recria a tabela tasks com o mesmo esquema, só acrescentando 'waiting' na lista de status. */

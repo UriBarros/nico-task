@@ -15,6 +15,7 @@ import { ligarGoogle, googleConfigurado } from './google.mjs';
 import { FUSO } from './datas.mjs';
 import { iniciarCopias } from './copias.mjs';
 import { limparClientesReservados } from './clientes.mjs';
+import { iniciarVisitas } from './visitas.mjs';
 
 const DIST = path.join(RAIZ, 'dist');
 
@@ -102,6 +103,7 @@ export function iniciar() {
   ligarGoogle();
   iniciarAgendador();
   iniciarCopias();
+  iniciarVisitas();
   const app = criarApp();
   const host = process.env.HOST || '127.0.0.1';
   const porta = Number(process.env.PORT) || 4190;

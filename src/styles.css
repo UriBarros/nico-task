@@ -1631,6 +1631,7 @@ svg.texto-suave {
 .lista-view,
 .equipe-view,
 .calendario-view,
+.visitas-view,
 .dashboard,
 .ajustes,
 .perfil {
@@ -4390,5 +4391,340 @@ body:has(.ray-botao) .toaster {
   }
   .alternador {
     min-height: 44px;
+  }
+}
+
+/* ================= Agenda de visitas ================= */
+.visitas-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.visitas-barra .calendario-nav h2 {
+  min-width: 150px;
+}
+
+.visitas-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.visitas-agenda {
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-card);
+  background: var(--superficie);
+  box-shadow: var(--sombra-card);
+  overflow: hidden;
+}
+
+.vis-linha {
+  display: grid;
+  grid-template-columns: 132px repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--linha);
+}
+
+.vis-linha:first-child {
+  border-top: none;
+}
+
+.vis-cabeca span {
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--tinta-3);
+}
+
+.vis-linha.hoje {
+  background: var(--rebaixo);
+}
+
+.vis-dia {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+}
+
+.vis-dia strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.vis-dia .num {
+  font-size: 13px;
+  color: var(--tinta-3);
+}
+
+.vis-linha.passado .vis-dia strong {
+  color: var(--tinta-2);
+}
+
+.vis-hoje {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--acao);
+  color: var(--acao-texto);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.vis-celula {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px;
+  border-left: 1px solid var(--linha);
+}
+
+.vis-turno-rotulo {
+  display: none;
+}
+
+.vis-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--tinta-1);
+  text-align: left;
+  transition: border-color 120ms ease;
+}
+
+.vis-chip:hover {
+  border-color: var(--linha-forte);
+}
+
+.vis-chip-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vis-chip-nome {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 650;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vis-chip small {
+  font-size: 12px;
+  color: var(--tinta-3);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vis-chip-rep {
+  flex-shrink: 0;
+  color: var(--tinta-3);
+}
+
+.vis-chip.st-done {
+  border-color: transparent;
+  background: var(--ok-suave);
+}
+
+.vis-chip.st-done .vis-chip-nome svg:first-child {
+  color: var(--ok);
+}
+
+.vis-chip.st-missed {
+  border-style: dashed;
+  background: transparent;
+}
+
+.vis-chip.st-missed .vis-chip-nome {
+  color: var(--tinta-3);
+  text-decoration: line-through;
+}
+
+.vis-add {
+  align-self: flex-start;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--tinta-3);
+  opacity: 0;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.vis-celula:hover .vis-add,
+.vis-add:focus-visible {
+  opacity: 1;
+}
+
+.vis-add:hover {
+  background: var(--rebaixo);
+  color: var(--tinta-1);
+}
+
+.vis-excluir {
+  margin-right: auto;
+}
+
+.visitas-rodape {
+  font-size: 13px;
+  color: var(--tinta-3);
+}
+
+.vis-proximas {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.vis-proximas input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--acao);
+}
+
+.vis-proximas small {
+  display: block;
+  color: var(--tinta-3);
+  font-size: 13px;
+}
+
+.vis-confirmar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--raio-controle);
+  background: var(--erro-suave);
+}
+
+.vis-confirmar p {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.vis-colar {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  white-space: pre;
+}
+
+.vis-previa {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--raio-controle);
+  background: var(--rebaixo);
+  font-size: 14px;
+}
+
+.vis-previa-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vis-previa-lista small {
+  color: var(--tinta-3);
+}
+
+@media (hover: none) {
+  .vis-add {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .vis-cabeca {
+    display: none;
+  }
+
+  .vis-linha {
+    grid-template-columns: 1fr;
+  }
+
+  .vis-dia {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    padding: 12px 12px 4px;
+  }
+
+  .vis-hoje {
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .vis-celula {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 0;
+    padding: 4px 12px;
+    border-left: none;
+  }
+
+  .vis-celula:last-child {
+    padding-bottom: 12px;
+  }
+
+  .vis-turno-rotulo {
+    display: block;
+    width: 52px;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--tinta-3);
+  }
+
+  .vis-chip {
+    width: auto;
+    flex: 1 1 180px;
+  }
+
+  .vis-add {
+    width: 44px;
+    height: 44px;
+    opacity: 1;
+  }
+
+  .visitas-acoes {
+    width: 100%;
+  }
+
+  .visitas-acoes .btn {
+    flex: 1 1 auto;
   }
 }

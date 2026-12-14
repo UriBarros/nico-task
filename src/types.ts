@@ -143,3 +143,24 @@ export interface TokenApi {
   last_used_at: string | null;
   created_by_name: string | null;
 }
+
+/** Turno da visita presencial */
+export type Turno = 'manha' | 'tarde' | 'noite';
+export type Repeticao = 'semanal' | 'quinzenal' | 'mensal';
+/** planned = agendada, done = feita, missed = não aconteceu */
+export type SituacaoVisita = 'planned' | 'done' | 'missed';
+
+export interface Visita {
+  id: string;
+  user_id: string;
+  client_id: string | null;
+  client_name: string | null;
+  day: string;
+  shift: Turno;
+  notes: string | null;
+  status: SituacaoVisita;
+  series_id: string | null;
+  serie: { rule: Repeticao; end_date: string | null } | null;
+  created_by: string;
+  updated_at: string;
+}

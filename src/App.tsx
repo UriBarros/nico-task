@@ -22,6 +22,7 @@ import { AjustesView } from './views/AjustesView';
 import { PerfilView } from './views/PerfilView';
 import { Ray } from './components/Ray';
 import { ReuniaoView } from './views/ReuniaoView';
+import { VisitasView } from './views/VisitasView';
 
 // Título da aba do navegador: fixo, não muda com a tela aberta
 const TITULO_APP = 'to-do | Task.IA';
@@ -278,6 +279,8 @@ function Tela({ caminho }: { caminho: string }) {
       return <PaginaTarefas />;
     case '/dashboard':
       return <DashboardView />;
+    case '/visitas':
+      return <VisitasView />;
     case '/reuniao':
       return <ReuniaoView />;
     case '/equipe':

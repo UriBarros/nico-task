@@ -121,6 +121,7 @@ Onde cabe um número, um selo ou um botão, não vai parágrafo.
 | Tarefas | Uma lista só, separada por prazo: Atrasadas, Hoje, Próximos 7 dias, Depois, Sem prazo, Aguardando cliente | Cada tarefa aparece num lugar só; tarefa é linha que se marca, não cartão |
 | Kanban | Colunas por status | Arrastar é mudar o status |
 | Calendário | Grade do mês | Prazo é data |
+| Agenda de visitas | Tabela com o dia em linha e manhã, tarde e noite em coluna (no celular, cada dia vira um bloco com os três turnos) | É o desenho da aba de agenda das planilhas, e visita se marca por dia e turno; no Mês só entram os dias com visita |
 | Pauta da reunião | Pauta por gestor (prontuário) | A reunião anda pessoa por pessoa; a tela não marca reunião nem mexe na agenda |
 | Equipe | Cartões de pessoa | Pessoa é coisa que se move junto (contato, números, ações) |
 | Ajustes e Meu perfil | Formulário em seções | É configuração, não leitura |

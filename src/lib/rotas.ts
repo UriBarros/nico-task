@@ -5,6 +5,7 @@ import {
   LayoutGrid,
   List,
   ListChecks,
+  MapPin,
   Settings,
   UserRound,
   Users,
@@ -22,6 +23,7 @@ export interface Rota {
 
 export const ROTAS: Rota[] = [
   { caminho: '/tarefas', titulo: 'Tarefas', descricao: 'Tudo o que está em aberto, separado por prazo.', icone: ListChecks },
+  { caminho: '/visitas', titulo: 'Agenda de visitas', descricao: 'Visitas presenciais de cada gestor, por dia e turno.', icone: MapPin },
   { caminho: '/dashboard', titulo: 'Dashboard', descricao: 'O que pede atenção e como está a equipe.', icone: BarChart3 },
   { caminho: '/reuniao', titulo: 'Pauta da reunião', descricao: 'O que falar com cada gestor. Não marca reunião nem manda para a agenda.', icone: ClipboardCheck, soCeo: true },
   { caminho: '/equipe', titulo: 'Equipe', descricao: 'Gestores, telefones e acessos.', icone: Users, soCeo: true },
@@ -58,6 +60,7 @@ export interface ItemMenu {
 export const MENU: ItemMenu[] = [
   { id: 'dashboard', titulo: 'Dashboard', icone: BarChart3, destino: '/dashboard', caminhos: ['/dashboard'] },
   { id: 'tarefas', titulo: 'Tarefas', icone: ListChecks, destino: '/tarefas', caminhos: ['/tarefas'] },
+  { id: 'visitas', titulo: 'Visitas', icone: MapPin, destino: '/visitas', caminhos: ['/visitas'] },
   { id: 'reuniao', titulo: 'Pauta da reunião', icone: ClipboardCheck, destino: '/reuniao', caminhos: ['/reuniao'], soCeo: true },
   { id: 'equipe', titulo: 'Equipe', icone: Users, destino: '/equipe', caminhos: ['/equipe'], soCeo: true },
   { id: 'ajustes', titulo: 'Ajustes', icone: Settings, destino: '/ajustes', caminhos: ['/ajustes'], soCeo: true },

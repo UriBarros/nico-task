@@ -44,6 +44,7 @@ import { salvarFoto, apagarFoto, fotoDe } from './fotos.mjs';
 import { conversar, mensagensDe, apagarConversa, nicoPublico, salvarChaveDoNico, removerChaveDoNico } from './nico.mjs';
 import { segredoDoWebhook, novoSegredoDoWebhook } from './nico-whatsapp.mjs';
 import { listarClientes, clientePorNome, atualizarCliente } from './clientes.mjs';
+import { listarVisitas, criarVisita, atualizarVisita, excluirVisita, importarVisitas } from './visitas.mjs';
 import { conexaoAtual, conexaoPublica, salvarConexao, removerConexao, verificarConexao } from './conexao-whatsapp.mjs';
 import {
   googleConfigurado,
@@ -235,6 +236,16 @@ export function rotasDoPainel() {
   r.delete('/tarefas/:id/etiquetas/:tagId', (req, res) => {
     res.json({ tarefa: removerEtiqueta(req.pessoa, req.params.id, req.params.tagId) });
   });
+
+  // ─── Agenda de visitas ────────────────────────────────────────────────────
+  r.get('/visitas', (req, res) => {
+    const q = req.query;
+    res.json({ visitas: listarVisitas(req.pessoa, { de: String(q.de || ''), ate: String(q.ate || ''), pessoaId: q.pessoa }) });
+  });
+  r.post('/visitas', (req, res) => res.status(201).json(criarVisita(req.pessoa, req.body || {})));
+  r.post('/visitas/importar', (req, res) => res.json(importarVisitas(req.pessoa, req.body || {})));
+  r.patch('/visitas/:id', (req, res) => res.json({ visita: atualizarVisita(req.pessoa, req.params.id, req.body || {}) }));
+  r.delete('/visitas/:id', (req, res) => res.json(excluirVisita(req.pessoa, req.params.id, { proximas: req.query.proximas === '1' })));
 
   // ─── Ajustes (Diretor) ────────────────────────────────────────────────────────
   const whatsappDaTela = () => ({ ...conexaoPublica(), modoTeste: process.env.NICO_WHATSAPP_FALSO === '1' });
