@@ -65,6 +65,8 @@ export function criarApp() {
     app.use(
       express.static(DIST, {
         index: false,
+        // /privacidade e /termos servem privacidade.html e termos.html (links exigidos pelo Google)
+        extensions: ['html'],
         setHeaders: (res, arquivo) => {
           if (arquivo.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         },

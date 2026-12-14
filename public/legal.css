@@ -1,0 +1,60 @@
+/* Páginas públicas de Privacidade e Termos (exigidas pelo Google para publicar o acesso à Agenda). */
+:root {
+  color-scheme: light dark;
+  --fundo: #f6f7f9;
+  --superficie: #ffffff;
+  --tinta: #111318;
+  --tinta-2: #525866;
+  --linha: #e6e8ee;
+  --link: #2f5fa8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #111215;
+    --superficie: #1c1e24;
+    --tinta: #f5f6f8;
+    --tinta-2: #a9aebb;
+    --linha: #2a2d35;
+    --link: #d8f852;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 16px/1.6 "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main {
+  max-width: 720px;
+  margin: 40px auto;
+  padding: 36px 40px;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+}
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tinta);
+  font-weight: 700;
+  text-decoration: none;
+}
+h1 { margin: 28px 0 4px; font-size: 28px; line-height: 1.2; }
+h2 { margin: 28px 0 8px; font-size: 18px; }
+.data { margin: 0 0 20px; color: var(--tinta-2); font-size: 14px; }
+p, li { color: var(--tinta); }
+ul { padding-left: 22px; }
+li { margin: 4px 0; }
+a { color: var(--link); }
+footer {
+  margin-top: 36px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linha);
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  main { margin: 0; border: 0; border-radius: 0; padding: 24px 20px; }
+}
