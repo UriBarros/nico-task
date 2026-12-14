@@ -1,6 +1,7 @@
 import { db, agoraIso, novoId, emTransacao } from './db.mjs';
 import { ErroHttp, eventos, textoLimpo } from './comum.mjs';
 import { dataValida, hoje, somarDias } from './datas.mjs';
+import { registrarAtividade } from './atividade.mjs';
 
 // waiting = aguardando o cliente: continua aberta, mas não conta como atrasada nem entra na cobrança
 export const STATUS = ['inbox', 'todo', 'in_progress', 'waiting', 'done'];
@@ -255,7 +256,19 @@ export function excluirTarefa(pessoa, id) {
   if (pessoa.role !== 'ceo' && t.created_by !== pessoa.id) {
     throw new ErroHttp(403, 'Só quem criou a tarefa (ou o Diretor) pode excluir.');
   }
-  db.prepare('DELETE FROM tasks WHERE id = ?').run(id);
+  emTransacao(() => {
+    db.prepare('DELETE FROM tasks WHERE id = ?').run(id);
+    // O andamento some junto com a tarefa: a exclusão fica registrada na Atividade
+    registrarAtividade({
+      autorId: pessoa.id,
+      entity: 'task',
+      entityId: id,
+      ownerId: t.assignee_id,
+      clientId: t.client_id,
+      kind: 'deleted',
+      meta: { seq: t.seq, title: t.title },
+    });
+  });
   eventos.emit('tarefa:excluida', { tarefa: t, autor: pessoa });
   return t;
 }

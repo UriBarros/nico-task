@@ -289,3 +289,56 @@ test('Google Agenda: visita vira evento no horário do turno e some quando é ex
 
   assert.equal(eventoDaVisita({ id: 'x', day: '2026-12-20', shift: 'manha', status: 'missed', client_name: 'Loja' }).summary, '✖ Visita: Loja');
 });
+
+test('Atividade: só Diretor vê, com visitas, tarefas e exclusões', async () => {
+  // Uma tarefa criada, concluída e outra excluída
+  let r = await diretor('POST', '/api/tarefas', { title: 'Revisar cardápio', assignee_id: ids.bia });
+  const t1 = r.json.tarefa;
+  await bia('PATCH', `/api/tarefas/${t1.id}`, { status: 'done' });
+  r = await diretor('POST', '/api/tarefas', { title: 'Tarefa errada', assignee_id: ids.caio });
+  await diretor('DELETE', `/api/tarefas/${r.json.tarefa.id}`);
+
+  // Visita marcada, mudada, feita e excluída
+  r = await bia('POST', '/api/visitas', { client_id: ids.beta, day: somarDias(base, 4), shift: 'manha' });
+  const vid = r.json.visita.id;
+  await bia('PATCH', `/api/visitas/${vid}`, { shift: 'tarde', notes: 'Levar banner' });
+  await bia('PATCH', `/api/visitas/${vid}`, { status: 'missed' });
+
+  r = await bia('GET', `/api/atividade?de=${base}&ate=${base}`);
+  assert.equal(r.status, 403, 'gestor não vê a Atividade');
+  r = await bia('GET', `/api/visitas/${vid}/historico`);
+  assert.equal(r.status, 403, 'gestor não vê o histórico');
+
+  r = await diretor('GET', `/api/visitas/${vid}/historico`);
+  assert.equal(r.status, 200);
+  const hist = r.json.historico.map((h) => `${h.author_name}: ${h.texto}`);
+  assert.equal(hist.length, 3);
+  assert.equal(hist[0], 'Bia Lima: marcou como não aconteceu');
+  assert.equal(hist[1], 'Bia Lima: mudou turno manhã → tarde; observação vazio → Levar banner');
+  assert.equal(hist[2], 'Bia Lima: marcou a visita');
+
+  await bia('DELETE', `/api/visitas/${vid}`);
+
+  r = await diretor('GET', `/api/atividade?de=${base}&ate=${base}`);
+  assert.equal(r.status, 200);
+  const textos = r.json.itens.map((i) => `${i.author_name}: ${i.texto}`);
+  const tem = (re) => assert.ok(textos.some((t) => re.test(t)), `faltou ${re}\n${textos.join('\n')}`);
+  tem(/^Dora Diretora: criou a tarefa #\d+ "Revisar cardápio" para Bia$/);
+  tem(/^Bia Lima: concluiu a tarefa #\d+ "Revisar cardápio"$/);
+  tem(/^Dora Diretora: excluiu a tarefa #\d+ "Tarefa errada"$/);
+  tem(/^Bia Lima: excluiu a visita: Padaria Beta/);
+  tem(/^Dora Diretora: importou 6 visitas da planilha para Caio/);
+  tem(/^Bia Lima: marcou visita: Padaria Beta .* · toda semana \(\d+ visitas marcadas\)$/);
+  tem(/^Dora Diretora: marcou visita de Caio: Padaria Beta/);
+  const datas = r.json.itens.map((i) => i.created_at);
+  assert.deepEqual(datas, [...datas].sort().reverse(), 'do mais novo para o mais velho');
+
+  // Filtros: pessoa (quem fez ou de quem é) e tipo
+  r = await diretor('GET', `/api/atividade?de=${base}&ate=${base}&pessoa=${ids.caio}`);
+  assert.ok(r.json.itens.length > 0);
+  assert.ok(r.json.itens.every((i) => !/Revisar cardápio/.test(i.texto)), 'tarefa da Bia não entra no filtro do Caio');
+  r = await diretor('GET', `/api/atividade?de=${base}&ate=${base}&tipo=visitas`);
+  assert.ok(r.json.itens.every((i) => i.entity === 'visit'));
+  r = await diretor('GET', `/api/atividade?de=${base}&ate=${somarDias(base, 200)}`);
+  assert.equal(r.status, 400);
+});

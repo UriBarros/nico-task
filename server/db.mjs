@@ -250,6 +250,26 @@ const MIGRACOES = [
     synced_at TEXT NOT NULL
   );
   `,
+  // v10: registro do que foi feito nas visitas e das tarefas excluídas (o resto das tarefas já fica
+  // em task_events). Sem chave estrangeira na visita/tarefa: o registro fica mesmo depois de excluída.
+  // owner_id = de quem é a visita/tarefa; client_id para o filtro de cliente da tela Atividade.
+  `
+  CREATE TABLE activity_log (
+    id         TEXT PRIMARY KEY,
+    author_id  TEXT REFERENCES users(id),
+    entity     TEXT NOT NULL CHECK (entity IN ('task', 'visit')),
+    entity_id  TEXT,
+    owner_id   TEXT,
+    client_id  TEXT,
+    kind       TEXT NOT NULL,
+    meta       TEXT,
+    source     TEXT NOT NULL DEFAULT 'painel',
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX idx_activity_created ON activity_log(created_at);
+  CREATE INDEX idx_activity_entity ON activity_log(entity, entity_id);
+  CREATE INDEX idx_events_created ON task_events(created_at);
+  `,
 ];
 
 /** Recria a tabela tasks com o mesmo esquema, só acrescentando 'waiting' na lista de status. */

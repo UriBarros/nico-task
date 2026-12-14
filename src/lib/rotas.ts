@@ -2,6 +2,7 @@ import {
   BarChart3,
   Calendar,
   ClipboardCheck,
+  History,
   LayoutGrid,
   List,
   ListChecks,
@@ -26,6 +27,7 @@ export const ROTAS: Rota[] = [
   { caminho: '/visitas', titulo: 'Agenda de visitas', descricao: 'Visitas presenciais de cada gestor, por dia e turno.', icone: MapPin },
   { caminho: '/dashboard', titulo: 'Dashboard', descricao: 'O que pede atenção e como está a equipe.', icone: BarChart3 },
   { caminho: '/reuniao', titulo: 'Pauta da reunião', descricao: 'O que falar com cada gestor. Não marca reunião nem manda para a agenda.', icone: ClipboardCheck, soCeo: true },
+  { caminho: '/atividade', titulo: 'Atividade', descricao: 'O que cada pessoa fez em tarefas e visitas.', icone: History, soCeo: true },
   { caminho: '/equipe', titulo: 'Equipe', descricao: 'Gestores, telefones e acessos.', icone: Users, soCeo: true },
   { caminho: '/ajustes', titulo: 'Ajustes', descricao: 'WhatsApp, lembretes e integrações.', icone: Settings, soCeo: true },
   { caminho: '/perfil', titulo: 'Meu perfil', descricao: 'Seu nome, WhatsApp, senha e Google Agenda.', icone: UserRound },
@@ -62,6 +64,7 @@ export const MENU: ItemMenu[] = [
   { id: 'tarefas', titulo: 'Tarefas', icone: ListChecks, destino: '/tarefas', caminhos: ['/tarefas'] },
   { id: 'visitas', titulo: 'Visitas', icone: MapPin, destino: '/visitas', caminhos: ['/visitas'] },
   { id: 'reuniao', titulo: 'Pauta da reunião', icone: ClipboardCheck, destino: '/reuniao', caminhos: ['/reuniao'], soCeo: true },
+  { id: 'atividade', titulo: 'Atividade', icone: History, destino: '/atividade', caminhos: ['/atividade'], soCeo: true },
   { id: 'equipe', titulo: 'Equipe', icone: Users, destino: '/equipe', caminhos: ['/equipe'], soCeo: true },
   { id: 'ajustes', titulo: 'Ajustes', icone: Settings, destino: '/ajustes', caminhos: ['/ajustes'], soCeo: true },
 ];

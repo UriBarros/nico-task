@@ -164,3 +164,17 @@ export interface Visita {
   created_by: string;
   updated_at: string;
 }
+
+/** Uma linha da tela Atividade (o que alguém fez numa tarefa ou visita) */
+export interface ItemAtividade {
+  id: string;
+  created_at: string;
+  author_id: string | null;
+  author_name: string | null;
+  entity: 'task' | 'visit';
+  kind: string;
+  source: 'painel' | 'whatsapp';
+  task_id: string | null;
+  visit_id: string | null;
+  texto: string;
+}

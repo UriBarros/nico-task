@@ -5,7 +5,7 @@ import { api, mensagemDeErro } from '../lib/api';
 import { carregarTudo, clientePorNome, useEstado } from '../lib/store';
 import { definirUi, useUi } from '../lib/ui';
 import { toast } from '../lib/toast';
-import { MESES_LONGOS, dataCurta, dataLonga, diaDaSemana, hoje, somarDias } from '../lib/datas';
+import { MESES_LONGOS, dataCurta, dataLonga, diaDaSemana, hoje, quandoFoi, somarDias } from '../lib/datas';
 import { primeiroNome } from '../lib/rotulos';
 import { Avatar, Carregando, ListaClientes, Modal, Vazio } from '../components/Kit';
 
@@ -431,6 +431,8 @@ function FormVisita({ edicao, aoFechar, aoSalvar }: { edicao: Edicao; aoFechar: 
 
         {erro && <p className="erro-form">{erro}</p>}
 
+        {v && ehCeo && <HistoricoVisita id={v.id} />}
+
         {confirmarExclusao && v ? (
           <div className="vis-confirmar">
             <p>{v.series_id ? 'Excluir só esta visita ou esta e as próximas da repetição?' : 'Excluir esta visita?'}</p>
@@ -465,6 +467,35 @@ function FormVisita({ edicao, aoFechar, aoSalvar }: { edicao: Edicao; aoFechar: 
         )}
       </form>
     </Modal>
+  );
+}
+
+/** Quem marcou e o que mudou na visita (só Diretor e Desenvolvedor). Carrega ao abrir. */
+function HistoricoVisita({ id }: { id: string }) {
+  const [linhas, setLinhas] = useState<{ created_at: string; author_name: string | null; texto: string }[] | null>(null);
+  const [aberto, setAberto] = useState(false);
+  useEffect(() => {
+    if (!aberto || linhas) return;
+    api
+      .get<{ historico: { created_at: string; author_name: string | null; texto: string }[] }>(`/api/visitas/${id}/historico`)
+      .then((r) => setLinhas(r.historico))
+      .catch(() => setLinhas([]));
+  }, [aberto, linhas, id]);
+  return (
+    <details className="vis-historico" onToggle={(e) => setAberto((e.target as HTMLDetailsElement).open)}>
+      <summary>Histórico</summary>
+      {!linhas ? (
+        <p className="campo-ajuda">Carregando…</p>
+      ) : (
+        <ol>
+          {linhas.map((l, i) => (
+            <li key={i}>
+              <strong>{l.author_name ?? 'Alguém'}</strong> {l.texto} · <time dateTime={l.created_at}>{quandoFoi(l.created_at)}</time>
+            </li>
+          ))}
+        </ol>
+      )}
+    </details>
   );
 }
 

@@ -1632,6 +1632,7 @@ svg.texto-suave {
 .equipe-view,
 .calendario-view,
 .visitas-view,
+.atividade,
 .dashboard,
 .ajustes,
 .perfil {
@@ -4726,5 +4727,147 @@ body:has(.ray-botao) .toaster {
 
   .visitas-acoes .btn {
     flex: 1 1 auto;
+  }
+}
+
+/* ================= Atividade ================= */
+.atividade-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.atividade-dia {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.atividade-dia h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+}
+
+.atividade-dia h2 .num {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--tinta-3);
+}
+
+.atividade-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-card);
+  background: var(--superficie);
+  box-shadow: var(--sombra-card);
+  overflow: hidden;
+}
+
+.atividade-lista li + li {
+  border-top: 1px solid var(--linha);
+}
+
+.atividade-item {
+  display: grid;
+  grid-template-columns: 46px 24px minmax(0, 1fr) 16px;
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 14px;
+  border: none;
+  background: transparent;
+  color: var(--tinta-1);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.atividade-item.clicavel:hover {
+  background: var(--rebaixo);
+}
+
+.atividade-hora {
+  padding-top: 1px;
+  font-size: 13px;
+  color: var(--tinta-3);
+}
+
+.atividade-sem-autor {
+  width: 24px;
+}
+
+.atividade-texto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--tinta-2);
+}
+
+.atividade-texto strong {
+  color: var(--tinta-1);
+  font-weight: 650;
+}
+
+.atividade-canal {
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+
+.atividade-icone {
+  margin-top: 3px;
+  color: var(--tinta-3);
+}
+
+.vis-historico {
+  border-top: 1px solid var(--linha);
+  padding-top: 10px;
+}
+
+.vis-historico summary {
+  cursor: pointer;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--tinta-2);
+}
+
+.vis-historico ol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+.vis-historico ol strong {
+  color: var(--tinta-1);
+  font-weight: 650;
+}
+
+.vis-historico time {
+  color: var(--tinta-3);
+}
+
+@media (max-width: 760px) {
+  .atividade-item {
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding: 11px 12px;
+  }
+
+  .atividade-item .avatar,
+  .atividade-sem-autor,
+  .atividade-icone {
+    display: none;
   }
 }

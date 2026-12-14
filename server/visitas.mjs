@@ -6,6 +6,10 @@ import { db, agoraIso, novoId, emTransacao } from './db.mjs';
 import { ErroHttp, eventos, semAcento, textoLimpo } from './comum.mjs';
 import { dataValida, hoje, somarDias } from './datas.mjs';
 import { clientePorNome, ehNomeReservado } from './clientes.mjs';
+import { registrarAtividade } from './atividade.mjs';
+
+const NOME_REGRA = { semanal: 'toda semana', quinzenal: 'a cada 2 semanas', mensal: 'todo mês na mesma semana' };
+const nomeDoCliente = (id) => (id ? (db.prepare('SELECT name FROM clients WHERE id = ?').get(id)?.name ?? null) : null);
 
 export const TURNOS = ['manha', 'tarde', 'noite'];
 export const REGRAS = ['semanal', 'quinzenal', 'mensal'];
@@ -189,8 +193,23 @@ export function criarVisita(pessoa, entrada) {
   const ate = entrada.ate ? conferirDia(entrada.ate, 'Data final da repetição') : null;
   if (ate && ate < day) throw new ErroHttp(400, 'A repetição precisa terminar depois da primeira visita.');
 
+  const registrar = (visitId, extra = {}) =>
+    registrarAtividade({
+      autorId: pessoa.id,
+      entity: 'visit',
+      entityId: visitId,
+      ownerId: userId,
+      clientId,
+      kind: 'created',
+      meta: { cliente: nomeDoCliente(clientId), day, shift, ...extra },
+    });
+
   if (!repetir) {
-    const id = emTransacao(() => inserirVisita({ user_id: userId, client_id: clientId, day, shift, notes, created_by: pessoa.id }));
+    const id = emTransacao(() => {
+      const novo = inserirVisita({ user_id: userId, client_id: clientId, day, shift, notes, created_by: pessoa.id });
+      registrar(novo);
+      return novo;
+    });
     avisar([id]);
     return { visita: buscarVisita(id), criadas: 1 };
   }
@@ -203,6 +222,7 @@ export function criarVisita(pessoa, entrada) {
   const base = day > hoje() ? day : hoje();
   estenderRepeticoes(somarDias(base, HORIZONTE_DIAS));
   const daSerie = db.prepare('SELECT id FROM visits WHERE series_id = ? ORDER BY day').all(serieId);
+  registrar(daSerie[0]?.id ?? null, { repetir: NOME_REGRA[repetir], total: daSerie.length });
   return { visita: daSerie.length ? buscarVisita(daSerie[0].id) : null, criadas: daSerie.length };
 }
 
@@ -222,6 +242,16 @@ export function atualizarVisita(pessoa, id, entrada) {
     if (!STATUS.includes(entrada.status)) throw new ErroHttp(400, 'Situação inválida.');
     c.status = entrada.status;
   }
+  // Registro: o que mudou (comparado com antes) e a situação, separados
+  const mudancas = {};
+  if (c.day !== undefined && c.day !== antes.day) mudancas.day = [antes.day, c.day];
+  if (c.shift !== undefined && c.shift !== antes.shift) mudancas.shift = [antes.shift, c.shift];
+  if (c.client_id !== undefined && c.client_id !== antes.client_id) mudancas.client = [antes.client_name, nomeDoCliente(c.client_id)];
+  if (c.notes !== undefined && (c.notes ?? null) !== (antes.notes ?? null)) mudancas.notes = [antes.notes, c.notes];
+  if (c.user_id !== undefined && c.user_id !== antes.user_id) mudancas.user = [antes.user_id, c.user_id];
+  const ref = { cliente: antes.client_name, day: antes.day, shift: antes.shift };
+  const base = { autorId: pessoa.id, entity: 'visit', entityId: id, ownerId: c.user_id ?? antes.user_id, clientId: c.client_id ?? antes.client_id };
+
   const mudadas = emTransacao(() => {
     const ids = [id];
     if (Object.keys(c).length) {
@@ -248,6 +278,12 @@ export function atualizarVisita(pessoa, id, entrada) {
         ids.push(...proximas);
       }
     }
+    if (Object.keys(mudancas).length) {
+      registrarAtividade({ ...base, kind: 'changed', meta: { ...ref, mudancas, proximas: ids.length - 1 } });
+    }
+    if (c.status !== undefined && c.status !== antes.status) {
+      registrarAtividade({ ...base, kind: 'status', meta: { cliente: nomeDoCliente(base.clientId), day: c.day ?? antes.day, shift: c.shift ?? antes.shift, de: antes.status, para: c.status } });
+    }
     return ids;
   });
   avisar(mudadas);
@@ -272,6 +308,15 @@ export function excluirVisita(pessoa, id, { proximas = false } = {}) {
     }
     const del = db.prepare('DELETE FROM visits WHERE id = ?');
     for (const x of ids) del.run(x);
+    registrarAtividade({
+      autorId: pessoa.id,
+      entity: 'visit',
+      entityId: id,
+      ownerId: v.user_id,
+      clientId: v.client_id,
+      kind: 'deleted',
+      meta: { cliente: v.client_name, day: v.day, shift: v.shift, total: ids.length },
+    });
     return ids;
   });
   avisar(apagadas);
@@ -405,8 +450,15 @@ export function importarVisitas(pessoa, { user_id, texto, desde, simular = true 
   const resumo = { lidas: itens.length, novas, passadas, repetidas, clientesNovos };
   if (simular || !novas.length) return { ...resumo, gravadas: 0 };
 
-  const ids = emTransacao(() =>
-    novas.map((n) =>
+  const ids = emTransacao(() => {
+    registrarAtividade({
+      autorId: pessoa.id,
+      entity: 'visit',
+      ownerId: userId,
+      kind: 'imported',
+      meta: { total: novas.length, de: novas.reduce((a, n) => (n.day < a ? n.day : a), novas[0].day), ate: novas.reduce((a, n) => (n.day > a ? n.day : a), novas[0].day) },
+    });
+    return novas.map((n) =>
       inserirVisita({
         user_id: userId,
         // n.cliente já vem com o nome cadastrado quando existe; clientePorNome reativa se estava desativado
@@ -416,8 +468,8 @@ export function importarVisitas(pessoa, { user_id, texto, desde, simular = true 
         notes: textoLimpo(n.notes, 500),
         created_by: pessoa.id,
       }),
-    ),
-  );
+    );
+  });
   avisar(ids);
   return { ...resumo, gravadas: ids.length };
 }

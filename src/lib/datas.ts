@@ -83,3 +83,8 @@ export function dataLonga(ymd: string): string {
   const [, m, d] = ymd.split('-');
   return `${SEMANA_LONGA[diaDaSemana(ymd)]}, ${Number(d)} de ${MESES_LONGOS[Number(m) - 1].toLowerCase()}`;
 }
+
+/** "14:05" de um instante ISO, no fuso da operação. */
+export function horaDe(iso: string): string {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: fuso, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
+}

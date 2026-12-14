@@ -44,7 +44,8 @@ import { salvarFoto, apagarFoto, fotoDe } from './fotos.mjs';
 import { conversar, mensagensDe, apagarConversa, nicoPublico, salvarChaveDoNico, removerChaveDoNico } from './nico.mjs';
 import { segredoDoWebhook, novoSegredoDoWebhook } from './nico-whatsapp.mjs';
 import { listarClientes, clientePorNome, atualizarCliente } from './clientes.mjs';
-import { listarVisitas, criarVisita, atualizarVisita, excluirVisita, importarVisitas } from './visitas.mjs';
+import { listarVisitas, criarVisita, atualizarVisita, excluirVisita, importarVisitas, buscarVisita } from './visitas.mjs';
+import { listarAtividade, historicoDaVisita } from './atividade.mjs';
 import { conexaoAtual, conexaoPublica, salvarConexao, removerConexao, verificarConexao } from './conexao-whatsapp.mjs';
 import {
   googleConfigurado,
@@ -246,6 +247,18 @@ export function rotasDoPainel() {
   r.post('/visitas/importar', (req, res) => res.json(importarVisitas(req.pessoa, req.body || {})));
   r.patch('/visitas/:id', (req, res) => res.json({ visita: atualizarVisita(req.pessoa, req.params.id, req.body || {}) }));
   r.delete('/visitas/:id', (req, res) => res.json(excluirVisita(req.pessoa, req.params.id, { proximas: req.query.proximas === '1' })));
+
+  // ─── Atividade: o que cada um fez (só Diretor e Desenvolvedor) ─────────────
+  r.get('/atividade', exigirCeo, (req, res) => {
+    const q = req.query;
+    const tipo = ['tarefas', 'visitas'].includes(q.tipo) ? q.tipo : 'tudo';
+    const filtro = (v) => (v && v !== 'todos' ? String(v) : null);
+    res.json(listarAtividade({ de: String(q.de || ''), ate: String(q.ate || ''), pessoa: filtro(q.pessoa), cliente: filtro(q.cliente), tipo }));
+  });
+  r.get('/visitas/:id/historico', exigirCeo, (req, res) => {
+    if (!buscarVisita(req.params.id)) throw new ErroHttp(404, 'Visita não encontrada.');
+    res.json({ historico: historicoDaVisita(req.params.id) });
+  });
 
   // ─── Ajustes (Diretor) ────────────────────────────────────────────────────────
   const whatsappDaTela = () => ({ ...conexaoPublica(), modoTeste: process.env.NICO_WHATSAPP_FALSO === '1' });
