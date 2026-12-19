@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Copy, Eye, EyeOff, KeyRound, MessageCircle, Pencil, RefreshCw, Send, Trash2, Unplug, Users } from 'lucide-react';
+import { Copy, Eye, EyeOff, KeyRound, MessageCircle, Pencil, RefreshCw, Send, Store, Trash2, Unplug, Users } from 'lucide-react';
 import type { Lembretes, TokenApi } from '../types';
 import { api, mensagemDeErro } from '../lib/api';
 import { useCarregar } from '../lib/useCarregar';
@@ -42,9 +42,21 @@ interface ConfigNico {
   webhook: string;
 }
 
+interface ConfigPlataformaNico {
+  configurado: boolean;
+  origem: 'painel' | 'env' | null;
+  url: string;
+  chaveMascarada: string;
+  chaveIlegivel: boolean;
+  conta: string | null;
+  escoposFaltando: string[];
+  verificado_em: string | null;
+}
+
 interface DadosAjustes {
   whatsapp: ConexaoWhatsApp;
   nico: ConfigNico;
+  plataformaNico: ConfigPlataformaNico;
   lembretes: Lembretes;
   tokens: TokenApi[];
   fuso: string;
@@ -82,6 +94,7 @@ export function AjustesView() {
     <div className="ajustes">
       <WhatsApp wa={dados.whatsapp} aoMudar={(whatsapp) => setDados((d) => (d ? { ...d, whatsapp } : d))} />
       <PainelRay nico={dados.nico} aoMudar={(nico) => setDados((d) => (d ? { ...d, nico } : d))} />
+      <PainelPlataformaNico p={dados.plataformaNico} aoMudar={(plataformaNico) => setDados((d) => (d ? { ...d, plataformaNico } : d))} />
       <Avisos l={dados.lembretes} aoMudar={mudarLembretes} fuso={dados.fuso} />
       <CobrancaGrupo l={dados.lembretes} aoMudar={mudarLembretes} />
       <Integracao tokens={dados.tokens} aoMudar={recarregar} />
@@ -310,6 +323,137 @@ function FormConexao({ wa, aoSalvar, aoCancelar }: { wa: ConexaoWhatsApp; aoSalv
         )}
       </div>
     </form>
+  );
+}
+
+/** Nico, a plataforma de lojas: de lá vem o financeiro da aba Clientes. */
+function PainelPlataformaNico({ p, aoMudar }: { p: ConfigPlataformaNico; aoMudar: (p: ConfigPlataformaNico) => void }) {
+  const [editando, setEditando] = useState(false);
+  const [url, setUrl] = useState(p.url);
+  const [chave, setChave] = useState('');
+  const [ver, setVer] = useState(false);
+  const [ocupado, setOcupado] = useState<null | 'salvar' | 'remover'>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const mostrarForm = editando || !p.configurado || p.chaveIlegivel;
+
+  const salvar = async (e: FormEvent) => {
+    e.preventDefault();
+    setErro(null);
+    setOcupado('salvar');
+    try {
+      const r = await api.put<{ plataformaNico: ConfigPlataformaNico }>('/api/ajustes/plataforma-nico', { url, chave });
+      setChave('');
+      setEditando(false);
+      aoMudar(r.plataformaNico);
+      toast.ok('Nico ligado');
+    } catch (e2) {
+      setErro(mensagemDeErro(e2));
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const desligar = async () => {
+    setOcupado('remover');
+    try {
+      const r = await api.delete<{ plataformaNico: ConfigPlataformaNico }>('/api/ajustes/plataforma-nico');
+      aoMudar(r.plataformaNico);
+      toast.ok(r.plataformaNico.configurado ? 'Chave do painel removida: voltou a valer a do .env' : 'Nico desligado');
+    } catch (e) {
+      toast.erro(mensagemDeErro(e));
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  return (
+    <section className="painel">
+      <header className="painel-cabeca">
+        <h2>
+          <Store size={20} aria-hidden="true" /> Nico (financeiro das lojas)
+        </h2>
+        {p.configurado ? <span className="selo selo-ok">Ligado</span> : <span className="selo selo-alerta">Desligado</span>}
+      </header>
+      <p className="texto-suave">
+        Os números da aba Clientes (faturamento, pedidos, líquido, repasse e cancelamentos) vêm do Nico. Crie uma chave em Nico › API › Minhas chaves com
+        os acessos Lojas e restaurantes, Relatórios e Financeiro. A chave fica cifrada no servidor e nunca volta para o navegador.
+      </p>
+
+      {mostrarForm ? (
+        <form className="form conexao-form" onSubmit={(e) => void salvar(e)}>
+          {p.chaveIlegivel && <p className="erro-form">A chave salva não pode mais ser lida (a chave do servidor mudou). Cole a chave de novo.</p>}
+          <label className="campo">
+            <span className="rotulo">Endereço do Nico</span>
+            <input className="input" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://nico.suaempresa.com.br" required spellCheck={false} />
+          </label>
+          <label className="campo">
+            <span className="rotulo">Chave da API do Nico</span>
+            <div className="senha-wrap">
+              <input
+                className="input"
+                type={ver ? 'text' : 'password'}
+                value={chave}
+                onChange={(e) => setChave(e.target.value)}
+                placeholder={p.configurado ? 'Deixe em branco para manter a atual' : 'nico_…'}
+                autoComplete="new-password"
+                spellCheck={false}
+                maxLength={200}
+                required={!p.configurado}
+              />
+              <button type="button" className="senha-olho" onClick={() => setVer((x) => !x)} aria-label={ver ? 'Esconder chave' : 'Mostrar chave'}>
+                {ver ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </label>
+          {erro && <p className="erro-form" role="alert">{erro}</p>}
+          <div className="form-acoes form-acoes-esq">
+            <button type="submit" className="btn btn-acao" disabled={ocupado !== null}>
+              {ocupado === 'salvar' ? 'Conferindo…' : 'Salvar e conferir'}
+            </button>
+            {p.configurado && !p.chaveIlegivel && (
+              <button type="button" className="btn btn-quieto" onClick={() => setEditando(false)} disabled={ocupado !== null}>
+                Cancelar
+              </button>
+            )}
+          </div>
+        </form>
+      ) : (
+        <>
+          <dl className="conexao-dados">
+            <div>
+              <dt>Endereço</dt>
+              <dd>{p.url}</dd>
+            </div>
+            {p.conta && (
+              <div>
+                <dt>Conta</dt>
+                <dd>{p.conta}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Chave</dt>
+              <dd><code>{p.chaveMascarada}</code></dd>
+            </div>
+          </dl>
+          {p.escoposFaltando.length > 0 && (
+            <p className="erro-form">
+              A chave não tem o acesso {p.escoposFaltando.join(', ')}. Esses números ficam em branco na aba Clientes até trocar por uma chave com esse acesso.
+            </p>
+          )}
+          {p.origem === 'env' && <p className="campo-ajuda">Esta chave vem do arquivo .env do servidor. Se salvar outra aqui, a daqui passa a valer.</p>}
+          <div className="form-acoes form-acoes-esq">
+            <button type="button" className="btn btn-quieto" disabled={ocupado !== null} onClick={() => setEditando(true)}>
+              <Pencil size={16} /> Trocar chave
+            </button>
+            {p.origem === 'painel' && (
+              <button type="button" className="btn btn-quieto texto-perigo" disabled={ocupado !== null} onClick={() => void desligar()}>
+                <Unplug size={16} /> Desligar
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </section>
   );
 }
 

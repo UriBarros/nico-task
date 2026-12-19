@@ -122,6 +122,7 @@ Onde cabe um número, um selo ou um botão, não vai parágrafo.
 | Kanban | Colunas por status | Arrastar é mudar o status |
 | Calendário | Grade do mês | Prazo é data |
 | Agenda de visitas | Tabela com o dia em linha e manhã, tarde e noite em coluna (no celular, cada dia vira um bloco com os três turnos) | É o desenho da aba de agenda das planilhas, e visita se marca por dia e turno; no Mês só entram os dias com visita |
+| Clientes | Extrato por cliente: cada linha é um cliente, com o faturamento em destaque e líquido, repasse e cancelados ao lado (no celular os blocos descem) | O gestor abre no celular, na loja, para saber quanto vendeu e quanto vai cair; em lista isso cabe a 360px sem rolagem lateral, o que uma tabela de sete colunas não faz |
 | Pauta da reunião | Pauta por gestor (prontuário) | A reunião anda pessoa por pessoa; a tela não marca reunião nem mexe na agenda |
 | Atividade (só Diretor e Desenvolvedor) | Linha do tempo agrupada por dia, a mais nova em cima | A pergunta é "o que aconteceu e quem fez", e isso se lê em ordem de tempo |
 | Equipe | Cartões de pessoa | Pessoa é coisa que se move junto (contato, números, ações) |

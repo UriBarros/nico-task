@@ -6,6 +6,10 @@ export interface Cliente {
   id: string;
   name: string;
   active: boolean;
+  /** Gestores que cuidam do cliente (o Diretor marca na aba Clientes) */
+  gestores: string[];
+  /** Restaurante do Nico (plataforma de lojas) de onde vem o financeiro */
+  nico: { id: string; nome: string } | null;
 }
 export type Prioridade = 'none' | 'low' | 'medium' | 'high' | 'urgent';
 export type Esfera = 'importante' | 'urgente' | 'circunstancial';

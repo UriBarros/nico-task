@@ -23,6 +23,7 @@ import { PerfilView } from './views/PerfilView';
 import { Ray } from './components/Ray';
 import { ReuniaoView } from './views/ReuniaoView';
 import { VisitasView } from './views/VisitasView';
+import { ClientesView } from './views/ClientesView';
 import { AtividadeView } from './views/AtividadeView';
 
 // Título da aba do navegador: fixo, não muda com a tela aberta
@@ -282,6 +283,8 @@ function Tela({ caminho }: { caminho: string }) {
       return <DashboardView />;
     case '/visitas':
       return <VisitasView />;
+    case '/clientes':
+      return <ClientesView />;
     case '/atividade':
       return <AtividadeView />;
     case '/reuniao':

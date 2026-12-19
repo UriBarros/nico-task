@@ -1629,6 +1629,7 @@ svg.texto-suave {
 
 /* ================= Lista de tarefas ================= */
 .lista-view,
+.clientes-view,
 .equipe-view,
 .calendario-view,
 .visitas-view,
@@ -4869,5 +4870,203 @@ body:has(.ray-botao) .toaster {
   .atividade-sem-autor,
   .atividade-icone {
     display: none;
+  }
+}
+
+/* ================= Clientes: extrato por cliente ================= */
+/* Uma linha por cliente: quem é, o faturamento em destaque e os outros números ao lado.
+   No celular os blocos descem um embaixo do outro, sem rolagem lateral. */
+.extrato {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.extrato-linha {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(140px, 1.1fr) minmax(150px, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 8px 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.extrato-linha.com-acao {
+  padding-right: 44px; /* espaço do lápis do Diretor */
+}
+
+.extrato-linha:last-child {
+  border-bottom: none;
+}
+
+.extrato-quem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.extrato-quem strong {
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.extrato-quem small,
+.extrato-valor small {
+  font-size: 13px;
+  color: var(--tinta-3);
+}
+
+.extrato-valor {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.extrato-valor strong {
+  font-family: var(--fonte-titulo);
+  font-size: 22px; /* o número da linha: maior que o texto, menor que o número de apoio (28px) */
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.extrato-numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.extrato-numeros dt {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+}
+
+.extrato-numeros dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.extrato-numeros small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tinta-3);
+}
+
+.extrato-sem {
+  grid-column: 2 / -1;
+  margin: 0;
+  font-size: 14px;
+  color: var(--tinta-3);
+}
+
+.extrato-erro {
+  color: var(--erro);
+}
+
+.extrato-avisos {
+  font-size: 13px;
+}
+
+.extrato-editar {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.extrato-aviso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--raio-controle);
+  background: var(--rebaixo);
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.extrato-aviso .link {
+  font-size: 14px;
+}
+
+.cli-gestores {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cli-gestores .vis-proximas {
+  min-height: 32px;
+  align-items: center;
+}
+
+.cli-gestores .vis-proximas input {
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .extrato-linha {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .extrato-valor {
+    text-align: right;
+  }
+
+  .extrato-numeros,
+  .extrato-sem {
+    grid-column: 1 / -1;
+  }
+
+  .extrato-editar {
+    top: 10px;
+    transform: none;
+  }
+}
+
+/* Celular: os números viram linhas de extrato, rótulo à esquerda e valor à direita */
+@media (max-width: 480px) {
+  .extrato-linha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .extrato-valor {
+    text-align: left;
+  }
+
+  .extrato-numeros {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .extrato-numeros > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .extrato-numeros dd {
+    justify-content: flex-end;
+    margin: 0;
+    text-align: right;
   }
 }

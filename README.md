@@ -11,9 +11,10 @@ O Diretor passa a tarefa, o gestor recebe o aviso no WhatsApp e responde por lá
 | **Diretor** | Cria tarefas para qualquer gestor, vê tudo e recebe o resumo do fim do dia. |
 | **Gestor** | Vê só as tarefas dele e marca se resolveu ou não, contando como foi. |
 | **WhatsApp** | Avisa quando chega tarefa nova, quando uma é concluída, e manda o resumo da manhã. |
+| **Clientes** | Faturamento, pedidos, líquido, próximo repasse e cancelamentos de cada cliente, vindos do Nico. O Diretor vê todos; cada gestor, só os clientes dele. |
 | **Ray** (assistente com IA) | Pelo chat do site (botão no canto inferior direito) ou pelo WhatsApp, vê, cria e atualiza tarefas conversando. Usa o Claude, da Anthropic. |
 
-Telas: Dashboard, Tarefas (uma lista separada por prazo, com visão em Kanban e Calendário), Pauta da reunião, Equipe e Ajustes. Tema claro e escuro, funciona no celular.
+Telas: Dashboard, Tarefas (uma lista separada por prazo, com visão em Kanban e Calendário), Agenda de visitas, Clientes, Pauta da reunião, Atividade, Equipe e Ajustes. Tema claro e escuro, funciona no celular.
 
 ## Começar
 
@@ -85,6 +86,16 @@ Exemplos do que dá para mandar:
 - _#12 resolvi, levei nas três lojas_
 
 A API para sistemas externos (como o n8n) está documentada em [docs/api-n8n.md](docs/api-n8n.md).
+
+## Clientes: financeiro vindo do Nico
+
+Os números da aba **Clientes** vêm da API do Nico (a plataforma de lojas iFood e 99Food).
+
+1. No Nico, em **API › Minhas chaves**, crie uma chave com os acessos **Lojas e restaurantes**, **Relatórios** e **Financeiro**.
+2. Cole o endereço do Nico e a chave em **Ajustes → Nico** (ou use `NICO_API_URL` e `NICO_API_KEY` no `.env`). O to-do confere a chave antes de salvar; ela fica cifrada no banco.
+3. Em **Clientes**, o Diretor clica no lápis de cada cliente, marca os gestores e escolhe o restaurante do Nico. Na primeira vez, os gestores já vêm marcados pela agenda de visitas.
+
+Período: mês atual (padrão), mês anterior ou últimos 7 dias. Faturamento e pedidos somam iFood e 99Food; líquido e repasse são só do iFood, nas lojas com o app de Finanças liberado. Os números ficam 15 minutos em cache para não gastar o limite da chave.
 
 ## Manutenção
 

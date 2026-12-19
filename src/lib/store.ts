@@ -85,6 +85,11 @@ export async function recarregarPessoas() {
   }
 }
 
+/** Troca um cliente na lista (depois que o Diretor mexe nele na aba Clientes). */
+export function guardarCliente(cliente: Cliente) {
+  definir({ clientes: estado.clientes.map((c) => (c.id === cliente.id ? cliente : c)) });
+}
+
 /** Acha o cliente pelo nome ou cria (qualquer pessoa da equipe pode). Devolve o id, ou null se falhou. */
 export async function clientePorNome(nome: string): Promise<string | null> {
   const limpo = nome.trim();

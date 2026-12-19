@@ -8,6 +8,7 @@ import {
   ListChecks,
   MapPin,
   Settings,
+  Store,
   UserRound,
   Users,
   type LucideIcon,
@@ -25,6 +26,7 @@ export interface Rota {
 export const ROTAS: Rota[] = [
   { caminho: '/tarefas', titulo: 'Tarefas', descricao: 'Tudo o que está em aberto, separado por prazo.', icone: ListChecks },
   { caminho: '/visitas', titulo: 'Agenda de visitas', descricao: 'Visitas presenciais de cada gestor, por dia e turno.', icone: MapPin },
+  { caminho: '/clientes', titulo: 'Clientes', descricao: 'Faturamento, líquido, repasse e cancelamentos de cada cliente, direto do Nico.', icone: Store },
   { caminho: '/dashboard', titulo: 'Dashboard', descricao: 'O que pede atenção e como está a equipe.', icone: BarChart3 },
   { caminho: '/reuniao', titulo: 'Pauta da reunião', descricao: 'O que falar com cada gestor. Não marca reunião nem manda para a agenda.', icone: ClipboardCheck, soCeo: true },
   { caminho: '/atividade', titulo: 'Atividade', descricao: 'O que cada pessoa fez em tarefas e visitas.', icone: History, soCeo: true },
@@ -63,6 +65,7 @@ export const MENU: ItemMenu[] = [
   { id: 'dashboard', titulo: 'Dashboard', icone: BarChart3, destino: '/dashboard', caminhos: ['/dashboard'] },
   { id: 'tarefas', titulo: 'Tarefas', icone: ListChecks, destino: '/tarefas', caminhos: ['/tarefas'] },
   { id: 'visitas', titulo: 'Visitas', icone: MapPin, destino: '/visitas', caminhos: ['/visitas'] },
+  { id: 'clientes', titulo: 'Clientes', icone: Store, destino: '/clientes', caminhos: ['/clientes'] },
   { id: 'reuniao', titulo: 'Pauta da reunião', icone: ClipboardCheck, destino: '/reuniao', caminhos: ['/reuniao'], soCeo: true },
   { id: 'atividade', titulo: 'Atividade', icone: History, destino: '/atividade', caminhos: ['/atividade'], soCeo: true },
   { id: 'equipe', titulo: 'Equipe', icone: Users, destino: '/equipe', caminhos: ['/equipe'], soCeo: true },

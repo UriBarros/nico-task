@@ -43,7 +43,17 @@ import {
 import { salvarFoto, apagarFoto, fotoDe } from './fotos.mjs';
 import { conversar, mensagensDe, apagarConversa, nicoPublico, salvarChaveDoNico, removerChaveDoNico } from './nico.mjs';
 import { segredoDoWebhook, novoSegredoDoWebhook } from './nico-whatsapp.mjs';
-import { listarClientes, clientePorNome, atualizarCliente } from './clientes.mjs';
+import { listarClientes, clientePorNome, atualizarCliente, clientesDoGestor, definirGestores, ligarAoNico } from './clientes.mjs';
+import {
+  plataformaPublica,
+  plataformaConfigurada,
+  salvarPlataforma,
+  removerPlataforma,
+  listarRestaurantes,
+  buscarRestaurante,
+  periodoDe,
+  numerosDeVarios,
+} from './nico-plataforma.mjs';
 import { listarVisitas, criarVisita, atualizarVisita, excluirVisita, importarVisitas, buscarVisita } from './visitas.mjs';
 import { listarAtividade, historicoDaVisita } from './atividade.mjs';
 import { conexaoAtual, conexaoPublica, salvarConexao, removerConexao, verificarConexao } from './conexao-whatsapp.mjs';
@@ -178,6 +188,35 @@ export function rotasDoPainel() {
   r.post('/clientes', (req, res) => res.status(201).json({ cliente: clientePorNome(req.body?.name) }));
   r.patch('/clientes/:id', exigirCeo, (req, res) => res.json({ cliente: atualizarCliente(req.params.id, req.body || {}) }));
 
+  // Aba Clientes: o Diretor (e o Desenvolvedor) vê todos; o gestor, só os clientes que ele cuida.
+  // Os números vêm do Nico (a plataforma de lojas), pelo restaurante ligado a cada cliente.
+  r.get('/clientes/financeiro', async (req, res) => {
+    const pedido = String(req.query.periodo || 'mes');
+    const periodo = periodoDe(['mes', 'mes-anterior', '7d'].includes(pedido) ? pedido : 'mes');
+    let clientes = listarClientes().filter((c) => c.active);
+    if (req.pessoa.role !== 'ceo') {
+      const meus = new Set(clientesDoGestor(req.pessoa.id));
+      clientes = clientes.filter((c) => meus.has(c.id));
+    }
+    const configurado = plataformaConfigurada();
+    const ligados = configurado ? [...new Set(clientes.filter((c) => c.nico).map((c) => c.nico.id))] : [];
+    const numeros = await numerosDeVarios(ligados, periodo);
+    res.json({
+      periodo,
+      nico: { configurado },
+      clientes: clientes.map((c) => ({ ...c, ...(c.nico && numeros.get(c.nico.id)) })),
+    });
+  });
+  r.put('/clientes/:id/gestores', exigirCeo, (req, res) => res.json({ cliente: definirGestores(req.params.id, req.body?.gestores) }));
+  r.put('/clientes/:id/nico', exigirCeo, async (req, res) => {
+    const id = req.body?.restaurante_id;
+    if (!id) return res.json({ cliente: ligarAoNico(req.params.id, null) });
+    const restaurante = await buscarRestaurante(String(id));
+    if (!restaurante) throw new ErroHttp(404, 'Restaurante não encontrado no Nico.');
+    res.json({ cliente: ligarAoNico(req.params.id, restaurante) });
+  });
+  r.get('/nico-plataforma/restaurantes', exigirCeo, async (req, res) => res.json({ restaurantes: await listarRestaurantes() }));
+
   // Foto de perfil: qualquer pessoa logada vê; cada um troca só a sua.
   r.get('/pessoas/:id/foto', (req, res) => {
     const f = fotoDe(String(req.params.id));
@@ -271,7 +310,7 @@ export function rotasDoPainel() {
          WHERE t.revoked_at IS NULL ORDER BY t.created_at DESC`,
       )
       .all();
-    res.json({ whatsapp: whatsappDaTela(), nico: nicoDaTela(), lembretes: lerLembretes(), tokens, fuso: FUSO });
+    res.json({ whatsapp: whatsappDaTela(), nico: nicoDaTela(), plataformaNico: plataformaPublica(), lembretes: lerLembretes(), tokens, fuso: FUSO });
   });
 
   // Ray: chave da Anthropic (entra e nunca mais sai) e o endereço que recebe o WhatsApp
@@ -291,6 +330,10 @@ export function rotasDoPainel() {
     novoSegredoDoWebhook();
     res.json({ nico: nicoDaTela() });
   });
+
+  // Nico (plataforma de lojas): endereço e chave da API, conferidos antes de salvar
+  r.put('/ajustes/plataforma-nico', exigirCeo, async (req, res) => res.json({ plataformaNico: await salvarPlataforma(req.body || {}) }));
+  r.delete('/ajustes/plataforma-nico', exigirCeo, (req, res) => res.json({ plataformaNico: removerPlataforma() }));
 
   r.patch('/ajustes/lembretes', exigirCeo, (req, res) => res.json({ lembretes: gravarLembretes(req.body || {}) }));
 

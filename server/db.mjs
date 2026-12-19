@@ -270,6 +270,25 @@ const MIGRACOES = [
   CREATE INDEX idx_activity_entity ON activity_log(entity, entity_id);
   CREATE INDEX idx_events_created ON task_events(created_at);
   `,
+  // v11: aba Clientes. Quais gestores cuidam de cada cliente (o Diretor marca; começa pela agenda de
+  // visitas) e a qual restaurante do Nico (a plataforma de lojas) o cliente corresponde, para o financeiro.
+  `
+  CREATE TABLE client_managers (
+    client_id  TEXT NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+    user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (client_id, user_id)
+  );
+  CREATE INDEX idx_client_managers_user ON client_managers(user_id);
+  ALTER TABLE clients ADD COLUMN nico_restaurant_id TEXT;
+  ALTER TABLE clients ADD COLUMN nico_restaurant_name TEXT;
+  INSERT OR IGNORE INTO client_managers (client_id, user_id, created_at)
+    SELECT DISTINCT v.client_id, v.user_id, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+    FROM visits v
+    JOIN users u ON u.id = v.user_id
+    JOIN clients c ON c.id = v.client_id
+    WHERE v.client_id IS NOT NULL AND u.role = 'gestor' AND u.active = 1 AND c.active = 1;
+  `,
 ];
 
 /** Recria a tabela tasks com o mesmo esquema, só acrescentando 'waiting' na lista de status. */
